@@ -1380,6 +1380,203 @@
     };
   }
 
+  /* Final-grade planning: the raw score needed on a weighted final exam. */
+  function finalGradePlan(currentPercent, finalWeightPercent, targetPercent) {
+    if (!isNum(currentPercent) || !isNum(finalWeightPercent) || !isNum(targetPercent)) return null;
+    if (currentPercent < 0 || currentPercent > 100 || finalWeightPercent < 0 || finalWeightPercent > 100 || targetPercent < 0 || targetPercent > 100) return null;
+    var finalFraction = finalWeightPercent / 100;
+    var currentContribution = currentPercent * (1 - finalFraction);
+    if (finalFraction === 0) {
+      var secured = currentPercent + 1e-9 >= targetPercent;
+      return {
+        currentPercent: round(currentPercent, 2), finalWeightPercent: 0, targetPercent: round(targetPercent, 2),
+        completedWeightPercent: 100, currentContribution: round(currentPercent, 2),
+        requiredFinal: secured ? 0 : null, possible: secured, alreadyAchieved: secured, impossible: !secured,
+        status: secured ? 'Already secured' : 'Impossible',
+        maximumFinalContribution: 0
+      };
+    }
+    var raw = (targetPercent - currentContribution) / finalFraction;
+    var impossible = raw > 100 + 1e-9;
+    var achieved = raw <= 0 + 1e-9;
+    return {
+      currentPercent: round(currentPercent, 2), finalWeightPercent: round(finalWeightPercent, 2),
+      targetPercent: round(targetPercent, 2), completedWeightPercent: round((1 - finalFraction) * 100, 2),
+      currentContribution: round(currentContribution, 2),
+      requiredFinal: round(Math.max(0, raw), 2), possible: !impossible,
+      alreadyAchieved: achieved, impossible: impossible,
+      status: achieved ? 'Already secured' : impossible ? 'Impossible' : 'Achievable',
+      maximumFinalContribution: round(finalWeightPercent, 2)
+    };
+  }
+
+  /* Weighted category grades. Each contribution is score × weight ÷ 100. */
+  function weightedGradePlan(rows, targetPercent) {
+    if (!Array.isArray(rows)) return null;
+    var valid = [], invalid = 0;
+    rows.forEach(function (row) {
+      if (!row || !isNum(Number(row.weight)) || !isNum(Number(row.score))) { invalid++; return; }
+      var weight = Number(row.weight), score = Number(row.score);
+      if (weight < 0 || score < 0 || score > 100) { invalid++; return; }
+      valid.push({ name: String(row.name || 'Category').trim() || 'Category', weight: weight, score: score });
+    });
+    if (!valid.length) return null;
+    var totalWeight = sum(valid.map(function (r) { return r.weight; }));
+    if (totalWeight <= 0) return null;
+    var breakdown = valid.map(function (r) {
+      return { name: r.name, weight: round(r.weight, 2), score: round(r.score, 2), contribution: round(r.score * r.weight / 100, 2) };
+    }).sort(function (a, b) { return b.weight - a.weight; });
+    var totalContribution = sum(breakdown.map(function (r) { return r.score * r.weight / 100; }));
+    var overall = totalContribution / totalWeight * 100;
+    var hasTarget = isNum(targetPercent) && targetPercent >= 0 && targetPercent <= 100;
+    var gap = hasTarget ? targetPercent - overall : null;
+    return {
+      breakdown: breakdown, categoryCount: breakdown.length, invalidRows: invalid,
+      totalWeight: round(totalWeight, 2), totalContribution: round(totalContribution, 2),
+      overall: round(overall, 2), weightComplete: Math.abs(totalWeight - 100) < 0.01,
+      target: hasTarget ? round(targetPercent, 2) : null, gap: gap === null ? null : round(gap, 2),
+      status: !hasTarget ? 'No target set' : gap <= 0 ? 'Target reached' : 'Below target'
+    };
+  }
+
+  /* Monthly student budget from declared income and named expenses. */
+  function studentBudgetPlan(income, expenses, weeksPerMonth) {
+    if (!isNum(income) || income < 0 || !isNum(weeksPerMonth) || weeksPerMonth <= 0 || weeksPerMonth > 6) return null;
+    if (!Array.isArray(expenses)) return null;
+    var valid = expenses.filter(function (e) {
+      return e && isNum(Number(e.amount)) && Number(e.amount) >= 0;
+    }).map(function (e) {
+      return { name: String(e.name || 'Expense').trim() || 'Expense', amount: Number(e.amount) };
+    }).sort(function (a, b) { return b.amount - a.amount; });
+    var total = sum(valid.map(function (e) { return e.amount; }));
+    var remaining = income - total;
+    return {
+      expenses: valid, expenseCount: valid.length, totalExpenses: round(total, 2),
+      income: round(income, 2), remaining: round(remaining, 2),
+      savingsRate: income > 0 ? round(remaining / income * 100, 2) : null,
+      weeklyAllowance: round(remaining / weeksPerMonth, 2), weeksPerMonth: round(weeksPerMonth, 2),
+      topExpense: valid.length ? valid[0].name : 'None',
+      status: remaining < -0.005 ? 'Over budget' : remaining <= 0.005 ? 'Break even' : 'Within budget'
+    };
+  }
+
+  /* Amortising student-loan plan with an optional extra monthly payment. */
+  function studentLoanPlan(principal, annualRatePercent, years, extraMonthly) {
+    if (!isNum(principal) || principal <= 0 || !isNum(annualRatePercent) || annualRatePercent < 0 || annualRatePercent > 40) return null;
+    if (!isNum(years) || years <= 0 || years > 40 || !isNum(extraMonthly) || extraMonthly < 0) return null;
+    var months = Math.max(1, Math.round(years * 12));
+    var rate = annualRatePercent / 100 / 12;
+    var basePayment = rate === 0 ? principal / months : principal * rate / (1 - Math.pow(1 + rate, -months));
+    var payment = basePayment + extraMonthly;
+    var balance = principal, interest = 0, count = 0;
+    var schedule = [{ month: 0, balance: round(principal, 2) }];
+    while (balance > 0.005 && count < 600) {
+      var monthInterest = balance * rate;
+      var principalPaid = Math.min(payment - monthInterest, balance);
+      if (principalPaid <= 0) return null;
+      balance -= principalPaid;
+      interest += monthInterest;
+      count++;
+      if (count % 12 === 0 || balance <= 0.005) schedule.push({ month: count, balance: round(Math.max(0, balance), 2) });
+    }
+    if (balance > 0.005) return null;
+    var baseInterest = Math.max(0, basePayment * months - principal);
+    return {
+      principal: round(principal, 2), annualRatePercent: round(annualRatePercent, 2),
+      plannedMonths: months, basePayment: round(basePayment, 2), extraMonthly: round(extraMonthly, 2),
+      effectiveMonthly: round(payment, 2), payoffMonths: count, payoffYears: round(count / 12, 2),
+      totalPaid: round(principal + interest, 2), totalInterest: round(interest, 2),
+      baseInterest: round(baseInterest, 2), interestSaved: round(baseInterest - interest, 2),
+      paidEarly: count < months, schedule: schedule
+    };
+  }
+
+  /* Deterministic, balanced groups so class activities can be reproduced. */
+  function randomGroups(namesInput, groupCount, seed) {
+    var seen = {}, names = [];
+    String(namesInput || '').split(/\r?\n/).forEach(function (line) {
+      var name = line.trim();
+      if (!name) return;
+      var key = name.toLowerCase();
+      if (seen[key]) return;
+      seen[key] = true;
+      names.push(name);
+    });
+    if (names.length < 2) return null;
+    var count = Math.floor(Number(groupCount));
+    if (!isNum(count)) return null;
+    count = Math.max(1, Math.min(count, names.length));
+    var numericSeed = Number(seed);
+    var initialSeed = isNum(numericSeed) ? numericSeed >>> 0 : 1;
+    var s = initialSeed;
+    var next = function () {
+      s = (s + 0x6D2B79F5) >>> 0;
+      var t = s;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+    for (var i = names.length - 1; i > 0; i--) {
+      var j = Math.floor(next() * (i + 1));
+      var tmp = names[i]; names[i] = names[j]; names[j] = tmp;
+    }
+    var groups = [];
+    for (var g = 0; g < count; g++) groups.push([]);
+    names.forEach(function (name, index) { groups[index % count].push(name); });
+    var sizes = groups.map(function (group) { return group.length; });
+    return {
+      groups: groups.map(function (members, index) { return { index: index + 1, members: members }; }),
+      groupCount: count, nameCount: names.length, seed: initialSeed,
+      minSize: Math.min.apply(null, sizes), maxSize: Math.max.apply(null, sizes),
+      balanced: Math.max.apply(null, sizes) - Math.min.apply(null, sizes) <= 1
+    };
+  }
+
+  /* Essay scaffolding: word budgets and prompts, never ghost-written prose. */
+  function essayOutlinePlan(type, totalWords, pointsInput) {
+    var shapes = {
+      argumentative: { intro: 10, body: 55, counter: 15, conclusion: 20, verb: 'argue' },
+      analytical: { intro: 10, body: 70, counter: 0, conclusion: 20, verb: 'analyse' },
+      reflective: { intro: 10, body: 65, counter: 0, conclusion: 25, verb: 'reflect on' }
+    };
+    if (!shapes[type] || !isNum(totalWords) || totalWords < 100 || totalWords > 10000) return null;
+    var shape = shapes[type];
+    var points = String(pointsInput || '').split(/\r?\n/).map(function (p) { return p.trim(); }).filter(Boolean).slice(0, 8);
+    if (!points.length) points = ['Opening point', 'Supporting point', 'Final point'];
+    var introWords = Math.round(totalWords * shape.intro / 100);
+    var counterWords = Math.round(totalWords * shape.counter / 100);
+    var conclusionWords = Math.round(totalWords * shape.conclusion / 100);
+    var bodyWords = totalWords - introWords - counterWords - conclusionWords;
+    var base = Math.floor(bodyWords / points.length);
+    var remainder = bodyWords - base * points.length;
+    var sections = [{
+      name: 'Introduction', words: introWords,
+      prompt: 'Set the question in context and state the position you will ' + shape.verb + '.'
+    }];
+    points.forEach(function (point, index) {
+      sections.push({
+        name: 'Body point ' + (index + 1) + ': ' + point,
+        words: base + (index < remainder ? 1 : 0),
+        prompt: 'Make one clear claim about ' + point + ', support it with evidence, then explain the link.'
+      });
+    });
+    if (counterWords > 0) {
+      sections.push({
+        name: 'Counter-argument', words: counterWords,
+        prompt: 'State the strongest objection fairly, then explain why your position still holds.'
+      });
+    }
+    sections.push({
+      name: 'Conclusion', words: conclusionWords,
+      prompt: 'Answer the original question directly and explain what follows from your argument.'
+    });
+    return {
+      type: type, totalWords: Math.round(totalWords), points: points, sections: sections,
+      allocatedWords: sum(sections.map(function (s) { return s.words; })),
+      sectionCount: sections.length
+    };
+  }
+
   var api = {
     isNum: isNum, round: round, sum: sum,
     percentOf: percentOf, percentAmount: percentAmount, percentChange: percentChange, originalFromPercent: originalFromPercent,
@@ -1403,7 +1600,10 @@
     convertGpaPercent: convertGpaPercent, scientificEvaluate: scientificEvaluate,
     slopeFromPoints: slopeFromPoints, quadraticRoots: quadraticRoots,
     pythagorean: pythagorean, areaOfShape: areaOfShape, volumeOfShape: volumeOfShape,
-    timeCalculate: timeCalculate
+    timeCalculate: timeCalculate,
+    finalGradePlan: finalGradePlan, weightedGradePlan: weightedGradePlan,
+    studentBudgetPlan: studentBudgetPlan, studentLoanPlan: studentLoanPlan,
+    randomGroups: randomGroups, essayOutlinePlan: essayOutlinePlan
   };
   return api;
 });

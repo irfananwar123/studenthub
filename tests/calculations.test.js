@@ -598,3 +598,119 @@ test('exam day brief: local evidence, target gap, tasks and ordered subjects', (
   const noMarks = C.examDayBrief([], [], [], { exam: 'No marks', date: '2026-12-20' }, today);
   assert.equal(noMarks.gapPercent, null);
 });
+
+test('final grade calculator: required final mark, secured targets and impossible goals', () => {
+  const plan = C.finalGradePlan(78, 20, 80);
+  assert.ok(plan);
+  assert.equal(plan.currentContribution, 62.4);
+  assert.equal(plan.requiredFinal, 88);
+  assert.equal(plan.status, 'Achievable');
+  const secured = C.finalGradePlan(95, 10, 80);
+  assert.equal(secured.requiredFinal, 0);
+  assert.equal(secured.status, 'Already secured');
+  const impossible = C.finalGradePlan(70, 20, 95);
+  assert.equal(impossible.requiredFinal, 195);
+  assert.equal(impossible.impossible, true);
+  assert.equal(impossible.status, 'Impossible');
+  assert.equal(C.finalGradePlan(82, 0, 80).alreadyAchieved, true);
+  assert.equal(C.finalGradePlan(82, 0, 90).requiredFinal, null);
+  assert.equal(C.finalGradePlan(101, 20, 80), null);
+});
+
+test('weighted grade calculator: category contributions, declared weight and target gap', () => {
+  const plan = C.weightedGradePlan([
+    { name: 'Homework', weight: 20, score: 90 },
+    { name: 'Midterm', weight: 30, score: 80 },
+    { name: 'Final project', weight: 50, score: 88 }
+  ], 85);
+  assert.ok(plan);
+  assert.equal(plan.overall, 86);
+  assert.equal(plan.totalContribution, 86);
+  assert.equal(plan.gap, -1);
+  assert.equal(plan.status, 'Target reached');
+  assert.equal(plan.breakdown[0].name, 'Final project');
+  assert.equal(plan.weightComplete, true);
+  const partial = C.weightedGradePlan([
+    { name: 'A', weight: 40, score: 80 },
+    { name: 'B', weight: 30, score: 90 },
+    { name: 'Bad', weight: 30, score: 101 }
+  ], null);
+  assert.equal(partial.totalWeight, 70);
+  assert.equal(partial.overall, 84.29);
+  assert.equal(partial.weightComplete, false);
+  assert.equal(partial.invalidRows, 1);
+  assert.equal(partial.status, 'No target set');
+  assert.equal(C.weightedGradePlan([], 80), null);
+});
+
+test('student budget planner: leftover, savings rate and weekly allowance', () => {
+  const expenses = [
+    { name: 'Rent', amount: 500 }, { name: 'Food', amount: 250 },
+    { name: 'Transport', amount: 80 }, { name: 'Books', amount: 70 }
+  ];
+  const plan = C.studentBudgetPlan(1200, expenses, 4.33);
+  assert.ok(plan);
+  assert.equal(plan.totalExpenses, 900);
+  assert.equal(plan.remaining, 300);
+  assert.equal(plan.savingsRate, 25);
+  assert.equal(plan.weeklyAllowance, 69.28);
+  assert.equal(plan.topExpense, 'Rent');
+  assert.equal(plan.status, 'Within budget');
+  assert.equal(C.studentBudgetPlan(600, expenses, 4.33).status, 'Over budget');
+  assert.equal(C.studentBudgetPlan(900, expenses, 4.33).status, 'Break even');
+  assert.equal(C.studentBudgetPlan(1200, expenses, 0), null);
+});
+
+test('student loan calculator: amortisation, total interest and extra payments', () => {
+  const standard = C.studentLoanPlan(10000, 6, 10, 0);
+  assert.ok(standard);
+  assert.equal(standard.basePayment, 111.02);
+  assert.equal(standard.totalInterest, 3322.46);
+  assert.equal(standard.payoffMonths, 120);
+  assert.equal(standard.interestSaved, 0);
+  const extra = C.studentLoanPlan(10000, 6, 10, 50);
+  assert.ok(extra.payoffMonths < 120);
+  assert.ok(extra.totalInterest < standard.totalInterest);
+  assert.ok(extra.interestSaved > 0);
+  assert.equal(extra.paidEarly, true);
+  const zero = C.studentLoanPlan(1200, 0, 1, 0);
+  assert.equal(zero.basePayment, 100);
+  assert.equal(zero.totalInterest, 0);
+  assert.equal(C.studentLoanPlan(0, 5, 10, 0), null);
+});
+
+test('random group generator: balanced reproducible teams from a class list', () => {
+  const names = 'A\nB\nC\nD\nE\nF';
+  const groups = C.randomGroups(names, 2, 7);
+  assert.ok(groups);
+  assert.equal(groups.groupCount, 2);
+  assert.equal(groups.nameCount, 6);
+  assert.equal(groups.seed, 7);
+  assert.equal(groups.balanced, true);
+  assert.equal(groups.minSize, 3);
+  assert.equal(groups.maxSize, 3);
+  assert.deepEqual(groups.groups[0].members.slice().sort(), ['E', 'C', 'F'].sort());
+  assert.deepEqual(C.randomGroups(names, 2, 7), groups);
+  const clamped = C.randomGroups(names, 99, 2);
+  assert.equal(clamped.groupCount, 6);
+  assert.equal(clamped.minSize, 1);
+  assert.equal(C.randomGroups('', 2, 1), null);
+});
+
+test('essay outline builder: word budgets that add up without writing prose', () => {
+  const argumentative = C.essayOutlinePlan('argumentative', 1000, 'One\nTwo\nThree');
+  assert.ok(argumentative);
+  assert.equal(argumentative.sectionCount, 6);
+  assert.equal(argumentative.allocatedWords, 1000);
+  assert.equal(argumentative.sections[0].words, 100);
+  assert.equal(argumentative.sections[4].name, 'Counter-argument');
+  assert.equal(argumentative.sections[4].words, 150);
+  assert.equal(argumentative.sections[5].words, 200);
+  assert.equal(argumentative.sections.slice(1, 4).reduce((n, s) => n + s.words, 0), 550);
+  const analytical = C.essayOutlinePlan('analytical', 800, 'Point A\nPoint B');
+  assert.equal(analytical.sectionCount, 4);
+  assert.equal(analytical.allocatedWords, 800);
+  assert.ok(!analytical.sections.some(s => s.name === 'Counter-argument'));
+  assert.equal(C.essayOutlinePlan('unknown', 1000, 'One'), null);
+  assert.equal(C.essayOutlinePlan('argumentative', 50, 'One'), null);
+});
