@@ -579,5 +579,157 @@ module.exports = {
       ['Does idle time count as website time?', 'No. Segments pause when the tab is hidden, the window loses focus or there is no input for two minutes.'],
       ['Is any of this sent to a server?', 'No. The sessions and active-time totals live in IndexedDB and LocalStorage on this device and appear only in your own export.']
     ]
+  },
+
+  'weekly-study-scheduler': {
+    h1: 'Weekly Study Scheduler',
+    seoTitle: 'Weekly Study Scheduler — Build a Realistic Seven-Day Plan',
+    desc: 'Turn subject hours, priorities and deadlines into a seven-day study plan that fits your real daily capacity and session length.',
+    intro: 'List what you need to cover, how strong the priority is and when it is due. This scheduler ranks the work, splits it into realistic blocks and places those blocks into seven days without pretending you have more hours than you entered. Anything that cannot fit is reported clearly.',
+    icon: 'calendar',
+    form: `
+      <div class="form-grid">
+        ${f('ws-daily', 'Hours available each day', 'number', 'value="3" min="0.5" max="16" step="0.5"')}
+        ${f('ws-block', 'Minutes per study block', 'number', 'value="45" min="10" max="180" step="5"')}
+        ${f('ws-start', 'Plan starts on', 'date', 'value=""')}
+      </div>
+      <div class="field"><label for="ws-subjects">Subjects to schedule</label><textarea id="ws-subjects" rows="6" spellcheck="false" placeholder="Biology | 4 | high | 2026-12-06">Biology | 4 | high | 2026-12-06
+Maths | 3 | medium |
+English | 2 | low |</textarea><small class="field-hint">One per line: Subject | hours | high/medium/low | deadline (optional)</small></div>
+      <div class="btn-row"><button type="submit" class="btn btn-primary">${icon('spark', 16)} Build schedule</button><button type="button" class="btn btn-secondary" id="ws-demo">Fill example</button><button type="button" class="btn btn-secondary" id="ws-save">Save plan locally</button></div>
+      <div class="dashboard-grid" id="ws-stats"></div>
+      <h3 style="margin-top:1.4rem">Seven-day schedule</h3>
+      <div class="week-grid" id="ws-days"></div>
+      <div id="ws-load" style="margin-top:1rem"></div>`,
+    formula: `<p>Each subject is scored by priority, deadline urgency and size. Blocks are then placed into the earliest day with enough free minutes. A high-priority task due within two days outranks a low-priority task with no deadline. The planner never exceeds <code>daily hours × 60</code>; surplus minutes appear as unplaced demand instead of being silently dropped.</p>`,
+    example: `<p><strong>Example:</strong> With 3 hours a day and 45-minute blocks, Biology at 4 hours and high priority is placed first, Maths at 3 hours second and English at 2 hours third. The plan uses eight 45-minute blocks and one shorter final block, and shows each day’s total before you commit to it.</p>`,
+    steps: [
+      'Enter the hours you can genuinely study each day and your preferred block length.',
+      'Add one subject per line with hours, priority and an optional deadline.',
+      'Choose Build schedule and read the daily columns and capacity warning.',
+      'Save the plan on this device if you want to return to it later.',
+      'Adjust the inputs and rebuild whenever your availability changes.'
+    ],
+    faq: [
+      ['Does this sync with my calendar?', 'No. The plan is calculated and saved only in this browser. Copy the blocks into your own calendar if you need reminders.'],
+      ['What if the work does not fit?', 'The unplaced hours are shown with a clear warning. Increase daily capacity, shorten the block length or reduce the subject hours.'],
+      ['Can I use commas instead of pipes?', 'Yes. Lines may use either pipes or commas as separators, and blank lines or lines starting with # are ignored.'],
+      ['Is the plan saved online?', 'No. Save plan locally uses LocalStorage on this device and is included only in your own workspace export.']
+    ]
+  },
+
+  'memory-retention-forecaster': {
+    h1: 'Memory Retention Forecaster',
+    seoTitle: 'Memory Retention Forecaster — Forgetting Curve and Review Dates',
+    desc: 'Forecast recall decay from your review history and get three suggested review dates using a clear, local forgetting model.',
+    intro: 'Memory fades at different speeds depending on how strong a topic is and how often you have reviewed it. Enter a topic, its strength, the last review date and a review count to see an estimated recall curve, three next review dates and an optional exam-day projection. Every estimate is calculated here and explained on the page.',
+    icon: 'book',
+    form: `
+      <div class="form-grid">
+        ${f('mr-topic', 'Topic', 'text', 'placeholder="e.g. Mitosis stages"')}
+        <div class="field"><label for="mr-strength">Current strength</label><select id="mr-strength"><option value="new">New — first exposure</option><option value="learning" selected>Learning — recalled with effort</option><option value="strong">Strong — recalled easily</option></select></div>
+        ${f('mr-last', 'Last reviewed', 'date', 'value=""')}
+        ${f('mr-count', 'Completed reviews', 'number', 'value="2" min="0" max="20" step="1"')}
+        ${f('mr-exam', 'Exam date (optional)', 'date', 'value=""')}
+      </div>
+      <div class="btn-row"><button type="submit" class="btn btn-primary">${icon('chart', 16)} Forecast retention</button><button type="button" class="btn btn-secondary" id="mr-demo">Fill example</button><button type="button" class="btn btn-secondary" id="mr-save">Save review locally</button></div>
+      <div class="dashboard-grid" id="mr-stats"></div>
+      <div class="progress-row"><div class="progress-ring" id="mr-ring"><span id="mr-ring-label">0%</span></div><div class="progress-copy"><strong id="mr-status">No forecast yet</strong><span>Estimated recall today</span></div></div>
+      <h3 style="margin-top:1.4rem">Suggested reviews</h3>
+      <div id="mr-reviews"></div>
+      <h3 style="margin-top:1.4rem">Saved topics</h3>
+      <div id="mr-saved"></div>
+      <div class="notice">${icon('info', 18)} This is a planning model, not a memory test. Actual recall depends on sleep, attention and how you practise.</div>`,
+    formula: `<p>Stability starts at 1 day for new material, 3 days for learning material and 7 days for strong material. Each completed review multiplies stability by <code>1 + 0.55 × reviews</code>. Estimated recall is <code>100 × 2^(−days since review ÷ stability)</code>. The first review is suggested when recall approaches 80%, with later gaps increasing by 1.6×.</p>`,
+    example: `<p><strong>Example:</strong> A learning topic reviewed 2 times has an estimated stability of 6.3 days. After 4 days, recall is about <code>100 × 2^(−4 ÷ 6.3) ≈ 64%</code>. The dashboard suggests reviewing soon and schedules the next three dates around 2, 4 and 6 days from today.</p>`,
+    steps: [
+      'Enter a topic and choose how well you can currently recall it.',
+      'Add the last review date and how many completed reviews it has had.',
+      'Add an exam date if you want a projected recall for that day.',
+      'Read the recall ring and the three suggested review dates.',
+      'Save the topic locally to keep its next review visible when you return.'
+    ],
+    faq: [
+      ['Is the recall percentage exact?', 'No. It is a simple exponential estimate based on the strength and review count you enter. Use it to plan review timing, not as a grade.'],
+      ['Why is my new topic already below 100%?', 'Even new material begins to fade in the model as soon as time passes without a review.'],
+      ['Where are saved topics stored?', 'In LocalStorage on this device. They are included in your own workspace export and removed by clear-all.'],
+      ['Can I use this with flashcards?', 'Yes. Enter the topic name you use in your flashcard deck and follow the suggested review dates here.']
+    ]
+  },
+
+  'focus-quality-score': {
+    h1: 'Focus Quality Score',
+    seoTitle: 'Focus Quality Score — Measure the Shape of Your Study Sessions',
+    desc: 'Score your saved study sessions for consistency, regularity, volume and interruptions with a transparent local breakdown.',
+    intro: 'Hours alone do not tell you whether your study pattern is working. This dashboard reads the sessions you already saved, then scores the shape of that work: consistent session length, regular days, daily volume, interruptions you enter and break balance. Every component is shown separately so you can see exactly what to improve.',
+    icon: 'target',
+    form: `
+      <div class="form-grid">
+        <div class="field"><label for="fq-window">Review window</label><select id="fq-window"><option value="7" selected>Last 7 days</option><option value="14">Last 14 days</option><option value="30">Last 30 days</option></select></div>
+        ${f('fq-target', 'Target minutes per session', 'number', 'value="45" min="15" max="180" step="5"')}
+        ${f('fq-interruptions', 'Interruptions today', 'number', 'value="1" min="0" max="20" step="1"')}
+        ${f('fq-break', 'Average break minutes', 'number', 'value="10" min="0" max="60" step="1"')}
+      </div>
+      <div class="btn-row"><button type="button" class="btn btn-primary" id="fq-refresh">${icon('reset', 16)} Score my sessions</button><button type="button" class="btn btn-secondary" id="fq-demo">Add example session</button></div>
+      <div class="dashboard-grid" id="fq-stats" style="margin-top:1.2rem"></div>
+      <div class="progress-row"><div class="progress-ring" id="fq-ring"><span id="fq-ring-label">0%</span></div><div class="progress-copy"><strong id="fq-status">No saved sessions yet</strong><span>Focus quality band</span></div></div>
+      <h3 style="margin-top:1.4rem">Score breakdown</h3>
+      <div id="fq-parts"></div>
+      <h3 style="margin-top:1.4rem">Daily minutes</h3>
+      <div class="bar-chart" id="fq-chart"></div>
+      <div class="notice">${icon('info', 18)} This scores study habits, not intelligence or marks. Interruptions and breaks are self-reported because nobody else can observe them on your device.</div>`,
+    formula: `<p>Consistency earns up to 25 points for keeping session lengths near the target. Regularity earns 25 points for the share of days with a session. Volume earns 20 points for approaching the target on active days. Low interruptions earns 20 points and break balance earns 10. Both interruptions and breaks are capped before scoring, and each component is shown next to its maximum.</p>`,
+    example: `<p><strong>Example:</strong> Seven sessions across seven days with similar lengths earn strong consistency and regularity. One interruption leaves 18 of 20 attention points, and a 10-minute break earns all 10 break points. Small, honest adjustments can raise the score without adding extra hours.</p>`,
+    steps: [
+      'Save timed sessions in the Study Hours Tracker or use the example button.',
+      'Choose a review window and a realistic target length per session.',
+      'Enter how often you were interrupted and your usual break length.',
+      'Select Score my sessions and inspect each component.',
+      'Follow the single next action shown under the breakdown.'
+    ],
+    faq: [
+      ['Where do the sessions come from?', 'The same IndexedDB session collection used by the Daily Study Tracker and Study Hours Tracker, including timer and manually added sessions.'],
+      ['Does a high score mean I learned more?', 'No. It means the shape of your study time is consistent. Learning still depends on what you do during the session.'],
+      ['Why are interruptions self-reported?', 'StudentHub has no camera, microphone or desktop monitoring. Entering them yourself keeps the tool honest and private.'],
+      ['Is any data uploaded?', 'No. Sessions stay in IndexedDB and the quality score is calculated in this page only.']
+    ]
+  },
+
+  'exam-day-brief': {
+    h1: 'Exam Day Brief',
+    seoTitle: 'Exam Day Brief — Printable Local Evidence Sheet',
+    desc: 'Build a printable final exam sheet from saved sessions, tasks, active site time and your target gap, all on this device.',
+    intro: 'Before an exam, you need a clear picture rather than another score to chase. This brief gathers your last 14 days of saved study, current streak, local active time and tasks due before the exam, then places your target gap beside the evidence. It is designed to print or save as a PDF and never uploads anything.',
+    icon: 'shield',
+    form: `
+      <div class="form-grid">
+        ${f('ed-exam', 'Exam name', 'text', 'placeholder="e.g. Biology final"')}
+        ${f('ed-date', 'Exam date', 'date', 'value=""')}
+        ${f('ed-marks', 'Current marks (%)', 'number', 'value="72" min="0" max="100" step="1"')}
+        ${f('ed-target', 'Target marks (%)', 'number', 'value="80" min="0" max="100" step="1"')}
+      </div>
+      <div class="btn-row"><button type="button" class="btn btn-primary" id="ed-build">${icon('check', 16)} Build brief</button><button type="button" class="btn btn-secondary" id="ed-refresh">Refresh local data</button></div>
+      <div class="dashboard-grid" id="ed-stats" style="margin-top:1.2rem"></div>
+      <div class="progress-row"><div class="progress-ring" id="ed-ring"><span id="ed-ring-label">0%</span></div><div class="progress-copy"><strong id="ed-status">No brief yet</strong><span>Target progress</span></div></div>
+      <h3 style="margin-top:1.4rem">Evidence lines</h3>
+      <div id="ed-evidence"></div>
+      <h3 style="margin-top:1.4rem">Final actions</h3>
+      <div id="ed-actions"></div>
+      <div class="notice">${icon('info', 18)} The brief reports local evidence and a target gap. It cannot predict an official result or replace your institution’s grading rules.</div>`,
+    formula: `<p>The target gap is <code>target marks − current marks</code>. Study evidence uses saved sessions dated in the last 14 days, a streak from those session dates and active StudentHub seconds from the local activity log. Tasks count only if their due date falls on or before the exam date; earlier due dates are flagged as overdue. Each line is reported separately rather than blended into a guaranteed score.</p>`,
+    example: `<p><strong>Example:</strong> With current marks of 72% and a target of 80%, the gap is 8 percentage points. If 180 study minutes, a 3-day streak, 95 active minutes and 2 overdue tasks are saved locally, the brief recommends clearing overdue work, then using targeted past papers to close the gap.</p>`,
+    steps: [
+      'Enter the exam name, date, current marks and target marks.',
+      'Select Refresh local data to read saved sessions, tasks and active site time.',
+      'Select Build brief to render the printable evidence sheet.',
+      'Read the target gap beside the study and task evidence.',
+      'Use Print in the page header to save the brief as a PDF.'
+    ],
+    faq: [
+      ['Does this calculate my official grade?', 'No. It reports the gap between the marks you entered and your target. Official results always come from your institution.'],
+      ['Which tasks are included?', 'Tasks saved in the Assignment Planner whose due date is on or before the exam date. Overdue tasks are counted separately.'],
+      ['What counts as study evidence?', 'Saved sessions from the last 14 days and the active StudentHub time measured on this device. The two signals may overlap.'],
+      ['Can I print it offline?', 'Yes. The generated pages are cached by the service worker, and printing uses the browser with no network request.']
+    ]
   }
 };

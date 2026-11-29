@@ -1160,6 +1160,226 @@
     };
   }
 
+  /* Turns a small subject list into a capacity-aware seven-day study schedule.
+     Priority and deadline decide the order; block length and daily hours decide
+     what actually fits. Anything that cannot fit is reported, not hidden. */
+  function weeklyStudySchedule(text, dailyHours, blockMinutes, startKey) {
+    var lines = String(text || '').split(/\r?\n/);
+    var priorities = { high: 3, medium: 2, low: 1, '3': 3, '2': 2, '1': 1 };
+    var rows = [];
+    lines.forEach(function (line) {
+      var clean = String(line).trim();
+      if (!clean || clean.charAt(0) === '#') return;
+      var parts = clean.split(/[|,]/).map(function (part) { return String(part).trim(); });
+      var name = parts[0];
+      var hours = Number(parts[1]);
+      var priority = String(parts[2] || 'medium').toLowerCase();
+      var deadline = parts[3] || '';
+      if (!name || !isNum(hours) || hours <= 0 || hours > 40) return;
+      if (deadline && !parseDate(deadline.slice(0, 10))) deadline = '';
+      rows.push({
+        name: name.slice(0, 60), hours: round(hours, 2),
+        priority: priorities[priority] ? priority : 'medium',
+        weight: priorities[priority] || 2, deadline: deadline.slice(0, 10)
+      });
+    });
+    rows = rows.slice(0, 12);
+    if (!rows.length) return null;
+    var capacity = isNum(Number(dailyHours)) && Number(dailyHours) > 0 ? Math.min(Number(dailyHours), 16) * 60 : 180;
+    var block = isNum(Number(blockMinutes)) && Number(blockMinutes) >= 10 ? Math.min(Number(blockMinutes), 180) : 45;
+    var start = startKey && parseDate(startKey) ? startKey : isoDay(new Date());
+    var anchor = parseDate(start);
+    rows.forEach(function (row) {
+      var left = row.deadline ? daysBetween(start, row.deadline) : null;
+      row.urgency = left === null ? 1 : left <= 0 ? 5 : left <= 2 ? 4 : left <= 7 ? 3 : 1;
+      row.score = row.weight * 3 + row.urgency * 2 + (row.hours <= 2 ? 1 : 0);
+    });
+    rows.sort(function (a, b) { return b.score - a.score || a.hours - b.hours || a.name.localeCompare(b.name); });
+    var days = [];
+    for (var i = 0; i < 7; i++) {
+      var key = isoDay(new Date(anchor.getTime() + i * 86400000));
+      days.push({ date: key, label: new Date(key + 'T12:00:00Z').toLocaleDateString(undefined, { weekday: 'short', timeZone: 'UTC' }),
+        capacityMinutes: capacity, usedMinutes: 0, blocks: [] });
+    }
+    var placed = 0, unplaced = 0, blockCount = 0;
+    rows.forEach(function (row) {
+      var remaining = Math.round(row.hours * 60);
+      while (remaining > 0 && blockCount < 300) {
+        var slotLength = Math.min(block, remaining);
+        var placedBlock = false;
+        for (var d = 0; d < days.length; d++) {
+          if (days[d].usedMinutes + slotLength <= days[d].capacityMinutes) {
+            days[d].usedMinutes += slotLength;
+            days[d].blocks.push({ subject: row.name, minutes: slotLength, priority: row.priority, deadline: row.deadline });
+            placed += slotLength;
+            remaining -= slotLength;
+            placedBlock = true;
+            blockCount++;
+            break;
+          }
+        }
+        if (!placedBlock) { unplaced += remaining; break; }
+      }
+      if (remaining > 0) unplaced += remaining;
+    });
+    var totalDemand = round(sum(rows.map(function (r) { return r.hours * 60; })), 0);
+    return {
+      days: days, subjects: rows, totalDemandMinutes: totalDemand,
+      capacityMinutes: capacity * 7, placedMinutes: placed, unplacedMinutes: unplaced,
+      blockMinutes: block, warnings: unplaced > 0
+        ? ['Demand exceeds the seven-day capacity by ' + round(unplaced / 60, 1) + ' hours. Increase daily hours or reduce a subject.']
+        : []
+    };
+  }
+
+  /* A transparent forgetting model: recall decays exponentially and each past
+     review lengthens the estimated stability. It is a planning signal, not a
+     memory test result or a promise about exam performance. */
+  function retentionForecast(topic, strength, lastReviewed, reviewCount, examDate, todayKey) {
+    var name = String(topic || 'Topic').trim().slice(0, 80) || 'Topic';
+    var level = { new: 1, learning: 3, strong: 7 }[String(strength || 'learning').toLowerCase()];
+    if (!level) level = 3;
+    var reviews = isNum(Number(reviewCount)) ? Math.max(0, Math.min(20, Math.floor(Number(reviewCount)))) : 0;
+    var stability = round(level * (1 + reviews * 0.55), 1);
+    var today = todayKey && parseDate(todayKey) ? todayKey : isoDay(new Date());
+    var since = lastReviewed ? daysBetween(String(lastReviewed).slice(0, 10), today) : 0;
+    if (since === null || since < 0) since = 0;
+    var retention = round(100 * Math.exp(-Math.LN2 * since / stability), 1);
+    var nextDays = round(stability * Math.log(1 / 0.8) / Math.LN2, 1);
+    var anchor = parseDate(today);
+    var nextReviews = [];
+    var multiplier = 1;
+    for (var i = 0; i < 3; i++) {
+      nextReviews.push({ stage: i + 1, date: isoDay(new Date(anchor.getTime() + Math.ceil(nextDays * multiplier) * 86400000)),
+        gapDays: Math.ceil(nextDays * multiplier) });
+      multiplier *= 1.6;
+    }
+    var exam = examDate ? daysBetween(today, String(examDate).slice(0, 10)) : null;
+    var examRetention = exam !== null && exam >= 0 ? round(100 * Math.exp(-Math.LN2 * exam / stability), 1) : null;
+    var status = retention >= 85 ? 'Stable' : retention >= 70 ? 'Review soon' : 'Relearn now';
+    return {
+      topic: name, strength: level === 1 ? 'new' : level === 7 ? 'strong' : 'learning',
+      reviews: reviews, stabilityDays: stability, daysSinceReview: since,
+      retentionPercent: retention, nextReviewDays: nextDays, nextReviews: nextReviews,
+      examDays: exam, examRetentionPercent: examRetention, status: status
+    };
+  }
+
+  /* Scores the shape of saved study sessions, not the content learned. Each
+     component is capped and shown separately so a low score has a clear cause. */
+  function focusQualityScore(sessions, opts, todayKey) {
+    var options = opts || {};
+    var windowDays = [7, 14, 30].indexOf(Number(options.windowDays)) !== -1 ? Number(options.windowDays) : 7;
+    var target = isNum(Number(options.targetMinutes)) && Number(options.targetMinutes) >= 15 && Number(options.targetMinutes) <= 180
+      ? Number(options.targetMinutes) : 45;
+    var interruptions = isNum(Number(options.interruptions)) ? Math.max(0, Math.min(20, Math.floor(Number(options.interruptions)))) : 0;
+    var breakMinutes = isNum(Number(options.breakMinutes)) ? Math.max(0, Math.min(60, Number(options.breakMinutes))) : 5;
+    var today = todayKey && parseDate(todayKey) ? todayKey : isoDay(new Date());
+    var minutesByDay = {}, rows = [];
+    (Array.isArray(sessions) ? sessions : []).forEach(function (row) {
+      var day = String((row && row.date) || '').slice(0, 10);
+      var gap = daysBetween(day, today);
+      if (gap === null || gap < 0 || gap >= windowDays) return;
+      var seconds = Number(row && row.seconds);
+      var minutes = isNum(seconds) && seconds > 0 ? seconds / 60 : Number(row && row.minutes);
+      if (!isNum(minutes) || minutes <= 0) return;
+      minutes = Math.min(minutes, 1440);
+      minutesByDay[day] = (minutesByDay[day] || 0) + minutes;
+      rows.push({ date: day, minutes: minutes });
+    });
+    var activeDays = Object.keys(minutesByDay).length;
+    var totalMinutes = round(sum(rows.map(function (r) { return r.minutes; })), 1);
+    var average = activeDays ? totalMinutes / activeDays : 0;
+    var variance = activeDays ? sum(rows.map(function (r) { return Math.pow(r.minutes - average, 2); })) / rows.length : 0;
+    var deviation = average > 0 ? Math.sqrt(variance) / average : 1;
+    var consistency = activeDays ? round(25 * Math.max(0, 1 - Math.min(1, deviation / 0.8)), 1) : 0;
+    var regularity = round(25 * activeDays / windowDays, 1);
+    var volume = round(20 * Math.min(1, totalMinutes / (target * Math.max(1, activeDays))), 1);
+    var attention = round(20 * Math.max(0, 1 - interruptions / 10), 1);
+    var rest = breakMinutes === 0 ? 2 : breakMinutes < 5 ? 5 : breakMinutes <= 15 ? 10 : breakMinutes <= 30 ? 6 : 3;
+    var parts = [
+      { label: 'Session consistency', value: consistency, max: 25 },
+      { label: 'Study regularity', value: regularity, max: 25 },
+      { label: 'Daily volume', value: volume, max: 20 },
+      { label: 'Low interruptions', value: attention, max: 20 },
+      { label: 'Break balance', value: rest, max: 10 }
+    ];
+    var score = round(sum(parts.map(function (p) { return p.value; })), 1);
+    var weakest = parts.slice().sort(function (a, b) { return a.value / a.max - b.value / b.max || a.label.localeCompare(b.label); })[0];
+    var actions = {
+      'Session consistency': 'Keep sessions close to your target length instead of mixing very short and very long blocks.',
+      'Study regularity': 'Add at least one short session on more days this week.',
+      'Daily volume': 'Increase the minutes you study on active days toward your target.',
+      'Low interruptions': 'Silence notifications and keep a single tab open during the next session.',
+      'Break balance': 'Take a short 5–15 minute break between longer sessions.'
+    };
+    var byDay = [];
+    var anchor = parseDate(today);
+    for (var i = windowDays - 1; i >= 0; i--) {
+      var key = isoDay(new Date(anchor.getTime() - i * 86400000));
+      byDay.push({ date: key, minutes: round(minutesByDay[key] || 0, 1) });
+    }
+    return {
+      score: score,
+      band: score >= 80 ? 'Strong' : score >= 60 ? 'Steady' : score >= 40 ? 'Building' : 'Fragile',
+      components: parts, byDay: byDay, totalMinutes: totalMinutes, activeDays: activeDays,
+      sessionCount: rows.length, targetMinutes: target, windowDays: windowDays,
+      weakest: weakest.label, nextAction: actions[weakest.label]
+    };
+  }
+
+  /* A printable evidence sheet built only from local data. It deliberately
+     reports the target gap and the signals separately instead of inventing a
+     guaranteed outcome. */
+  function examDayBrief(sessions, tasks, events, opts, todayKey) {
+    var options = opts || {};
+    var examName = String(options.exam || 'Exam').trim().slice(0, 80) || 'Exam';
+    var date = String(options.date || '').slice(0, 10);
+    if (!parseDate(date)) return null;
+    var marks = isNum(Number(options.marks)) ? Math.max(0, Math.min(100, Number(options.marks))) : null;
+    var target = isNum(Number(options.target)) ? Math.max(0, Math.min(100, Number(options.target))) : null;
+    var today = todayKey && parseDate(todayKey) ? todayKey : isoDay(new Date());
+    var daysLeft = daysBetween(today, date);
+    var recent = [], allDates = [], totalMinutes = 0;
+    (Array.isArray(sessions) ? sessions : []).forEach(function (row) {
+      var day = String((row && row.date) || '').slice(0, 10);
+      var gap = daysBetween(day, today);
+      if (gap === null || gap < 0 || gap >= 14) return;
+      var seconds = Number(row && row.seconds);
+      var minutes = isNum(seconds) && seconds > 0 ? seconds / 60 : Number(row && row.minutes);
+      if (!isNum(minutes) || minutes <= 0) return;
+      recent.push({ date: day, minutes: minutes, subject: String((row && row.subject) || 'Unsorted') });
+      allDates.push(day);
+      totalMinutes += minutes;
+    });
+    var streak = streakStats(allDates, today);
+    var due = (Array.isArray(tasks) ? tasks : []).filter(function (task) {
+      var day = String((task && task.due) || '').slice(0, 10);
+      return parseDate(day) && daysBetween(day, date) >= 0;
+    });
+    var overdue = due.filter(function (task) { return daysBetween(String(task.due).slice(0, 10), today) < 0; }).length;
+    var active = activeTimeSummary(events || [], [], 0, today);
+    var subjectMap = recent.reduce(function (acc, row) { acc[row.subject] = (acc[row.subject] || 0) + row.minutes; return acc; }, {});
+    var subjects = Object.keys(subjectMap).sort(function (a, b) { return subjectMap[b] - subjectMap[a] || a.localeCompare(b); }).slice(0, 5);
+    var gapPercent = marks !== null && target !== null ? round(target - marks, 1) : null;
+    var status = gapPercent !== null && gapPercent <= 0 && totalMinutes >= 120 ? 'Evidence looks steady'
+      : gapPercent !== null && gapPercent > 10 ? 'Target gap needs attention'
+        : daysLeft !== null && daysLeft < 0 ? 'Exam date has passed' : 'Keep executing the plan';
+    return {
+      exam: examName, date: date, daysLeft: daysLeft, marks: marks, target: target,
+      gapPercent: gapPercent, status: status,
+      studyMinutes14: round(totalMinutes, 1), studyDays14: streak.totalDays, currentStreak: streak.current,
+      activeMinutes7: round(active.weekSeconds / 60, 1),
+      tasksDue: due.length, overdueTasks: overdue,
+      subjects: subjects,
+      actions: [
+        gapPercent !== null && gapPercent > 0 ? 'Close the ' + round(gapPercent, 1) + ' percentage-point gap with targeted past papers.' : 'Protect the marks you have with spaced review.',
+        totalMinutes < 120 ? 'Log at least two more focused sessions before the exam.' : 'Keep the current session rhythm and review weak subjects first.',
+        overdue > 0 ? 'Clear ' + overdue + ' overdue task' + (overdue === 1 ? '' : 's') + ' before adding new work.' : 'No local tasks are overdue for this exam.'
+      ]
+    };
+  }
+
   var api = {
     isNum: isNum, round: round, sum: sum,
     percentOf: percentOf, percentAmount: percentAmount, percentChange: percentChange, originalFromPercent: originalFromPercent,
@@ -1168,7 +1388,10 @@
     textStats: textStats, readingTime: readingTime,
     parseDate: parseDate, daysBetween: daysBetween, age: age, isLeap: isLeap,
     convertUnit: convertUnit, UNIT_GROUPS: UNIT_GROUPS, formatCitation: formatCitation,
-    isoDay: isoDay, hoursSummary: hoursSummary, activeTimeSummary: activeTimeSummary, revisionPlan: revisionPlan,
+    isoDay: isoDay, hoursSummary: hoursSummary, activeTimeSummary: activeTimeSummary,
+    weeklyStudySchedule: weeklyStudySchedule, retentionForecast: retentionForecast,
+    focusQualityScore: focusQualityScore, examDayBrief: examDayBrief,
+    revisionPlan: revisionPlan,
     gradeGoalPlan: gradeGoalPlan, streakStats: streakStats,
     syllabusCoverage: syllabusCoverage, readinessScore: readinessScore,
     studyForecast: studyForecast, priorityMatrix: priorityMatrix,

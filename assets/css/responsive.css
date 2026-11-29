@@ -74,6 +74,9 @@
   .global-orbit { width: 140px; height: 140px; }
   .global-orbit > svg { width: 58px; height: 58px; }
   .stat-grid, .dashboard-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .local-pulse { gap: 1rem; }
+  .local-pulse-metrics { gap: .45rem; }
+  .local-pulse-copy .text-link { font-size: .76rem; }
   .breakdown-row { grid-template-columns: minmax(0, 1fr) auto; }
   .breakdown-row .split-bar { grid-column: 1 / -1; }
   .heatmap { max-width: 100%; }
@@ -92,6 +95,10 @@
   .theme-option svg { width: 14px; height: 14px; }
   .global-panel { padding: 1.1rem; }
   .global-panel-cards span { font-size: .7rem; }
+  .local-pulse-metric strong { font-size: 1.05rem; }
+  .local-pulse-metric span { font-size: .64rem; }
+  .advanced-kicker { font-size: .63rem; }
+  .advanced-new { margin-top: .75rem; margin-left: .25rem; }
   .ad-slot, .ad-slot.ad-slot-active { padding-inline: .5rem; }
   body { padding-bottom: 4rem; }
   .quick-bar { left: .5rem; right: .5rem; bottom: .5rem; gap: .2rem; padding: .3rem; }

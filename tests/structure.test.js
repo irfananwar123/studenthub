@@ -24,9 +24,9 @@ const PAGES = [
   ...['study-tips', 'active-recall', 'spaced-repetition', 'exam-preparation'].map(s => `articles/${s}/index.html`)
 ];
 
-test('all 51 tool pages and scripts exist', () => {
-  assert.equal(IDS.length, 51);
-  assert.equal(PAGES.length, 64);
+test('all 55 tool pages and scripts exist', () => {
+  assert.equal(IDS.length, 55);
+  assert.equal(PAGES.length, 68);
   IDS.forEach(id => {
     assert.ok(exists(`tools/${id}/index.html`), `${id} page exists`);
     assert.ok(exists(`tools/${id}/tool.js`), `${id} script exists`);
@@ -182,6 +182,9 @@ test('live usage strip is on-device only and ships on every page', () => {
   assert.ok(!/(fetch|XMLHttpRequest|sendBeacon)\s*\(/.test(activeJs), 'active-time.js makes no network calls');
   assert.equal((storageJs.match(/activeTime/g) || []).length >= 3, true, 'active-time log is exported, imported and cleared');
   assert.equal((storageJs.match(/studyTimeGoal/g) || []).length >= 3, true, 'study-time goal is exported, imported and cleared');
+  ['weeklyStudyPlan', 'memoryReviews', 'focusQualityPrefs', 'examDayBriefPrefs'].forEach(key => {
+    assert.ok((storageJs.match(new RegExp(key, 'g')) || []).length >= 3, `${key} is exported, imported and cleared`);
+  });
   const baseJs = read('assets/js/tool-base.js');
   assert.ok(baseJs.includes("record('open'") && baseJs.includes("record('result'"), 'tool use is recorded locally');
   PAGES.concat(DIR_PAGES).forEach(page => {
@@ -213,7 +216,8 @@ test('advanced hub ships a working filterable dashboard directory', () => {
   const ids = ['study-hours-tracker', 'spaced-revision-scheduler', 'grade-goal-planner', 'focus-streak-habits',
     'syllabus-coverage-tracker', 'exam-readiness-score', 'study-pace-forecaster', 'assignment-priority-matrix',
     'deliberate-practice-planner', 'feynman-clarity-score', 'interleaving-schedule-builder', 'confidence-calibrator',
-    'website-time-tracker', 'study-time-analytics'];
+    'website-time-tracker', 'study-time-analytics', 'weekly-study-scheduler', 'memory-retention-forecaster',
+    'focus-quality-score', 'exam-day-brief'];
   const root = read('advanced.html');
   const nested = read('advanced/index.html');
   assert.equal((root.match(/<h1[^>]*>/) || [])[0], (nested.match(/<h1[^>]*>/) || [])[0], 'pretty URL copy has the same heading');
@@ -224,15 +228,23 @@ test('advanced hub ships a working filterable dashboard directory', () => {
     assert.ok(read(`tools/${id}/index.html`).includes('data-advanced="true"'), `${id}: premium dashboard layout`);
   });
   ['data-advanced-filter="all"', 'data-advanced-filter="study-planning"', 'data-advanced-filter="academic-calculators"',
-    'data-advanced-filter="learning-tools"', 'Search 14 dashboards',
+    'data-advanced-filter="learning-tools"', 'Search 18 dashboards',
     'id="advanced-search"', 'id="advanced-grid"', 'id="advanced-status"', 'id="advanced-skeleton"',
+    'id="local-pulse"', 'data-pulse-value="activeToday"', 'data-pulse-value="activeWeek"',
+    'data-pulse-value="sessions"', 'data-pulse-value="streak"', 'class="advanced-new"',
     'data-ad-slot="advanced"', 'src="../assets/js/advanced.js"'].forEach(needle => {
     assert.ok(nested.includes(needle), `advanced hub: ${needle}`);
   });
-  assert.equal((nested.match(/class="advanced-card" data-advanced-category=/g) || []).length, 14, 'fourteen dashboard cards');
+  assert.equal((nested.match(/class="advanced-card" data-advanced-category=/g) || []).length, 18, 'eighteen dashboard cards');
+  assert.equal((nested.match(/class="advanced-new"/g) || []).length, 4, 'four new dashboard badges');
   const js = read('assets/js/advanced.js');
-  ['querySelectorAll', 'data-advanced-filter', 'addEventListener(\'click\'', 'addEventListener(\'input\'', 'hidden'].forEach(needle => {
+  ['querySelectorAll', 'data-advanced-filter', 'addEventListener(\'click\'', 'addEventListener(\'input\'', 'hidden',
+    'data-pulse-value', 'activeTimeSummary', "storage.all('sessions')", 'streakStats'].forEach(needle => {
     assert.ok(js.includes(needle), `advanced.js: ${needle}`);
+  });
+  const componentsCss = read('assets/css/components.css');
+  ['local-pulse', 'advanced-new', 'local-pulse-metrics'].forEach(needle => {
+    assert.ok(componentsCss.includes(needle), `components.css: ${needle}`);
   });
 });
 
@@ -262,10 +274,10 @@ test('sitemap, fallback sitemap, robots, manifest and icons are complete', () =>
     assert.ok(fallback.includes(`<loc>${SITE}/tools/${id}/</loc>`), `${id} in fallback sitemap`);
   });
   assert.ok(sitemap.includes(`<loc>${SITE}/advanced/</loc>`), 'advanced hub in sitemap');
-  assert.equal((sitemap.match(/<loc>/g) || []).length, 61, 'sitemap has 61 crawlable URLs');
+  assert.equal((sitemap.match(/<loc>/g) || []).length, 65, 'sitemap has 65 crawlable URLs');
   assert.ok(sitemap.includes('xmlns:xhtml="http://www.w3.org/1999/xhtml"'), 'sitemap declares XHTML namespace');
-  assert.equal((sitemap.match(/hreflang="en"/g) || []).length, 61, 'sitemap has English alternates');
-  assert.equal((sitemap.match(/hreflang="x-default"/g) || []).length, 61, 'sitemap has default alternates');
+  assert.equal((sitemap.match(/hreflang="en"/g) || []).length, 65, 'sitemap has English alternates');
+  assert.equal((sitemap.match(/hreflang="x-default"/g) || []).length, 65, 'sitemap has default alternates');
   assert.ok(fallback.includes(`<loc>${SITE}/advanced/</loc>`), 'advanced hub in fallback sitemap');
   assert.ok(fallback.includes('xmlns:xhtml="http://www.w3.org/1999/xhtml"'), 'fallback sitemap has hreflang namespace');
   assert.equal((fallback.match(/<loc>/g) || []).length, (sitemap.match(/<loc>/g) || []).length, 'fallback sitemap is identical');

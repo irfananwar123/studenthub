@@ -504,3 +504,97 @@ test('active time summary: local site time, saved sessions and goal progress', (
   assert.equal(s.study.bySubject.Biology, 60);
   assert.equal(C.activeTimeSummary([], [], 0, today).goalPercent, null);
 });
+
+test('weekly study scheduler: priority order, daily capacity and overflow warning', () => {
+  const start = '2026-11-29';
+  const plan = C.weeklyStudySchedule(
+    'Biology | 4 | high | 2026-12-04\nMaths | 2 | medium |\nEnglish | 1 | low |',
+    2, 45, start
+  );
+  assert.ok(plan);
+  assert.equal(plan.days.length, 7);
+  assert.equal(plan.subjects[0].name, 'Biology');
+  assert.equal(plan.totalDemandMinutes, 420);
+  assert.equal(plan.capacityMinutes, 840);
+  assert.equal(plan.placedMinutes, 420);
+  assert.equal(plan.unplacedMinutes, 0);
+  assert.equal(plan.days[0].date, start);
+  assert.equal(plan.days[0].usedMinutes, 120);
+  assert.equal(plan.days[1].usedMinutes, 120);
+  assert.deepEqual(plan.warnings, []);
+  const overflow = C.weeklyStudySchedule('Huge | 40 | high |', 1, 60, start);
+  assert.ok(overflow.unplacedMinutes > 0);
+  assert.ok(overflow.warnings[0].includes('exceeds'));
+  assert.equal(C.weeklyStudySchedule('No hours | 0 | high |', 2, 45, start), null);
+  assert.equal(C.weeklyStudySchedule('', 2, 45, start), null);
+});
+
+test('memory retention forecaster: stability, decay and review dates', () => {
+  const f = C.retentionForecast('Mitosis stages', 'learning', '2026-11-25', 2, '2026-12-20', '2026-11-29');
+  assert.equal(f.topic, 'Mitosis stages');
+  assert.equal(f.stabilityDays, 6.3);
+  assert.equal(f.daysSinceReview, 4);
+  near(f.retentionPercent, 64.4, 1);
+  near(f.nextReviewDays, 2, 1);
+  assert.deepEqual(f.nextReviews.map(r => r.gapDays), [2, 4, 6]);
+  assert.equal(f.examDays, 21);
+  near(f.examRetentionPercent, 9.9, 1);
+  assert.equal(f.status, 'Relearn now');
+  assert.ok(C.retentionForecast('Stable topic', 'strong', '2026-11-28', 1, '', '2026-11-29').retentionPercent > 90);
+  assert.equal(C.retentionForecast('', 'unknown', 'not-a-day', -9, '', '2026-11-29').reviews, 0);
+});
+
+test('focus quality score: transparent components and honest empty state', () => {
+  const today = '2026-11-29';
+  const sessions = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(Date.parse(today + 'T12:00:00Z') - i * 86400000).toISOString().slice(0, 10);
+    sessions.push({ date: d, seconds: 45 * 60, subject: 'Maths' });
+  }
+  const s = C.focusQualityScore(sessions, { windowDays: 7, targetMinutes: 45, interruptions: 1, breakMinutes: 10 }, today);
+  assert.equal(s.score, 98);
+  assert.equal(s.band, 'Strong');
+  assert.equal(s.activeDays, 7);
+  assert.equal(s.sessionCount, 7);
+  assert.equal(s.totalMinutes, 315);
+  assert.equal(s.byDay.length, 7);
+  assert.equal(s.weakest, 'Low interruptions');
+  assert.ok(s.nextAction.includes('notifications'));
+  const empty = C.focusQualityScore([], { windowDays: 7, targetMinutes: 45, interruptions: 0, breakMinutes: 10 }, today);
+  assert.equal(empty.activeDays, 0);
+  assert.equal(empty.components[3].value, 20);
+  assert.equal(empty.score, 30);
+});
+
+test('exam day brief: local evidence, target gap, tasks and ordered subjects', () => {
+  const today = '2026-11-29';
+  const sessions = [
+    { date: '2026-11-28', minutes: 60, subject: 'Biology' },
+    { date: '2026-11-27', minutes: 45, subject: 'Maths' },
+    { date: '2026-11-26', minutes: 30, subject: 'English' },
+    { date: '2026-11-01', minutes: 100, subject: 'Old topic' }
+  ];
+  const tasks = [
+    { title: 'Past paper', due: '2026-12-10' },
+    { title: 'Late homework', due: '2026-11-25' }
+  ];
+  const events = [{ day: today, seconds: 300, source: 'tool', page: 'tool' }];
+  const b = C.examDayBrief(sessions, tasks, events, {
+    exam: 'Biology final', date: '2026-12-20', marks: 72, target: 80
+  }, today);
+  assert.ok(b);
+  assert.equal(b.exam, 'Biology final');
+  assert.equal(b.daysLeft, 21);
+  assert.equal(b.gapPercent, 8);
+  assert.equal(b.studyMinutes14, 135);
+  assert.equal(b.studyDays14, 3);
+  assert.equal(b.currentStreak, 3);
+  assert.equal(b.activeMinutes7, 5);
+  assert.equal(b.tasksDue, 2);
+  assert.equal(b.overdueTasks, 1);
+  assert.deepEqual(b.subjects, ['Biology', 'Maths', 'English']);
+  assert.ok(b.actions[0].includes('8 percentage-point gap'));
+  assert.equal(C.examDayBrief([], [], [], { exam: 'Bad', date: 'not-a-day' }, today), null);
+  const noMarks = C.examDayBrief([], [], [], { exam: 'No marks', date: '2026-12-20' }, today);
+  assert.equal(noMarks.gapPercent, null);
+});

@@ -45,6 +45,37 @@
       });
     });
     search.addEventListener('input', apply);
+
+    /* Local pulse is deliberately honest: it reads only this device's saved
+       sessions and active-time segments, and labels itself as such in the UI. */
+    function setPulse(key, value) {
+      var node = document.querySelector('[data-pulse-value="' + key + '"]');
+      if (node) node.textContent = value;
+    }
+    function loadPulse() {
+      if (!window.SHC || !window.StudentHub || !StudentHub.storage || !StudentHub.activeTime) {
+        ['activeToday', 'activeWeek', 'sessions', 'streak'].forEach(function (key) { setPulse(key, '0'); });
+        return;
+      }
+      var SH = StudentHub, C = window.SHC;
+      var today = C.isoDay(new Date());
+      var events = SH.activeTime.events();
+      var active = C.activeTimeSummary(events, [], 0, today);
+      var liveSeconds = Math.max(0, SH.activeTime.currentMs() / 1000);
+      setPulse('activeToday', Math.round((active.todaySeconds + liveSeconds) / 60) + 'm');
+      setPulse('activeWeek', Math.round((active.weekSeconds + liveSeconds) / 60) + 'm');
+      SH.storage.all('sessions').then(function (sessions) {
+        var score = C.focusQualityScore(sessions, { windowDays: 14, targetMinutes: 45, interruptions: 0, breakMinutes: 5 }, today);
+        var dates = score.byDay.filter(function (day) { return day.minutes > 0; }).map(function (day) { return day.date; });
+        var streak = C.streakStats(dates, today);
+        setPulse('sessions', String(score.sessionCount));
+        setPulse('streak', streak.current + (streak.current === 1 ? ' day' : ' days'));
+      }).catch(function () {
+        setPulse('sessions', '0');
+        setPulse('streak', '0 days');
+      });
+    }
+    loadPulse();
     window.setTimeout(function () {
       if (skeleton && skeleton.parentNode) skeleton.parentNode.removeChild(skeleton);
       document.documentElement.setAttribute('data-hub-ready', 'true');
