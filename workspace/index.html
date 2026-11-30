@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="light" data-theme-preference="auto" data-accent="blue" data-base="../">
+<html lang="en" data-theme="light" data-theme-preference="auto" data-accent="blue" data-density="comfortable" data-base="../">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -16,7 +16,7 @@
 <meta name="google-site-verification" content="WPy7or4AwCbkixtA55pqg55hMDhLUFs1vPnR8EgH-rA" />
 <meta name="msvalidate.01" content="E6A421577F1424D7259F8EE6AA3E0786" />
 <meta name="theme-color" content="#f5f8ff">
-<script>(function(){var d=document.documentElement,p='auto',m=d.getAttribute('data-theme-preference'),a='blue';try{var r=localStorage.getItem('studenthub:theme');if(r!==null){var v=JSON.parse(r);if(v==='light'||v==='dark'||v==='auto')p=v;}else if(m==='light'||m==='dark'||m==='auto')p=m;}catch(e){}try{var ar=localStorage.getItem('studenthub:accent');if(ar!==null){var av=JSON.parse(ar);if(av==='blue'||av==='violet'||av==='teal'||av==='amber')a=av;}}catch(e){}var dark=p==='dark'||(p==='auto'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);d.setAttribute('data-theme',dark?'dark':'light');d.setAttribute('data-theme-preference',p);d.setAttribute('data-accent',a);var t=document.querySelector('meta[name="theme-color"]');if(t)t.setAttribute('content',dark?'#07101f':'#f5f8ff');})();</script>
+<script>(function(){var d=document.documentElement,p='auto',m=d.getAttribute('data-theme-preference'),a='blue';try{var r=localStorage.getItem('studenthub:theme');if(r!==null){var v=JSON.parse(r);if(v==='light'||v==='dark'||v==='auto')p=v;}else if(m==='light'||m==='dark'||m==='auto')p=m;}catch(e){}try{var ar=localStorage.getItem('studenthub:accent');if(ar!==null){var av=JSON.parse(ar);if(av==='blue'||av==='violet'||av==='teal'||av==='amber')a=av;}}catch(e){}var de='comfortable';try{var dr=localStorage.getItem('studenthub:uiDensity');if(dr!==null){var dv=JSON.parse(dr);if(dv==='comfortable'||dv==='compact')de=dv;}}catch(e){}var dark=p==='dark'||(p==='auto'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);d.setAttribute('data-theme',dark?'dark':'light');d.setAttribute('data-theme-preference',p);d.setAttribute('data-accent',a);d.setAttribute('data-density',de);var t=document.querySelector('meta[name="theme-color"]');if(t)t.setAttribute('content',dark?'#07101f':'#f5f8ff');})();</script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="StudentHub">
 <meta property="og:title" content="My Workspace — Private Study Dashboard | StudentHub">
@@ -31,10 +31,10 @@
 <meta name="twitter:image" content="https://studenthub-2gs.pages.dev/assets/icons/icon-512.png">
 <script>(function(){if(location.protocol==='file:')return;var l=document.createElement('link');l.rel='manifest';l.href=(document.documentElement.getAttribute('data-base')||'')+'manifest.webmanifest';document.head.appendChild(l);})();</script>
 <link rel="icon" href="../assets/icons/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../assets/css/themes.css?v=3df9a7f08b">
-<link rel="stylesheet" href="../assets/css/main.css?v=3df9a7f08b">
-<link rel="stylesheet" href="../assets/css/components.css?v=3df9a7f08b">
-<link rel="stylesheet" href="../assets/css/responsive.css?v=3df9a7f08b">
+<link rel="stylesheet" href="../assets/css/themes.css?v=4a19fcc989">
+<link rel="stylesheet" href="../assets/css/main.css?v=4a19fcc989">
+<link rel="stylesheet" href="../assets/css/components.css?v=4a19fcc989">
+<link rel="stylesheet" href="../assets/css/responsive.css?v=4a19fcc989">
 <script>(function(){window.addEventListener('error',function(e){var t=e.target;if(t&&t.tagName==='SCRIPT'&&/afders\.org|bicea\.org/.test(t.src||''))document.documentElement.setAttribute('data-ad-blocked','1');},true);})();</script>
 <script data-cfasync="false" src="https://afders.org/1/3c0e12112693371a49e8da1ecaf03499"></script>
 <script data-cfasync="false" src="https://bicea.org/14/3d7fa5667db565ec11331c4b0846ee9b"></script>
@@ -63,6 +63,9 @@
       <button class="accent-option" type="button" data-accent-option="violet" aria-pressed="false" aria-label="Violet accent" title="Violet accent"></button>
       <button class="accent-option" type="button" data-accent-option="teal" aria-pressed="false" aria-label="Teal accent" title="Teal accent"></button>
       <button class="accent-option" type="button" data-accent-option="amber" aria-pressed="false" aria-label="Amber accent" title="Amber accent"></button>
+    </div><div class="segmented density-switch" role="group" aria-label="Interface density">
+      <button class="density-option" type="button" data-density-option="comfortable" aria-pressed="true" aria-label="Comfortable spacing" title="Comfortable spacing">Comfortable</button>
+      <button class="density-option" type="button" data-density-option="compact" aria-pressed="false" aria-label="Compact spacing" title="Compact spacing">Compact</button>
     </div></div>
       <button class="btn btn-secondary btn-small" type="button" data-theme-reset>Reset appearance</button>
     </li>
@@ -90,6 +93,7 @@
     <span class="usage-metric"><strong data-usage="minutes">0m</strong><span>studied today</span></span>
     <span class="usage-metric"><strong data-usage="streak">0d</strong><span>day streak</span></span>
     <span class="usage-metric"><strong data-usage="tools">0</strong><span>tools this week</span></span>
+    <span class="usage-spark" data-usage-spark role="img" aria-label="Seven-day local activity"></span>
     <span class="usage-updated" data-usage="updated">No activity yet</span>
     <a class="usage-link" href="../workspace/index.html">Details <svg class="sh-icon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z"></path><path d="M8 7h8"></path><path d="M8 12h2"></path><path d="M14 12h2"></path><path d="M8 17h2"></path><path d="M14 17h2"></path></svg></a>
   </div></div>
@@ -103,7 +107,7 @@
     <label class="visually-hidden" for="palette-input">Search tools and pages</label>
     <div class="palette-search"><svg class="sh-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16Z"></path><path d="M21 21l-4.3-4.3"></path></svg><input id="palette-input" data-palette-input type="search" autocomplete="off" placeholder="Search 61 tools and pages"><kbd>Ctrl K</kbd></div>
     <div class="palette-results" data-palette-results role="listbox" aria-label="Quick tool results"></div>
-    <p class="palette-foot">↑ ↓ to move · Enter to open · Esc to close</p>
+    <p class="palette-foot">↑ ↓ to move · Enter to open · Esc to close · try “theme” or “print”</p>
   </div>
 </div>
 <nav class="quick-bar" aria-label="Quick actions">

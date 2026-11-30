@@ -117,18 +117,48 @@
     ];
   }
 
+  function paletteActions() {
+    return [
+      { name: 'Use light theme', desc: 'Appearance · switch every page to the light palette', action: 'theme-light', keywords: 'theme light appearance' },
+      { name: 'Use dark theme', desc: 'Appearance · switch every page to the dark palette', action: 'theme-dark', keywords: 'theme dark appearance' },
+      { name: 'Toggle compact density', desc: 'Appearance · switch between comfortable and compact spacing', action: 'density', keywords: 'density compact comfortable spacing appearance' },
+      { name: 'Print this page', desc: 'Actions · open the browser print or save-as-PDF dialog', action: 'print', keywords: 'print pdf save' }
+    ];
+  }
+
   function matches(item, words) {
-    var hay = (item.name + ' ' + item.desc).toLowerCase();
+    var hay = (item.name + ' ' + item.desc + ' ' + (item.keywords || '')).toLowerCase();
     return words.every(function (word) { return hay.indexOf(word) !== -1; });
   }
 
   function buildPaletteItems(query) {
     var words = String(query || '').trim().toLowerCase().split(/\s+/).filter(Boolean);
-    var tools = SH.searchTools(words.join(' ')).slice(0, 8).map(function (t) {
+    var tools = SH.searchTools(words.join(' ')).slice(0, words.length ? 8 : 4).map(function (t) {
       return { name: t.name, desc: t.category + ' · ' + t.desc, href: SH.toolUrl(t.id) };
     });
     var pages = palettePages().filter(function (p) { return !words.length || matches(p, words); });
-    return tools.concat(pages).slice(0, 10);
+    var actions = paletteActions().filter(function (a) { return !words.length || matches(a, words); });
+    var results = tools.concat(pages);
+    /* The empty palette keeps room for every quick action; a typed query stays
+       focused on matching tools, pages and actions. */
+    return words.length ? results.concat(actions).slice(0, 10) : results.slice(0, 8).concat(actions).slice(0, 12);
+  }
+
+  function activate(item) {
+    if (!item) return;
+    if (!item.action) {
+      closePalette();
+      global.location.href = item.href;
+      return;
+    }
+    closePalette();
+    if (item.action.indexOf('theme-') === 0 && SH.theme) {
+      SH.theme.set(item.action.slice(6));
+    } else if (item.action === 'density' && SH.theme && typeof SH.theme.setDensity === 'function') {
+      SH.theme.setDensity(SH.theme.getDensity() === 'compact' ? 'comfortable' : 'compact');
+    } else if (item.action === 'print' && global.print) {
+      global.print();
+    }
   }
 
   function renderPalette() {
@@ -143,12 +173,13 @@
     if (selected >= paletteItems.length) selected = 0;
     paletteItems.forEach(function (item, index) {
       var button = SH.el('button', {
-        class: 'palette-item' + (index === selected ? ' is-selected' : ''),
+        class: 'palette-item' + (index === selected ? ' is-selected' : '') + (item.action ? ' is-action' : ''),
         type: 'button', role: 'option', 'aria-selected': index === selected ? 'true' : 'false'
       });
+      if (item.action) button.setAttribute('data-palette-action', item.action);
       button.appendChild(SH.el('span', { class: 'palette-item-name', text: item.name }));
       button.appendChild(SH.el('span', { class: 'palette-item-desc', text: item.desc }));
-      button.addEventListener('click', function () { global.location.href = item.href; });
+      button.addEventListener('click', function () { activate(item); });
       list.appendChild(button);
     });
   }
@@ -205,7 +236,7 @@
         renderPalette();
       } else if (key === 'enter' && paletteItems[selected]) {
         e.preventDefault();
-        global.location.href = paletteItems[selected].href;
+        activate(paletteItems[selected]);
       } else if (key === 'tab') {
         var focusables = qa('button, input', palette);
         if (!focusables.length) return;

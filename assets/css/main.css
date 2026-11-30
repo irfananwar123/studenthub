@@ -155,6 +155,15 @@ html.has-reveal [data-reveal].is-visible { opacity: 1; transform: none; }
 .usage-updated { margin-left: auto; color: var(--muted); font-size: .7rem; white-space: nowrap; }
 .usage-link { color: var(--brand); font-weight: 700; text-decoration: none; white-space: nowrap; }
 .usage-link:hover { text-decoration: underline; }
+.usage-spark {
+  display: inline-flex; align-items: flex-end; gap: 2px;
+  width: 58px; height: 18px; flex-shrink: 0;
+}
+.usage-spark i {
+  flex: 1; min-width: 0; min-height: 3px; border-radius: 3px 3px 1px 1px;
+  background: var(--border-strong); opacity: .75;
+}
+.usage-spark i.is-active { background: linear-gradient(180deg, var(--accent), var(--brand)); opacity: 1; }
 .icon-button {
   display: inline-grid; place-items: center; width: 42px; height: 42px;
   border: 1px solid var(--border); background: var(--surface); color: var(--text-soft);
@@ -184,6 +193,8 @@ html.has-reveal [data-reveal].is-visible { opacity: 1; transform: none; }
 .theme-option[aria-pressed="true"] {
   color: var(--brand); background: var(--surface); box-shadow: var(--shadow-sm);
 }
+.density-switch .density-option { font-size: .76rem; padding: .38rem .7rem; }
+.density-switch .density-option[aria-pressed="true"] { color: var(--brand); }
 
 /* Accent colours — saved locally and applied through the same design tokens */
 .accent-switch {
@@ -350,6 +361,22 @@ html.has-reveal [data-reveal].is-visible { opacity: 1; transform: none; }
 }
 @keyframes rail-flow { from { background-position: 0 0; } to { background-position: 100% 0; } }
 .animate-in { animation: fade-up .45s ease both; }
+
+/* Saved compact density: tighter rhythm without shrinking text or controls. */
+html[data-density="compact"] .section { padding: clamp(1.8rem, 3.4vw, 2.8rem) 0; }
+html[data-density="compact"] .section-head { margin-bottom: 1.2rem; }
+html[data-density="compact"] .grid { gap: .75rem; }
+html[data-density="compact"] .card,
+html[data-density="compact"] .tool-card,
+html[data-density="compact"] .category-card,
+html[data-density="compact"] .article-card,
+html[data-density="compact"] .tip-card { padding: 1rem; }
+html[data-density="compact"] .btn { min-height: 38px; padding: .5rem .9rem; }
+html[data-density="compact"] .btn-small { min-height: 30px; padding: .3rem .6rem; }
+html[data-density="compact"] .page-hero { padding: clamp(1rem, 2.4vw, 1.6rem); }
+html[data-density="compact"] .tool-panel { padding: clamp(.9rem, 2vw, 1.35rem); }
+html[data-density="compact"] .usage-inner { min-height: 32px; padding-block: .25rem; }
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }

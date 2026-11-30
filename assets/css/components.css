@@ -315,6 +315,45 @@ legend { font-weight: 700; padding: 0 .4rem; }
 }
 .segmented button[aria-pressed="true"] { background: var(--surface); color: var(--brand); box-shadow: var(--shadow-sm); }
 
+/* Full library directory: local filters, sorting and a compact list view. */
+.directory-deck {
+  min-width: 0; padding: clamp(.9rem, 2vw, 1.4rem);
+  border: 1px solid var(--border); border-radius: var(--radius-lg);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-sm), inset 0 1px 0 var(--glass-line);
+}
+.directory-toolbar {
+  display: grid; grid-template-columns: minmax(180px, 300px) minmax(0, 1fr) auto;
+  gap: .75rem 1rem; align-items: center; min-width: 0;
+}
+.directory-search.search-box { min-height: 44px; padding-block: .2rem; }
+.directory-categories { justify-content: flex-start; }
+.directory-filter {
+  border: 0; background: transparent; color: var(--text-soft); font: inherit;
+  font-size: .78rem; font-weight: 700; padding: .42rem .72rem; border-radius: 9px;
+  cursor: pointer; white-space: nowrap;
+}
+.directory-filter:hover { color: var(--brand); background: var(--surface-2); }
+.directory-filter[aria-pressed="true"] { background: var(--surface); color: var(--brand); box-shadow: var(--shadow-sm); }
+.directory-controls { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; justify-content: flex-end; min-width: 0; }
+.directory-controls select { width: auto; min-width: 132px; min-height: 38px; font-size: .82rem; }
+.directory-status {
+  margin: .85rem 0; color: var(--muted); font-size: .8rem; font-weight: 650;
+  border-bottom: 1px solid var(--border); padding-bottom: .7rem;
+}
+.directory-grid.is-list { grid-template-columns: minmax(0, 1fr); gap: .55rem; }
+.directory-grid.is-list .tool-card {
+  flex-direction: row; align-items: center; gap: 1rem; padding: .8rem 1rem;
+}
+.directory-grid.is-list .tool-card .card-icon { width: 36px; height: 36px; border-radius: 10px; }
+.directory-grid.is-list .tool-card .card-icon svg { width: 18px; height: 18px; }
+.directory-grid.is-list .tool-card h3 { margin: 0; min-width: 130px; }
+.directory-grid.is-list .tool-card p { flex: 1 1 auto; margin: 0; }
+.directory-grid.is-list .tool-card .card-link { margin: 0; white-space: nowrap; }
+.directory-empty { padding: 2rem 1rem; }
+.directory-empty .btn { margin-top: .9rem; }
+.palette-item.is-action .palette-item-name { color: var(--brand); }
+
 /* Flashcards */
 .flashcard {
   perspective: 1000px; width: 100%; min-height: 230px; cursor: pointer; background: transparent;

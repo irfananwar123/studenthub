@@ -25,6 +25,8 @@
   .header-inner { flex-wrap: nowrap; }
   .header-actions .accent-switch { display: none; }
   .mobile-appearance { display: block; }
+  .directory-toolbar { grid-template-columns: minmax(0, 1fr); }
+  .directory-controls { justify-content: flex-start; }
 }
 @media (max-width: 600px) {
   .container { width: min(100% - 1.5rem, var(--max)); }
@@ -66,6 +68,11 @@
   .usage-metric + .usage-metric { padding-left: .5rem; }
   .usage-metric strong { font-size: .76rem; }
   .usage-updated { margin-left: 0; }
+  .usage-spark { display: none; }
+  .directory-controls select { width: 100%; }
+  .directory-grid.is-list .tool-card { flex-direction: column; align-items: stretch; gap: .5rem; }
+  .directory-grid.is-list .tool-card h3 { min-width: 0; }
+  .directory-grid.is-list .tool-card .card-link { margin-top: 0; }
   .theme-switch { gap: 0; padding: 2px; }
   .theme-option { width: 28px; height: 28px; }
   .appearance-controls { gap: .45rem; }
@@ -100,6 +107,7 @@
   .advanced-kicker { font-size: .63rem; }
   .advanced-new { margin-top: .75rem; margin-left: .25rem; }
   .ad-slot, .ad-slot.ad-slot-active { padding-inline: .5rem; }
+  .directory-filter { font-size: .72rem; padding: .35rem .55rem; }
   body { padding-bottom: 4rem; }
   .quick-bar { left: .5rem; right: .5rem; bottom: .5rem; gap: .2rem; padding: .3rem; }
   .quick-bar button { font-size: .64rem; min-height: 46px; }
@@ -107,7 +115,8 @@
 }
 @media print {
   .site-header, .usage-bar, .site-footer, .btn, .ad-slot, .no-print, .search-wrap, .header-chip,
-  .scroll-progress, .back-to-top, .quick-bar, .command-palette, .header-context { display: none !important; }
+  .scroll-progress, .back-to-top, .quick-bar, .command-palette, .header-context,
+  .directory-toolbar, .directory-status, .directory-empty { display: none !important; }
   body { background: #fff !important; color: #000; }
   .card { background: #fff !important; border: 1px solid #ccc !important; box-shadow: none; break-inside: avoid; }
   .tool-card, .category-card, .article-card, .tip-card { box-shadow: none; border-color: #ccc; }

@@ -11,6 +11,7 @@
   var root = doc.documentElement;
   var VALID = { light: true, dark: true, auto: true };
   var VALID_ACCENT = { blue: true, violet: true, teal: true, amber: true };
+  var VALID_DENSITY = { 'comfortable': true, 'compact': true };
   var META_COLOURS = { light: '#f5f8ff', dark: '#07101f' };
   var media = global.matchMedia ? global.matchMedia('(prefers-color-scheme: dark)') : null;
   var mediaBound = false;
@@ -52,6 +53,24 @@
     return 'blue';
   }
 
+  function normalizeDensity(value) {
+    return VALID_DENSITY[value] ? value : 'comfortable';
+  }
+
+  function readDensity() {
+    if (SH.storage && SH.storage.prefs && typeof SH.storage.prefs.getUiDensity === 'function') {
+      return normalizeDensity(SH.storage.prefs.getUiDensity());
+    }
+    try {
+      var raw = global.localStorage.getItem('studenthub:uiDensity');
+      if (raw !== null) {
+        var value = JSON.parse(raw);
+        if (VALID_DENSITY[value]) return value;
+      }
+    } catch (e) { /* private mode or unavailable storage */ }
+    return 'comfortable';
+  }
+
   function systemDark() {
     return !!(media && media.matches);
   }
@@ -87,12 +106,24 @@
     }
   }
 
+  function syncDensityControls(density) {
+    var buttons = doc.querySelectorAll('[data-density-option]');
+    for (var i = 0; i < buttons.length; i++) {
+      var button = buttons[i];
+      var selected = button.getAttribute('data-density-option') === density;
+      button.setAttribute('aria-pressed', selected ? 'true' : 'false');
+      if (selected) button.classList.add('is-active');
+      else button.classList.remove('is-active');
+    }
+  }
+
   function syncStatus() {
     var labels = doc.querySelectorAll('[data-appearance-status]');
     if (!labels.length) return;
     var preference = root.getAttribute('data-theme-preference') || read();
     var accent = root.getAttribute('data-accent') || readAccent();
-    var text = preference + ' · ' + accent + (preference === 'auto' ? ' · follows device' : '');
+    var density = root.getAttribute('data-density') || readDensity();
+    var text = preference + ' · ' + accent + ' · ' + density + (preference === 'auto' ? ' · follows device' : '');
     for (var i = 0; i < labels.length; i++) labels[i].textContent = text;
   }
 
@@ -129,9 +160,25 @@
     return applyAccent(value, true);
   }
 
+  function applyDensity(value, persist) {
+    var density = normalizeDensity(value);
+    if (persist && SH.storage && SH.storage.prefs && typeof SH.storage.prefs.setUiDensity === 'function') {
+      SH.storage.prefs.setUiDensity(density);
+    }
+    root.setAttribute('data-density', density);
+    syncDensityControls(density);
+    syncStatus();
+    return density;
+  }
+
+  function setDensity(value) {
+    return applyDensity(value, true);
+  }
+
   function reset() {
     set('auto');
-    return setAccent('blue');
+    setAccent('blue');
+    return setDensity('comfortable');
   }
 
   function bindControls() {
@@ -143,6 +190,12 @@
       if (accentTarget) {
         var accent = accentTarget.getAttribute('data-accent-option');
         if (VALID_ACCENT[accent]) setAccent(accent);
+        return;
+      }
+      var densityTarget = node.closest('[data-density-option]');
+      if (densityTarget) {
+        var density = densityTarget.getAttribute('data-density-option');
+        if (VALID_DENSITY[density]) setDensity(density);
         return;
       }
       var resetTarget = node.closest('[data-theme-reset]');
@@ -169,6 +222,7 @@
     global.addEventListener('storage', function (event) {
       if (event.key === 'studenthub:theme') apply(read(), false);
       if (event.key === 'studenthub:accent') applyAccent(readAccent(), false);
+      if (event.key === 'studenthub:uiDensity') applyDensity(readDensity(), false);
     });
     mediaBound = true;
   }
@@ -178,6 +232,7 @@
     bindSystem();
     apply(read(), false);
     applyAccent(readAccent(), false);
+    applyDensity(readDensity(), false);
   }
 
   SH.theme = {
@@ -190,9 +245,12 @@
     applyAccent: applyAccent,
     setAccent: setAccent,
     getAccent: readAccent,
+    applyDensity: applyDensity,
+    setDensity: setDensity,
+    getDensity: readDensity,
     reset: reset,
     systemDark: systemDark,
     /* Legacy cached pages may still call apply() with no argument. */
-    refresh: function () { apply(read(), false); return applyAccent(readAccent(), false); }
+    refresh: function () { apply(read(), false); applyAccent(readAccent(), false); return applyDensity(readDensity(), false); }
   };
 })(window);

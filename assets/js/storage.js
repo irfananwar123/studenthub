@@ -8,6 +8,13 @@
   var DB_NAME = 'studenthub-data';
   var DB_VERSION = 1;
   var COLLECTIONS = ['notes', 'flashcards', 'quizzes', 'questions', 'vocabulary', 'schedules', 'tasks', 'sessions', 'exams'];
+  var DENSITY = { comfortable: true, compact: true };
+  var DIRECTORY_FILTERS = {
+    all: true, 'Academic Calculators': true, 'Study Planning': true,
+    'Learning Tools': true, 'Writing Tools': true, 'Student Utilities': true
+  };
+  var DIRECTORY_SORTS = { featured: true, az: true, newest: true, used: true };
+  var DIRECTORY_VIEWS = { grid: true, list: true };
   var memory = {};
   var dbPromise = null;
 
@@ -20,6 +27,15 @@
   function lsSet(key, value) {
     try { localStorage.setItem(PREFIX + key, JSON.stringify(value)); return true; }
     catch (e) { return false; }
+  }
+  function normalizeDensity(value) { return DENSITY[value] ? value : 'comfortable'; }
+  function normalizeDirectoryPrefs(value) {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+    return {
+      filter: DIRECTORY_FILTERS[value.filter] ? value.filter : 'all',
+      sort: DIRECTORY_SORTS[value.sort] ? value.sort : 'featured',
+      view: DIRECTORY_VIEWS[value.view] ? value.view : 'grid'
+    };
   }
   function openDB() {
     if (dbPromise) return dbPromise;
@@ -124,6 +140,13 @@
         return ['blue', 'violet', 'teal', 'amber'].includes(value) ? value : 'blue';
       },
       setAccent: function (value) { return lsSet('accent', value); },
+      getUiDensity: function () { return normalizeDensity(lsGet('uiDensity', 'comfortable')); },
+      setUiDensity: function (value) { return lsSet('uiDensity', normalizeDensity(value)); },
+      getDirectoryPrefs: function () { return normalizeDirectoryPrefs(lsGet('directoryPrefs', null)) || { filter: 'all', sort: 'featured', view: 'grid' }; },
+      setDirectoryPrefs: function (value) {
+        var clean = normalizeDirectoryPrefs(value);
+        return clean ? lsSet('directoryPrefs', clean) : false;
+      },
       arrayPref: function (key) {
         var value = lsGet(key, []);
         return Array.isArray(value) ? value : [];
@@ -169,7 +192,7 @@
     },
     exportData: function () {
       var prefs = {};
-      ['theme', 'accent', 'favorites', 'recentTools', 'recentSearches', 'usageEvents', 'activeTime', 'studyTimeGoal', 'weeklyStudyPlan', 'memoryReviews', 'focusQualityPrefs', 'examDayBriefPrefs', 'finalGradePrefs', 'weightedGradePrefs', 'studentBudgetPrefs', 'studentLoanPrefs', 'groupSets', 'essayOutlinePrefs'].forEach(function (k) { prefs[k] = lsGet(k, null); });
+      ['theme', 'accent', 'favorites', 'recentTools', 'recentSearches', 'usageEvents', 'activeTime', 'studyTimeGoal', 'weeklyStudyPlan', 'memoryReviews', 'focusQualityPrefs', 'examDayBriefPrefs', 'finalGradePrefs', 'weightedGradePrefs', 'studentBudgetPrefs', 'studentLoanPrefs', 'groupSets', 'essayOutlinePrefs', 'uiDensity', 'directoryPrefs'].forEach(function (k) { prefs[k] = lsGet(k, null); });
       var payload = { app: 'StudentHub', version: 1, exportedAt: new Date().toISOString(), prefs: prefs, collections: {} };
       return Promise.all(COLLECTIONS.map(function (name) {
         return storage.all(name).then(function (rows) { payload.collections[name] = rows; });
@@ -183,13 +206,19 @@
         return Promise.reject(new Error('This is not a StudentHub backup file.'));
       }
       if (data.prefs && typeof data.prefs === 'object') {
-        ['theme', 'accent', 'favorites', 'recentTools', 'recentSearches', 'usageEvents', 'activeTime', 'studyTimeGoal', 'weeklyStudyPlan', 'memoryReviews', 'focusQualityPrefs', 'examDayBriefPrefs', 'finalGradePrefs', 'weightedGradePrefs', 'studentBudgetPrefs', 'studentLoanPrefs', 'groupSets', 'essayOutlinePrefs'].forEach(function (k) {
+        ['theme', 'accent', 'favorites', 'recentTools', 'recentSearches', 'usageEvents', 'activeTime', 'studyTimeGoal', 'weeklyStudyPlan', 'memoryReviews', 'focusQualityPrefs', 'examDayBriefPrefs', 'finalGradePrefs', 'weightedGradePrefs', 'studentBudgetPrefs', 'studentLoanPrefs', 'groupSets', 'essayOutlinePrefs', 'uiDensity', 'directoryPrefs'].forEach(function (k) {
           var value = data.prefs[k];
           if (value === undefined || value === null) return;
           if ((k === 'favorites' || k === 'recentTools' || k === 'recentSearches' || k === 'usageEvents' || k === 'activeTime' || k === 'memoryReviews' || k === 'groupSets') && !Array.isArray(value)) return;
           if (k === 'studyTimeGoal' && (!isFinite(Number(value)) || Number(value) <= 0)) return;
           if (k === 'theme' && !['auto', 'dark', 'light'].includes(value)) return;
           if (k === 'accent' && !['blue', 'violet', 'teal', 'amber'].includes(value)) return;
+          if (k === 'uiDensity' && !DENSITY[value]) return;
+          if (k === 'directoryPrefs') {
+            var cleanDirectory = normalizeDirectoryPrefs(value);
+            if (!cleanDirectory) return;
+            value = cleanDirectory;
+          }
           lsSet(k, value);
         });
       }
@@ -204,7 +233,7 @@
       })).then(function () { return true; });
     },
     clearAll: function () {
-      ['theme', 'accent', 'favorites', 'recentTools', 'recentSearches', 'usageEvents', 'activeTime', 'studyTimeGoal', 'weeklyStudyPlan', 'memoryReviews', 'focusQualityPrefs', 'examDayBriefPrefs', 'finalGradePrefs', 'weightedGradePrefs', 'studentBudgetPrefs', 'studentLoanPrefs', 'groupSets', 'essayOutlinePrefs'].forEach(function (k) {
+      ['theme', 'accent', 'favorites', 'recentTools', 'recentSearches', 'usageEvents', 'activeTime', 'studyTimeGoal', 'weeklyStudyPlan', 'memoryReviews', 'focusQualityPrefs', 'examDayBriefPrefs', 'finalGradePrefs', 'weightedGradePrefs', 'studentBudgetPrefs', 'studentLoanPrefs', 'groupSets', 'essayOutlinePrefs', 'uiDensity', 'directoryPrefs'].forEach(function (k) {
         try { localStorage.removeItem(PREFIX + k); } catch (e) {}
       });
       return Promise.all(COLLECTIONS.map(function (name) { return storage.clear(name); })).then(function () { return true; });

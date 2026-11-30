@@ -38,7 +38,7 @@
         renderList(document.getElementById('ws-recent'), recent, 'No tools opened yet.');
         var progress = document.getElementById('ws-progress');
         progress.textContent = '';
-        var cards = [['Flashcards', counts.flashcards || 0], ['Quiz questions', counts.quizzes || 0], ['Assignments', counts.tasks || 0], ['Exams', counts.exams || 0]];
+        var cards = [['Flashcards', counts.flashcards || 0], [' Quiz questions', counts.quizzes || 0], ['Assignments', counts.tasks || 0], ['Exams', counts.exams || 0]];
         cards.forEach(function (p) {
           progress.appendChild(SH.el('div', { class: 'list-item' }, [SH.el('span', { text: p[0] }), SH.el('strong', { text: String(p[1]) })]));
         });

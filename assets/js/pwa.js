@@ -8,8 +8,8 @@
       global.addEventListener('load', function () {
         navigator.serviceWorker.register(SH.rootUrl('sw.js'), { scope: SH.base() || '/' }).catch(function () {});
       });
-    }
-    var indicator = document.getElementById('offline-indicator');
+
+      var indicator = document.getElementById('offline-indicator');
     function update() {
       if (!indicator) return;
       var offline = !navigator.onLine;

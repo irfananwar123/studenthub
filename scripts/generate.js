@@ -120,7 +120,7 @@ function head(opts) {
   const canonical = SITE + opts.path;
   const ld = opts.ld ? jsonLd(opts.ld) : '';
   return `<!doctype html>
-<html lang="en" data-theme="light" data-theme-preference="auto" data-accent="blue">
+<html lang="en" data-theme="light" data-theme-preference="auto" data-accent="blue" data-density="comfortable">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -137,7 +137,7 @@ function head(opts) {
 <meta name="google-site-verification" content="WPy7or4AwCbkixtA55pqg55hMDhLUFs1vPnR8EgH-rA" />
 <meta name="msvalidate.01" content="E6A421577F1424D7259F8EE6AA3E0786" />
 <meta name="theme-color" content="#f5f8ff">
-<script>(function(){var d=document.documentElement,p='auto',m=d.getAttribute('data-theme-preference'),a='blue';try{var r=localStorage.getItem('studenthub:theme');if(r!==null){var v=JSON.parse(r);if(v==='light'||v==='dark'||v==='auto')p=v;}else if(m==='light'||m==='dark'||m==='auto')p=m;}catch(e){}try{var ar=localStorage.getItem('studenthub:accent');if(ar!==null){var av=JSON.parse(ar);if(av==='blue'||av==='violet'||av==='teal'||av==='amber')a=av;}}catch(e){}var dark=p==='dark'||(p==='auto'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);d.setAttribute('data-theme',dark?'dark':'light');d.setAttribute('data-theme-preference',p);d.setAttribute('data-accent',a);var t=document.querySelector('meta[name="theme-color"]');if(t)t.setAttribute('content',dark?'#07101f':'#f5f8ff');})();</script>
+<script>(function(){var d=document.documentElement,p='auto',m=d.getAttribute('data-theme-preference'),a='blue';try{var r=localStorage.getItem('studenthub:theme');if(r!==null){var v=JSON.parse(r);if(v==='light'||v==='dark'||v==='auto')p=v;}else if(m==='light'||m==='dark'||m==='auto')p=m;}catch(e){}try{var ar=localStorage.getItem('studenthub:accent');if(ar!==null){var av=JSON.parse(ar);if(av==='blue'||av==='violet'||av==='teal'||av==='amber')a=av;}}catch(e){}var de='comfortable';try{var dr=localStorage.getItem('studenthub:uiDensity');if(dr!==null){var dv=JSON.parse(dr);if(dv==='comfortable'||dv==='compact')de=dv;}}catch(e){}var dark=p==='dark'||(p==='auto'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);d.setAttribute('data-theme',dark?'dark':'light');d.setAttribute('data-theme-preference',p);d.setAttribute('data-accent',a);d.setAttribute('data-density',de);var t=document.querySelector('meta[name="theme-color"]');if(t)t.setAttribute('content',dark?'#07101f':'#f5f8ff');})();</script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="StudentHub">
 <meta property="og:title" content="${opts.title}">
@@ -173,8 +173,12 @@ const accentSwitch = `<div class="accent-switch" role="group" aria-label="Accent
       <button class="accent-option" type="button" data-accent-option="teal" aria-pressed="false" aria-label="Teal accent" title="Teal accent"></button>
       <button class="accent-option" type="button" data-accent-option="amber" aria-pressed="false" aria-label="Amber accent" title="Amber accent"></button>
     </div>`;
+const densitySwitch = `<div class="segmented density-switch" role="group" aria-label="Interface density">
+      <button class="density-option" type="button" data-density-option="comfortable" aria-pressed="true" aria-label="Comfortable spacing" title="Comfortable spacing">Comfortable</button>
+      <button class="density-option" type="button" data-density-option="compact" aria-pressed="false" aria-label="Compact spacing" title="Compact spacing">Compact</button>
+    </div>`;
 const mobileAppearance = `<li class="mobile-appearance"><span class="mobile-appearance-title">Appearance</span>
-      <div class="appearance-controls">${themeSwitch}${accentSwitch}</div>
+      <div class="appearance-controls">${themeSwitch}${accentSwitch}${densitySwitch}</div>
       <button class="btn btn-secondary btn-small" type="button" data-theme-reset>Reset appearance</button>
     </li>`;
 /* A real, device-local usage strip. Every number is recomputed from LocalStorage
@@ -186,6 +190,7 @@ function usageBar() {
     <span class="usage-metric"><strong data-usage="minutes">0m</strong><span>studied today</span></span>
     <span class="usage-metric"><strong data-usage="streak">0d</strong><span>day streak</span></span>
     <span class="usage-metric"><strong data-usage="tools">0</strong><span>tools this week</span></span>
+    <span class="usage-spark" data-usage-spark role="img" aria-label="Seven-day local activity"></span>
     <span class="usage-updated" data-usage="updated">No activity yet</span>
     <a class="usage-link" href="/workspace/">Details ${icon('arrow', 13)}</a>
   </div></div>`;
@@ -202,7 +207,7 @@ function globalUi() {
     <label class="visually-hidden" for="palette-input">Search tools and pages</label>
     <div class="palette-search">${icon('search', 18)}<input id="palette-input" data-palette-input type="search" autocomplete="off" placeholder="Search ${TOOLS.length} tools and pages"><kbd>Ctrl K</kbd></div>
     <div class="palette-results" data-palette-results role="listbox" aria-label="Quick tool results"></div>
-    <p class="palette-foot">↑ ↓ to move · Enter to open · Esc to close</p>
+    <p class="palette-foot">↑ ↓ to move · Enter to open · Esc to close · try “theme” or “print”</p>
   </div>
 </div>
 <nav class="quick-bar" aria-label="Quick actions">
@@ -266,7 +271,8 @@ ${scripts(opts.scripts)}
 }
 function toolCard(t) {
   const c = content[t.id];
-  return `<article class="tool-card" data-reveal><div class="card-icon">${icon(c && c.icon ? c.icon : 'calculator', 20)}</div><h3><a href="/tools/${t.id}/">${t.name}</a></h3><p>${t.desc}</p><span class="card-link">Open tool →</span></article>`;
+  const order = TOOLS.indexOf(t);
+  return `<article class="tool-card" data-tool-card data-tool-id="${t.id}" data-tool-category="${t.category}" data-tool-name="${t.name.toLowerCase()}" data-tool-order="${order}" data-reveal><div class="card-icon">${icon(c && c.icon ? c.icon : 'calculator', 20)}</div><h3><a href="/tools/${t.id}/">${t.name}</a></h3><p>${t.desc}</p><span class="card-link">Open tool →</span></article>`;
 }
 function advancedCard(id, index) {
   const t = TOOLS.find(x => x.id === id);
@@ -341,6 +347,7 @@ function homepage() {
     ['Writing Tools', 'pencil', 'Plan structure, check length and format basic references.'],
     ['Student Utilities', 'chart', 'Dates, budgets, loans, groups and everyday conversions.']
   ];
+  const directoryFilters = `<button class="directory-filter" type="button" data-directory-filter="all" aria-pressed="true">All tools</button>${cats.map(([name]) => `<button class="directory-filter" type="button" data-directory-filter="${name}" aria-pressed="false">${name}</button>`).join('')}`;
   const articles = [
     ['study-tips', 'Ten study habits that actually save time', 'Practical, low-effort habits you can try this week.'],
     ['active-recall', 'Active recall: a simple guide for students', 'Why testing yourself beats rereading, and how to start.'],
@@ -406,6 +413,7 @@ function homepage() {
       <div class="card studio-controls">
         <div class="studio-control-group"><h3>Light, dark or automatic</h3><p>Auto follows the system setting and keeps updating while the page is open.</p><div class="appearance-controls">${themeSwitch}</div></div>
         <div class="studio-control-group"><h3>Accent colour</h3><p>Blue, violet, teal or amber. Swatches recolour buttons, gradients, charts and study panels.</p><div class="appearance-controls">${accentSwitch}</div></div>
+        <div class="studio-control-group"><h3>Interface density</h3><p>Comfortable gives every card room to breathe; compact fits more tools on screen. The choice follows you to every page.</p><div class="appearance-controls">${densitySwitch}</div></div>
         <button class="btn btn-secondary btn-small" type="button" data-theme-reset>Reset appearance</button>
         <p class="studio-note">No account is needed. Appearance preferences stay in this browser and can be exported with your workspace backup.</p>
       </div>
@@ -437,7 +445,32 @@ function homepage() {
 
   <section class="section" id="categories" aria-labelledby="categories-heading"><div class="container"><div class="section-head"><span class="eyebrow">Browse by need</span><h2 id="categories-heading">Every category, one place</h2><p>Find the right tool in seconds, whatever you are working on.</p></div><div class="grid category-grid">${cats.map(([name, ico, desc]) => `<article class="category-card" data-reveal><div class="card-icon">${icon(ico, 20)}</div><h3>${name}</h3><p>${desc}</p><span class="category-count">${TOOLS.filter(t => t.category === name).length} free tools</span><a class="card-link" href="#all-tools">Browse tools →</a></article>`).join('')}</div></div></section>
 
-  <section class="section section-soft" id="all-tools" aria-labelledby="all-heading"><div class="container"><div class="section-head"><span class="eyebrow">The full library</span><h2 id="all-heading">All ${TOOLS.length} tools</h2><p>Every tool has its own page with instructions, formulas and examples.</p></div><div class="grid tool-grid">${TOOLS.map(toolCard).join('')}</div></div></section>
+  <section class="section section-soft directory-section" id="all-tools" aria-labelledby="all-heading"><div class="container"><div class="section-head"><span class="eyebrow">The full library</span><h2 id="all-heading">All ${TOOLS.length} tools</h2><p>Every tool has its own page with instructions, formulas and examples. Filter by category, search by name, sort the deck and switch to a compact list — all on this device.</p></div>
+    <div class="directory-deck" data-tool-directory>
+      <div class="directory-toolbar">
+        <div class="directory-search search-box search-inline">
+          <label class="visually-hidden" for="directory-search">Filter all tools</label>${icon('search', 18)}<input id="directory-search" data-directory-search type="search" autocomplete="off" placeholder="Filter ${TOOLS.length} tools">
+        </div>
+        <div class="segmented directory-categories" role="group" aria-label="Filter tools by category">${directoryFilters}</div>
+        <div class="directory-controls">
+          <label class="visually-hidden" for="directory-sort">Sort tools</label>
+          <select id="directory-sort" data-directory-sort aria-label="Sort tools">
+            <option value="featured">Featured order</option>
+            <option value="az">Name A–Z</option>
+            <option value="newest">Recently added</option>
+            <option value="used">Most used here</option>
+          </select>
+          <div class="segmented" role="group" aria-label="Directory view">
+            <button class="directory-view" type="button" data-directory-view="grid" aria-pressed="true">${icon('chart', 14)} Grid</button>
+            <button class="directory-view" type="button" data-directory-view="list" aria-pressed="false">${icon('text', 14)} List</button>
+          </div>
+        </div>
+      </div>
+      <p class="directory-status" id="directory-status" data-directory-status role="status" aria-live="polite">Showing all ${TOOLS.length} tools</p>
+      <div class="grid tool-grid directory-grid" id="directory-grid" data-directory-grid>${TOOLS.map(toolCard).join('')}</div>
+      <div class="empty-state directory-empty" id="directory-empty" data-directory-empty hidden>${icon('search', 28)}<strong>No tools match those filters</strong><span>Try another word or clear the filters to see all ${TOOLS.length} tools.</span><button class="btn btn-secondary btn-small" type="button" data-directory-reset>Clear filters</button></div>
+    </div>
+  </div></section>
 
   <section class="section" aria-labelledby="recent-heading"><div class="container"><div class="section-head"><span class="eyebrow">Pick up where you left off</span><h2 id="recent-heading">Recently used tools</h2><p>Saved on this device only.</p></div><div id="recent-tools" class="grid tool-grid"><div class="empty-state"><strong>Nothing here yet</strong><span>Open a tool and it will appear here on your next visit.</span></div></div></div></section>
 

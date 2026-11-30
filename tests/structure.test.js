@@ -65,23 +65,27 @@ test('every page has unique title, description, canonical and one H1', () => {
 
 test('light, dark, auto and saved accent controls are shipped on every page', () => {
   const themeJs = read('assets/js/theme.js');
-  ['studenthub:theme', 'studenthub:accent', 'prefers-color-scheme', "'light'", "'dark'", "'auto'",
-    "'blue'", 'violet', 'teal', 'amber', 'data-accent-option', 'data-theme-reset'].forEach(needle => {
+  ['studenthub:theme', 'studenthub:accent', 'studenthub:uiDensity', 'prefers-color-scheme', "'light'", "'dark'", "'auto'",
+    "'blue'", 'violet', 'teal', 'amber', "'comfortable'", "'compact'", 'data-accent-option',
+    'data-density-option', 'data-theme-reset'].forEach(needle => {
     assert.ok(themeJs.includes(needle), `theme.js: ${needle}`);
   });
   const themesCss = read('assets/css/themes.css');
   assert.ok(themesCss.includes('html[data-theme="dark"]'), 'dark tokens exist');
   assert.ok(themesCss.includes('html[data-accent="violet"]'), 'accent palettes exist');
   const storageJs = read('assets/js/storage.js');
-  ['getAccent', 'setAccent', "'accent'"].forEach(needle => assert.ok(storageJs.includes(needle), `storage.js: ${needle}`));
+  ['getAccent', 'setAccent', "'accent'", 'getUiDensity', 'setUiDensity', "'uiDensity'"].forEach(needle => assert.ok(storageJs.includes(needle), `storage.js: ${needle}`));
   PAGES.forEach(page => {
     const html = read(page);
     assert.ok(html.includes('data-theme-preference="auto"'), `${page}: default preference`);
     assert.ok(html.includes('data-accent="blue"'), `${page}: default accent`);
     assert.ok(html.includes("localStorage.getItem('studenthub:theme')"), `${page}: pre-paint theme script`);
     assert.ok(html.includes("localStorage.getItem('studenthub:accent')"), `${page}: pre-paint accent script`);
+    assert.ok(html.includes("localStorage.getItem('studenthub:uiDensity')"), `${page}: pre-paint density script`);
+    assert.ok(html.includes('data-density="comfortable"'), `${page}: comfortable default`);
     ['light', 'dark', 'auto'].forEach(mode => assert.ok(html.includes(`data-theme-option="${mode}"`), `${page}: ${mode} control`));
     ['blue', 'violet', 'teal', 'amber'].forEach(accent => assert.ok(html.includes(`data-accent-option="${accent}"`), `${page}: ${accent} swatch`));
+    ['comfortable', 'compact'].forEach(density => assert.ok(html.includes(`data-density-option="${density}"`), `${page}: ${density} density control`));
     assert.ok(html.includes('data-theme-reset'), `${page}: reset control`);
     assert.ok(html.includes('theme.js'), `${page}: theme script`);
     assert.ok(!html.includes('data-theme-toggle'), `${page}: no stale hidden toggle`);
@@ -145,7 +149,8 @@ test('global SEO ships keywords, hreflang, keyword copy and richer home data', (
 test('global scroll, reveal, sticky, palette and quick-bar UI ships on every page', () => {
   const uiJs = read('assets/js/global-ui.js');
   ['scroll-progress', 'back-to-top', 'header-context', 'is-stuck', 'has-reveal', 'data-reveal',
-    'IntersectionObserver', 'command-palette', 'palette-input', 'palette-results',
+    'IntersectionObserver', 'command-palette', 'palette-input', 'palette-results', 'paletteActions',
+    'data-palette-action', 'Toggle compact density', 'Print this page',
     "key === 'k'", "'escape'", "'arrowdown'", "'enter'", 'quick-action'].forEach(needle => {
     assert.ok(uiJs.includes(needle), `global-ui.js: ${needle}`);
   });
@@ -165,7 +170,8 @@ test('global scroll, reveal, sticky, palette and quick-bar UI ships on every pag
   const mainCss = read('assets/css/main.css');
   const componentsCss = read('assets/css/components.css');
   const responsiveCss = read('assets/css/responsive.css');
-  ['scroll-progress', 'is-stuck', 'header-context', 'scroll-padding-top', 'has-reveal'].forEach(needle => {
+  ['scroll-progress', 'is-stuck', 'header-context', 'scroll-padding-top', 'has-reveal',
+    'data-density="compact"', 'usage-spark'].forEach(needle => {
     assert.ok(mainCss.includes(needle), `main.css: ${needle}`);
   });
   ['command-palette', 'palette-backdrop', 'palette-panel', 'palette-results', 'quick-bar', 'back-to-top'].forEach(needle => {
@@ -175,10 +181,39 @@ test('global scroll, reveal, sticky, palette and quick-bar UI ships on every pag
   assert.ok(responsiveCss.includes('prefers-reduced-motion') || mainCss.includes('prefers-reduced-motion'), 'reduced motion support');
 });
 
+test('homepage directory deck ships working filters, sorting and view controls', () => {
+  const home = read('index.html');
+  const js = read('assets/js/home.js');
+  const componentsCss = read('assets/css/components.css');
+  const responsiveCss = read('assets/css/responsive.css');
+  ['data-tool-directory', 'id="directory-search"', 'data-directory-search', 'id="directory-grid"',
+    'data-directory-grid', 'data-directory-status', 'data-directory-empty', 'data-directory-reset',
+    'id="directory-sort"', 'data-directory-sort'].forEach(needle => {
+    assert.ok(home.includes(needle), `home directory: ${needle}`);
+  });
+  ['all', 'Academic Calculators', 'Study Planning', 'Learning Tools', 'Writing Tools', 'Student Utilities'].forEach(name => {
+    assert.ok(home.includes(`data-directory-filter="${name}"`), `directory filter: ${name}`);
+  });
+  ['featured', 'az', 'newest', 'used'].forEach(value => {
+    assert.ok(home.includes(`<option value="${value}">`), `directory sort: ${value}`);
+  });
+  assert.equal((home.match(/data-directory-grid/g) || []).length, 1, 'one directory grid');
+  ['setupDirectory', 'data-directory-filter', 'data-directory-view', 'data-directory-search',
+    'data-directory-sort', 'data-tool-card', 'localUsage', 'getDirectoryPrefs', 'setDirectoryPrefs'].forEach(needle => {
+    assert.ok(js.includes(needle), `home.js: ${needle}`);
+  });
+  ['directory-deck', 'directory-toolbar', 'directory-filter', 'directory-status',
+    'directory-grid.is-list', 'directory-empty'].forEach(needle => {
+    assert.ok(componentsCss.includes(needle), `components.css: ${needle}`);
+  });
+  assert.ok(responsiveCss.includes('.directory-toolbar { grid-template-columns: minmax(0, 1fr); }'), 'responsive directory toolbar');
+  assert.ok(responsiveCss.includes('.directory-grid.is-list .tool-card { flex-direction: column;'), 'responsive list view');
+});
+
 test('live usage strip is on-device only and ships on every page', () => {
   const usageJs = read('assets/js/usage.js');
   ['usageEvents', "SH.storage.prefs.get(KEY", "SH.storage.all('sessions')", "SH.storage.all('tasks')",
-    "streakStats", "record('view')", 'setInterval(update, 30000)'].forEach(needle => {
+    "streakStats", "record('view')", 'data-usage-spark', 'setInterval(update, 30000)'].forEach(needle => {
     assert.ok(usageJs.includes(needle), `usage.js: ${needle}`);
   });
   assert.ok(!/(fetch|XMLHttpRequest|sendBeacon)\s*\(/.test(usageJs), 'usage.js makes no network calls');
@@ -192,7 +227,8 @@ test('live usage strip is on-device only and ships on every page', () => {
   assert.equal((storageJs.match(/activeTime/g) || []).length >= 3, true, 'active-time log is exported, imported and cleared');
   assert.equal((storageJs.match(/studyTimeGoal/g) || []).length >= 3, true, 'study-time goal is exported, imported and cleared');
   ['weeklyStudyPlan', 'memoryReviews', 'focusQualityPrefs', 'examDayBriefPrefs',
-    'finalGradePrefs', 'weightedGradePrefs', 'studentBudgetPrefs', 'studentLoanPrefs', 'groupSets', 'essayOutlinePrefs'].forEach(key => {
+    'finalGradePrefs', 'weightedGradePrefs', 'studentBudgetPrefs', 'studentLoanPrefs', 'groupSets', 'essayOutlinePrefs',
+    'uiDensity', 'directoryPrefs'].forEach(key => {
     assert.ok((storageJs.match(new RegExp(key, 'g')) || []).length >= 3, `${key} is exported, imported and cleared`);
   });
   const baseJs = read('assets/js/tool-base.js');
@@ -204,6 +240,7 @@ test('live usage strip is on-device only and ships on every page', () => {
     ['actions', 'minutes', 'streak', 'tools', 'updated'].forEach(key => {
       assert.ok(html.includes(`data-usage="${key}"`), `${page}: ${key} metric`);
     });
+    assert.ok(html.includes('data-usage-spark'), `${page}: seven-day sparkline`);
     assert.ok(html.includes('assets/js/usage.js'), `${page}: usage script`);
     assert.ok(html.includes('assets/js/active-time.js'), `${page}: active-time script`);
   });

@@ -56,6 +56,23 @@
     if (global.requestAnimationFrame) global.requestAnimationFrame(update);
     else global.setTimeout(update, 0);
   }
+  function renderSpark(days, counts) {
+    var node = bar && bar.querySelector('[data-usage-spark]');
+    if (!node) return;
+    var values = days.map(function (day) { return counts[day] || 0; });
+    var max = Math.max.apply(null, values.concat([1]));
+    node.textContent = '';
+    values.forEach(function (value, index) {
+      var height = value ? Math.max(18, Math.round(value / max * 100)) : 6;
+      var title = days[index] + ': ' + value + ' local signal' + (value === 1 ? '' : 's');
+      node.appendChild(SH.el('i', {
+        class: value ? 'is-active' : '',
+        style: 'height:' + height + '%',
+        title: title
+      }));
+    });
+    node.setAttribute('aria-label', 'Seven-day local activity; today has ' + values[values.length - 1] + ' signals');
+  }
   function update() {
     var id = ++sequence;
     if (!bar || !global.SHC || !SH.storage) return;
@@ -63,11 +80,18 @@
     var today = localDay(now);
     var weekStart = now.getTime() - 7 * 86400000;
     var todayCount = 0, toolSet = {}, daySet = {}, last = 0;
+    var sparkDays = [], spark = {};
+    for (var s = 6; s >= 0; s--) {
+      var sparkDay = localDay(new Date(now.getTime() - s * 86400000));
+      sparkDays.push(sparkDay);
+      spark[sparkDay] = 0;
+    }
     events.forEach(function (event) {
       if (!event) return;
       if (event.day === today) todayCount++;
       if (event.t && event.t >= weekStart && event.tool) toolSet[event.tool] = true;
       if (event.day) daySet[event.day] = true;
+      if (event.day && Object.prototype.hasOwnProperty.call(spark, event.day)) spark[event.day]++;
       if (event.t && event.t > last) last = event.t;
     });
     var todayMinutes = 0;
@@ -77,13 +101,18 @@
         if (!row || typeof row.date !== 'string') return;
         var key = row.date.slice(0, 10);
         daySet[key] = true;
+        if (Object.prototype.hasOwnProperty.call(spark, key)) spark[key]++;
         if (key === today) todayMinutes += Number(row.minutes) || 0;
       });
       return SH.storage.all('tasks');
     }).then(function (tasks) {
       if (id !== sequence || tasks === null) return;
       (Array.isArray(tasks) ? tasks : []).forEach(function (row) {
-        if (row && row.type === 'habit' && typeof row.date === 'string') daySet[row.date.slice(0, 10)] = true;
+        if (row && row.type === 'habit' && typeof row.date === 'string') {
+          var habitDay = row.date.slice(0, 10);
+          daySet[habitDay] = true;
+          if (Object.prototype.hasOwnProperty.call(spark, habitDay)) spark[habitDay]++;
+        }
       });
       var streak = global.SHC.streakStats(Object.keys(daySet), today).current;
       set('actions', String(todayCount));
@@ -91,9 +120,11 @@
       set('streak', streak + 'd');
       set('tools', String(Object.keys(toolSet).length));
       set('updated', last ? relative(now.getTime() - last) : 'No activity yet');
+      renderSpark(sparkDays, spark);
     }).catch(function () {
       if (id !== sequence) return;
       set('updated', 'Local totals unavailable');
+      renderSpark(sparkDays, spark);
     });
   }
   function init() {
