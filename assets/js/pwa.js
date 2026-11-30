@@ -19,6 +19,7 @@
     global.addEventListener('online', update);
     global.addEventListener('offline', update);
     update();
+    }
   }
   SH.pwa = { init: init };
 })(window);
