@@ -655,7 +655,7 @@
 
   function gcd(a, b) {
     a = Math.abs(Math.round(a));
-    b = Math.abs(Math.round(b));
+    b = Math.abs(Math  .round(b));
     while (b) { var t = a % b; a = b; b = t; }
     return a;
   }
