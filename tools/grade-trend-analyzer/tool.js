@@ -274,7 +274,7 @@
       save(); render();
       T.result('result', 'Saved results cleared', [{ label: 'Entries removed', value: String(count) }], 'This device no longer holds those marks.', 'success');
     });
-    document.getElementById('grade-trend-form').addEventListener('submit', function (event) {
+    document.getElementById('grade-trend-analyzer-form').addEventListener('submit', function (event) {
       event.preventDefault();
       addResult();
     });

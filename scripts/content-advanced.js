@@ -731,5 +731,50 @@ English | 2 | low |</textarea><small class="field-hint">One per line: Subject | 
       ['What counts as study evidence?', 'Saved sessions from the last 14 days and the active StudentHub time measured on this device. The two signals may overlap.'],
       ['Can I print it offline?', 'Yes. The generated pages are cached by the service worker, and printing uses the browser with no network request.']
     ]
+  },
+
+  'grade-trend-analyzer': {
+    h1: 'Grade Trend Analyzer',
+    seoTitle: 'Grade Trend Analyzer — Local Marks Charts and Forecast',
+    desc: 'Track marks over time with local trend charts, subject averages and a simple next-score forecast on this device.',
+    intro: 'Add marks as you go and watch the story behind them: a local trend line, subject averages, best and latest results, and a simple next-score forecast. Everything is calculated in your browser and saved only on this device.',
+    icon: 'chart',
+    form: `
+      <div class="form-grid">
+        ${f('gt-subject', 'Subject', 'text', 'maxlength="60" placeholder="e.g. Mathematics" autocomplete="off"')}
+        ${f('gt-score', 'Marks obtained', 'number', 'min="0" step="0.01" placeholder="78"')}
+        ${f('gt-total', 'Total marks', 'number', 'min="1" step="0.01" value="100"')}
+        <div class="field"><label for="gt-date">Date</label><input id="gt-date" name="gt-date" type="date"></div>
+      </div>
+      <div class="btn-row no-print">
+        <button type="button" class="btn btn-primary" id="gt-add">${icon('plus', 16)} Add result</button>
+        <button type="button" class="btn btn-secondary" id="gt-demo">Load example</button>
+        <button type="button" class="btn btn-secondary" id="gt-export">Export CSV</button>
+        <button type="button" class="btn btn-secondary" id="gt-clear">Clear saved results</button>
+      </div>
+      <div class="dashboard-grid" id="gt-stats" style="margin-top:1.2rem"></div>
+      <h3 style="margin-top:1.4rem">Marks trend</h3>
+      <div id="gt-trend" aria-label="Marks trend chart"></div>
+      <h3 style="margin-top:1.4rem">Subject averages</h3>
+      <div id="gt-subjects"></div>
+      <h3 style="margin-top:1.4rem">Forecast</h3>
+      <div id="gt-forecast"></div>
+      <h3 style="margin-top:1.4rem">Saved results</h3>
+      <div class="table-wrap" style="overflow-x:auto"><table class="data-table"><thead><tr><th>Date</th><th>Subject</th><th>Marks</th><th>Percent</th><th><span class="visually-hidden">Remove</span></th></tr></thead><tbody id="gt-rows"></tbody></table></div>
+      <div class="notice">${icon('info', 18)} This tool stores its entries in this browser only. They are included in your own workspace backup and are never uploaded.</div>`,
+    formula: `<p>Each result is converted to <code>marks obtained ÷ total marks × 100</code>. The trend line joins results in date order. Subject bars aggregate raw marks first, then divide by the summed totals, so a 40/50 result carries the same weight as 80/100. The forecast uses a straight-line least-squares fit over the newest eight results; it is a study signal, not a guarantee.</p>`,
+    example: `<p><strong>Example:</strong> Maths results of 70/100, 76/100 and 82/100 give an average of 76%, a latest score of 82% and a +12 point change from first to latest. The line chart shows the rise, and the forecast projects the next point from that slope.</p>`,
+    steps: [
+      'Enter a subject, obtained marks, total marks and date, then choose Add result.',
+      'Load the example to explore the charts before adding your own marks.',
+      'Compare the trend line, subject averages and forecast to spot direction, not certainty.',
+      'Export the entries as CSV or clear them from this device at any time.'
+    ],
+    faq: [
+      ['Does the forecast predict my real exam mark?', 'No. It extends the recent trend only. Use it to see direction, not as a guaranteed result.'],
+      ['Why do subject bars use total marks?', 'Combining raw marks first prevents a small quiz from counting as much as a full exam.'],
+      ['Are my marks included in backup and clear-all?', 'Yes. The saved entries are part of this device’s workspace export, import and clear-all. You can also export a CSV directly from the tool.'],
+      ['Can I recover cleared entries?', 'No. Clearing removes them from this browser. Export a CSV first if you want a separate copy.']
+    ]
   }
 };
