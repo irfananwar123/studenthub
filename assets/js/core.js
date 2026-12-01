@@ -66,7 +66,8 @@
     { id: 'student-loan-calculator', name: 'Student Loan Calculator', category: 'Student Utilities', desc: 'Estimate monthly repayments, total interest and early payoff from extra monthly payments.', tags: 'student loan calculator monthly payment amortization interest extra payoff' },
     { id: 'random-group-generator', name: 'Random Group Generator', category: 'Student Utilities', desc: 'Split a class list into balanced random groups with a repeatable seed for fair activities.', tags: 'random group generator team maker class groups balanced student picker' },
     { id: 'essay-outline-builder', name: 'Essay Outline Builder', category: 'Writing Tools', desc: 'Build a printable essay scaffold with word budgets and prompts for each section, saved locally.', tags: 'essay outline builder structure planner word budget thesis argument body conclusion' },
-    { id: 'grade-trend-analyzer', name: 'Grade Trend Analyzer', category: 'Academic Calculators', desc: 'Track marks over time with local trend charts, subject averages and a simple next-score forecast on this device.', tags: 'grade trend analyzer marks chart analytics forecast subject averages local tracker' }
+    { id: 'grade-trend-analyzer', name: 'Grade Trend Analyzer', category: 'Academic Calculators', desc: 'Track marks over time with local trend charts, subject averages and a simple next-score forecast on this device.', tags: 'grade trend analyzer marks chart analytics forecast subject averages local tracker' },
+    { id: 'semester-risk-dashboard', name: 'Semester Risk Dashboard', category: 'Academic Calculators', desc: 'See which subjects need attention from grades, coverage, study hours and exam dates, with a clear priority list and weekly plan.', tags: 'semester risk dashboard subject grade target coverage weekly hours exam priority report' }
   ];
 
   var ICONS = {

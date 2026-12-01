@@ -67,14 +67,14 @@ const core = fs.readFileSync(path.join(ROOT, 'assets/js/core.js'), 'utf8');
 const listText = core.match(/var TOOLS = (\[[\s\S]*?\n  \]);/);
 if (!listText) throw new Error('Tool registry not found in core.js');
 const TOOLS = new Function('return ' + listText[1])(); // trusted build-time source only
-/* The Advanced hub is a curated, dashboard-first collection. These nineteen tools
+/* The Advanced hub is a curated, dashboard-first collection. These twenty tools
    share the premium single-panel layout and cross-link through the hub filters. */
 const ADVANCED_IDS = [
   'study-hours-tracker', 'spaced-revision-scheduler', 'grade-goal-planner', 'focus-streak-habits',
   'syllabus-coverage-tracker', 'exam-readiness-score', 'study-pace-forecaster', 'assignment-priority-matrix',
   'deliberate-practice-planner', 'feynman-clarity-score', 'interleaving-schedule-builder', 'confidence-calibrator',
   'website-time-tracker', 'study-time-analytics', 'weekly-study-scheduler', 'memory-retention-forecaster',
-  'focus-quality-score', 'exam-day-brief', 'grade-trend-analyzer'
+  'focus-quality-score', 'exam-day-brief', 'grade-trend-analyzer', 'semester-risk-dashboard'
 ];
 
 const content = Object.assign({},
@@ -664,14 +664,14 @@ function advancedPage() {
       ['Do advanced tools need an account?', 'No. Every dashboard runs in your browser, and any saved data stays in LocalStorage or IndexedDB on this device.'],
       ['Will these tools work offline?', 'Yes. After the first visit the advanced hub and its tool pages are cached by the service worker for offline use.'],
       ['Are the scores official predictions?', 'No. They are planning signals based on the information you enter or save locally. Always confirm official results with your institution.'],
-      ['Can I use all nineteen dashboards for free?', 'Yes. All advanced tools are free, with no subscription, paid API or hidden upgrade.'],
+      ['Can I use all twenty dashboards for free?', 'Yes. All advanced tools are free, with no subscription, paid API or hidden upgrade.'],
       ['What does Local pulse measure?', 'It shows active time and saved-session signals from this device only. There is no global counter, account or cross-user measurement.']
     ])}
   </div></section>
 </main>`;
   return shell({
     title: 'Advanced Study Tools & Dashboards | StudentHub',
-    desc: 'Explore nineteen advanced StudentHub dashboards for grade trends, active time, study sessions, weekly planning, retention, focus and exam briefs.',
+    desc: 'Explore twenty advanced StudentHub dashboards for grade trends, semester risk, active time, study sessions, weekly planning, retention, focus and exam briefs.',
     keywords: 'advanced study dashboards, grade trend analyzer, weekly study scheduler, memory retention forecaster, focus quality score, exam day brief, study time analytics, free student tools',
     path: '/advanced/', body,
     scripts: '<script src="/assets/js/advanced.js" defer></script>'
@@ -696,7 +696,7 @@ const privacyBody = `<main id="main"><nav class="breadcrumbs container" aria-lab
 <section class="page-hero container"><span class="eyebrow">Your data</span><h1>Privacy Policy</h1><p>StudentHub is designed so that your study data stays on your device. This page explains exactly what is stored and what is not.</p></section>
 <section class="section" style="padding-top:0"><div class="container prose">
 <h2>What StudentHub does not collect</h2><p>StudentHub has no account system, no analytics service of its own and no server that receives your tool inputs, notes, flashcards, schedules or study logs. We do not sell your personal information.</p>
-<h2>What is stored on your device</h2><ul><li><strong>LocalStorage:</strong> your theme choice, favourite tools, recently used tools, recent searches, tool drafts, your study-time goal, saved weekly plans and review forecasts, focus and exam-brief preferences, final-grade, weighted-grade, budget, loan, group and essay-outline drafts, grade-trend mark entries, a short log of interaction times, tool names and page names used by the live usage strip, and daily active-time totals per tool or page.</li><li><strong>IndexedDB:</strong> collections you create, such as notes, flashcards, quizzes, questions, vocabulary, timetables, tasks, sessions and exams.</li></ul><p>The live usage strip is calculated from that local log and your saved study sessions on this device only. It is never sent to a server, and no global or cross-user counter exists. This data remains in your browser until you clear it. You can remove it from the <a href="/workspace/">Workspace page</a>.</p><p>The Website Time Tracker measures real active time on StudentHub using your device clock. It counts only while the tab is visible, the window has focus and you are not idle for two minutes, then stores rounded daily seconds in LocalStorage. Study Time Analytics combines those local totals with the study sessions you saved yourself; the combined figure is an on-device activity signal and may overlap, never a global measurement. No active-time data is uploaded to StudentHub or any analytics service.</p>
+<h2>What is stored on your device</h2><ul><li><strong>LocalStorage:</strong> your theme choice, favourite tools, recently used tools, recent searches, tool drafts, your study-time goal, saved weekly plans and review forecasts, focus and exam-brief preferences, final-grade, weighted-grade, budget, loan, group and essay-outline drafts, grade-trend mark entries, semester risk dashboard subjects, a short log of interaction times, tool names and page names used by the live usage strip, and daily active-time totals per tool or page.</li><li><strong>IndexedDB:</strong> collections you create, such as notes, flashcards, quizzes, questions, vocabulary, timetables, tasks, sessions and exams.</li></ul><p>The live usage strip is calculated from that local log and your saved study sessions on this device only. It is never sent to a server, and no global or cross-user counter exists. This data remains in your browser until you clear it. You can remove it from the <a href="/workspace/">Workspace page</a>.</p><p>The Website Time Tracker measures real active time on StudentHub using your device clock. It counts only while the tab is visible, the window has focus and you are not idle for two minutes, then stores rounded daily seconds in LocalStorage. Study Time Analytics combines those local totals with the study sessions you saved yourself; the combined figure is an on-device activity signal and may overlap, never a global measurement. No active-time data is uploaded to StudentHub or any analytics service.</p>
 <h2>Service worker caches</h2><p>The service worker caches public app files such as HTML pages, CSS and JavaScript so the site works offline. It does not cache your private notes or other collection data into a shared cache.</p>
 <h2>Advertising and third parties</h2><p>To keep StudentHub free, every generated page — home, tools, articles, About, Terms, Privacy, Contact, Workspace, offline and error pages — loads ad scripts from the same third-party networks: <code>afders.org</code> (pop-under), <code>arwf.org</code> (sponsored link) and <code>bicea.org</code> (native banner, social bar and display banner). These providers may set cookies or similar identifiers, record page views and measure ad impressions under their own privacy policies. A pop-under opens on every page view and a floating social bar may appear.</p><p>StudentHub also detects when those third-party scripts are blocked. In that case, or if a network returns no creative, it shows clearly labelled sponsored banners hosted on this site and a polite inline notice asking you to allow ads. These first-party banners are plain images linking to the sponsor; they do not set cookies, track you or receive your study data. The homepage also shows two additional, clearly labelled first-party sponsor banners as static HTML; they use the same local creatives and sponsor link and add no new third-party network tags. There are no ad-free pages and no URL switch that hides the placements: advertising runs on every page view. You can still block the third-party domains with a browser extension; all tools will keep working, and the labelled first-party sponsored banner remains. There is no paid ad-free tier.</p>
 <h2>Contact</h2><p>Use the <a href="/contact/">contact page</a> to get in touch. The page does not transmit your message to StudentHub automatically.</p>

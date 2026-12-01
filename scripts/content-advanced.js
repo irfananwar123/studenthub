@@ -776,5 +776,69 @@ English | 2 | low |</textarea><small class="field-hint">One per line: Subject | 
       ['Are my marks included in backup and clear-all?', 'Yes. The saved entries are part of this device’s workspace export, import and clear-all. You can also export a CSV directly from the tool.'],
       ['Can I recover cleared entries?', 'No. Clearing removes them from this browser. Export a CSV first if you want a separate copy.']
     ]
+  },
+
+  'semester-risk-dashboard': {
+    h1: 'Semester Risk Dashboard',
+    seoTitle: 'Semester Risk Dashboard - Subject Priorities from Your Own Marks',
+    desc: 'Turn grades, coverage, study hours and exam dates into one clear semester report with at-risk subjects and a weekly hour plan.',
+    intro: 'A single place to see which subjects need attention this semester. Enter each subject once, set the grade you are aiming for, and the dashboard produces a credit-weighted average, a transparent risk score, an ordered priority list and a weekly study plan that fits your available hours. Everything stays on this device.',
+    icon: 'shield',
+    form: `
+      <div class="sr-workspace">
+        <div class="sr-toolbar">
+          <div class="sr-capacity">
+            <label for="sr-capacity">Weekly study hours available</label>
+            <input id="sr-capacity" type="number" value="12" min="0" max="80" step="0.5">
+          </div>
+          <div class="btn-row sr-toolbar-actions">
+            <button type="button" class="btn btn-secondary btn-small" id="sr-demo">Load example</button>
+            <button type="button" class="btn btn-secondary btn-small" id="sr-clear">Clear all</button>
+          </div>
+        </div>
+        <div class="sr-editor">
+          <div class="sr-section-head"><h3>Add a subject</h3><span>One row per subject you are taking</span></div>
+          <div class="sr-form-grid">
+            ${f('sr-subject', 'Subject', 'text', 'maxlength="60" placeholder="e.g. Mathematics" autocomplete="off"')}
+            ${f('sr-credits', 'Credits / weight', 'number', 'value="3" min="0.5" max="20" step="0.5"')}
+            ${f('sr-current', 'Current grade %', 'number', 'min="0" max="100" step="0.5" placeholder="68"')}
+            ${f('sr-target', 'Target grade %', 'number', 'value="80" min="0" max="100" step="0.5"')}
+            ${f('sr-coverage', 'Syllabus covered %', 'number', 'min="0" max="100" step="1" placeholder="70"')}
+            ${f('sr-hours', 'Hours you can give it', 'number', 'min="0" max="40" step="0.5" placeholder="4"')}
+            <div class="field"><label for="sr-exam">Exam date (optional)</label><input id="sr-exam" name="sr-exam" type="date"></div>
+          </div>
+          <div class="btn-row sr-editor-actions">
+            <button type="button" class="btn btn-primary" id="sr-add">${icon('plus', 16)} Add subject</button>
+            <button type="submit" class="btn btn-secondary" id="sr-calculate">Build report</button>
+          </div>
+        </div>
+        <div class="sr-rows-head"><h3>Subjects on this device</h3><span id="sr-count">0 subjects</span></div>
+        <div id="sr-rows" class="sr-rows"></div>
+        <div class="sr-stats" id="sr-stats"></div>
+        <div id="sr-report" class="sr-report" hidden>
+          <section class="sr-report-section"><h3>Semester overview</h3><div id="sr-table"></div><p class="sr-note" id="sr-fit-note"></p></section>
+          <section class="sr-report-section"><h3>Grade gap by subject</h3><div id="sr-chart"></div></section>
+          <section class="sr-report-section"><h3> Recommended next steps</h3><div id="sr-actions"></div></section>
+        </div>
+        <div class="btn-row no-print sr-export-row">
+          <button type="button" class="btn btn-secondary btn-small" id="sr-export">Export CSV</button>
+        </div>
+        <div class="notice">${icon('info', 18)} This report uses only the numbers you enter and saves them in this browser. It is a planning signal, not an official grade or prediction.</div>
+      </div>`,
+    formula: `<p>The current and target averages are credit-weighted: <code>&Sigma;(grade &times; credits) &divide; &Sigma;credits</code>. Each subject gets a transparent risk score from four parts: <code>target - current</code> points, <code>(100 - coverage) &times; 0.35</code> for uncovered syllabus, up to 25 urgency points when the exam is within 60 days, and 10 points when you have fewer than three hours a week for that subject. The score is capped at 100: 60 or more is <strong>High</strong>, 35 or more is <strong>Watch</strong>, and anything lower is <strong>On track</strong>.</p><p>Recommended hours start at two hours plus one hour for each ten grade points to close, one hour for each 25% of uncovered syllabus and up to three extra hours as the exam approaches. If the total is above your weekly capacity, the plan scales each subject proportionally so the hours still add up.</p>`,
+    example: `<p><strong>Example:</strong> Biology is at 74% with an 80% target, 55% syllabus coverage, an exam in nine days and three hours a week. Its risk score is <code>6 + 15.75 + 25 = 46.75</code>, so it is <strong>Watch</strong>. The recommended allocation is about <code>2 + 0.6 + 1.8 + 3 = 7.4</code> hours a week; if your whole capacity is 12 hours, the plan reduces this and the other subjects to fit.</p>`,
+    steps: [
+      'Set the total hours you can study each week, then add each subject with its credits, current grade, target, coverage and exam date.',
+      'Load the example first if you want to see a filled report before entering your own numbers.',
+      'Choose Build report to calculate the credit-weighted average, risk levels and priority list.',
+      'Edit or remove a subject from the saved list if your numbers change, then rebuild the report.',
+      'Export the report as CSV or clear every subject from this device.'
+    ],
+    faq: [
+      ['Is this an official grade or prediction?', 'No. It combines the numbers you enter into a planning signal. Your institution always decides the official result.'],
+      ['Why do credits change the average?', 'A four-credit subject should count more than a one-credit subject. The dashboard weights both averages by the credits you enter.'],
+      ['What happens if my hours do not fit?', 'The plan scales every subject proportionally to your weekly capacity and tells you underneath the overview table.'],
+      ['Where are my subjects saved?', 'In this browser only. They are part of your workspace export, import and clear-all, and no data is uploaded.']
+    ]
   }
 };
