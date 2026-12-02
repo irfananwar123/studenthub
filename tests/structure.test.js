@@ -24,9 +24,9 @@ const PAGES = [
   ...['study-tips', 'active-recall', 'spaced-repetition', 'exam-preparation'].map(s => `articles/${s}/index.html`)
 ];
 
-test('all 64 tool pages and scripts exist', () => {
-  assert.equal(IDS.length, 64);
-  assert.equal(PAGES.length, 77);
+test('all 71 tool pages and scripts exist', () => {
+  assert.equal(IDS.length, 71);
+  assert.equal(PAGES.length, 84);
   IDS.forEach(id => {
     assert.ok(exists(`tools/${id}/index.html`), `${id} page exists`);
     assert.ok(exists(`tools/${id}/tool.js`), `${id} script exists`);
@@ -127,6 +127,15 @@ test('global SEO ships keywords, hreflang, keyword copy and richer home data', (
   assert.equal(searched.numberOfItems, 6, 'six high-demand student tools');
   assert.ok(searched.itemListElement.every(x => x.url.includes('/tools/')), 'high-demand tool URLs');
   assert.ok(home.includes('id="searched-tools"'), 'searched tools homepage section');
+  const everyday = data['@graph'].find(x => x['@type'] === 'ItemList' && x.name === 'Everyday student tools');
+  assert.ok(everyday, 'everyday tool ItemList');
+  assert.equal(everyday.numberOfItems, 7, 'seven everyday student tools');
+  assert.ok(everyday.itemListElement.every(x => x.url.includes('/tools/')), 'everyday tool URLs');
+  assert.ok(home.includes('id="everyday-tools"'), 'everyday tools homepage section');
+  ['typing-speed-test', 'test-grade-calculator', 'sleep-calculator', 'bmi-calculator',
+    'compound-interest-calculator', 'password-generator', 'random-number-generator'].forEach(id => {
+    assert.ok(home.includes('/tools/' + id + '/'), `homepage links ${id}`);
+  });
   ['final-grade-calculator', 'weighted-grade-calculator', 'student-budget-planner',
     'student-loan-calculator', 'random-group-generator', 'essay-outline-builder'].forEach(id => {
     assert.ok(home.includes('/tools/' + id + '/'), `homepage links ${id}`);
@@ -321,10 +330,10 @@ test('sitemap, fallback sitemap, robots, manifest and icons are complete', () =>
     assert.ok(fallback.includes(`<loc>${SITE}/tools/${id}/</loc>`), `${id} in fallback sitemap`);
   });
   assert.ok(sitemap.includes(`<loc>${SITE}/advanced/</loc>`), 'advanced hub in sitemap');
-  assert.equal((sitemap.match(/<loc>/g) || []).length, 74, 'sitemap has 74 crawlable URLs');
+  assert.equal((sitemap.match(/<loc>/g) || []).length, 81, 'sitemap has 81 crawlable URLs');
   assert.ok(sitemap.includes('xmlns:xhtml="http://www.w3.org/1999/xhtml"'), 'sitemap declares XHTML namespace');
-  assert.equal((sitemap.match(/hreflang="en"/g) || []).length, 74, 'sitemap has English alternates');
-  assert.equal((sitemap.match(/hreflang="x-default"/g) || []).length, 74, 'sitemap has default alternates');
+  assert.equal((sitemap.match(/hreflang="en"/g) || []).length, 81, 'sitemap has English alternates');
+  assert.equal((sitemap.match(/hreflang="x-default"/g) || []).length, 81, 'sitemap has default alternates');
   assert.ok(fallback.includes(`<loc>${SITE}/advanced/</loc>`), 'advanced hub in fallback sitemap');
   assert.ok(fallback.includes('xmlns:xhtml="http://www.w3.org/1999/xhtml"'), 'fallback sitemap has hreflang namespace');
   assert.equal((fallback.match(/<loc>/g) || []).length, (sitemap.match(/<loc>/g) || []).length, 'fallback sitemap is identical');

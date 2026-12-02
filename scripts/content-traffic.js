@@ -1,0 +1,240 @@
+'use strict';
+const { f } = require('./helpers');
+
+/* High-demand tools built to answer common student searches locally:
+   typing speed, test grades, sleep timing, BMI, compound interest,
+   password generation and random numbers. */
+module.exports = {
+  'typing-speed-test': {
+    h1: 'Typing Speed Test',
+    seoTitle: 'Typing Speed Test - Free WPM Test With Accuracy',
+    desc: 'Measure typing speed in words per minute with live accuracy, errors and a saved personal best. Free, private and fully local.',
+    keywords: 'typing speed test, typing test, wpm test, words per minute test, typing accuracy test, free typing practice, how fast can i type',
+    intro: 'Take a timed typing test and see your words per minute, accuracy, error count and personal best. Choose a short sprint or a two-minute test, pick a text type and type the passage exactly as it appears. Everything is measured and saved on this device only.',
+    icon: 'clock',
+    form: `
+      <div class="form-grid">
+        <div class="field"><label for="ty-duration">Test length</label><select id="ty-duration"><option value="15">15 seconds</option><option value="30" selected>30 seconds</option><option value="60">60 seconds</option><option value="120">2 minutes</option></select></div>
+        <div class="field"><label for="ty-sample">Text type</label><select id="ty-sample"><option value="everyday">Everyday English</option><option value="academic">Academic study</option><option value="science">Science and maths</option></select></div>
+      </div>
+      <div class="typing-box">
+        <div id="typing-text" class="typing-text" aria-label="Text to type"></div>
+        <label class="visually-hidden" for="typing-input">Type the text above</label>
+        <textarea id="typing-input" class="typing-input" rows="3" spellcheck="false" autocomplete="off" placeholder="Choose Start test, then type here."></textarea>
+      </div>
+      <div class="typing-bar"><div class="progress" aria-hidden="true"><span id="typing-progress"></span></div><span id="typing-clock" class="typing-clock">30s</span></div>
+      <div class="form-actions"><button class="btn btn-primary" type="submit" id="ty-start">Start test</button><button class="btn btn-secondary" type="button" id="ty-finish" hidden>Finish now</button><button class="btn btn-secondary" type="button" id="ty-reset">Reset</button></div>
+      <div class="stat-grid" id="ty-stats" aria-live="polite"></div>
+      <p class="field-hint" id="ty-best"></p>`,
+    formula: `<p>Net typing speed uses correct characters only: <code>WPM = (correct characters / 5) / minutes</code>. Raw WPM counts every typed character. Five characters are treated as one word, which is the usual typing-test convention.</p>
+      <p>Accuracy is <code>correct characters / typed characters &times; 100</code>. A character is only correct when it matches the target at the same position. Mistakes are counted as errors, including extra characters typed past the end of the passage.</p>`,
+    example: `<p><strong>Example:</strong> you type 250 characters in one minute and 240 of them match the target. Net speed = 250 / 5 = <strong>50 WPM</strong>, accuracy = 240 / 250 &times; 100 = <strong>96%</strong>, and 10 characters count as errors.</p>`,
+    steps: ['Choose a test length and text type.', 'Select Start test and begin typing the passage in the box.', 'Watch the live speed, accuracy and time left.', 'Select Finish now or wait for the timer to see your final result and personal best.'],
+    faq: [
+      ['How is WPM calculated?', 'Net WPM uses correct characters divided by five, then divided by the elapsed time in minutes. Raw WPM uses every character you typed, including mistakes.'],
+      ['Where is my personal best stored?', 'In LocalStorage on this device. It is included when you export your workspace data and removed when you clear all personal data.'],
+      ['Why is my score different from another typing site?', 'Sites differ in how they count errors, whether they use net or raw WPM, and how long the test runs. Compare scores from the same site and settings instead.'],
+      ['Does the test work offline?', 'Yes. The passage, timer and scoring all run in your browser after the page has loaded once.']
+    ]
+  },
+  'test-grade-calculator': {
+    h1: 'Test Grade Calculator',
+    seoTitle: 'Test Grade Calculator - Score, Percentage and Letter Grade',
+    desc: 'Turn test questions or points into a percentage and letter grade, and see how many more answers you need for your target score.',
+    keywords: 'test grade calculator, quiz grade calculator, test score calculator, percentage grade calculator, letter grade calculator, how many questions did i get wrong',
+    intro: 'Enter the number of questions and how many you got right, or switch to points for exams marked out of a total. The calculator returns the percentage, letter grade, number wrong and the extra correct answers needed to reach an optional target.',
+    icon: 'calculator',
+    form: `
+      <div class="tab-list" role="tablist" aria-label="Test grade input mode">
+        <button class="tab-button" type="button" role="tab" aria-selected="true" data-tg-mode="questions" id="tg-tab-questions">Questions</button>
+        <button class="tab-button" type="button" role="tab" aria-selected="false" data-tg-mode="points" id="tg-tab-points">Points</button>
+      </div>
+      <div data-tg-panel="questions">
+        <div class="form-grid">
+          ${f('tg-total', 'Total questions', 'number', 'min="1" step="1" placeholder="e.g. 40"')}
+          ${f('tg-correct', 'Questions correct', 'number', 'min="0" step="1" placeholder="e.g. 34"')}
+        </div>
+      </div>
+      <div data-tg-panel="points" hidden>
+        <div class="form-grid">
+          ${f('tg-earned', 'Points earned', 'number', 'min="0" step="0.01" placeholder="e.g. 84"')}
+          ${f('tg-possible', 'Points possible', 'number', 'min="0.01" step="0.01" placeholder="e.g. 100"')}
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="field"><label for="tg-scale">Letter grade scale</label><select id="tg-scale"><option value="standard">Standard (A 90, B 80, C 70, D 60)</option><option value="plusminus">Plus/minus (A+ 97 ... F)</option><option value="strict">Strict (A 93, B 85, C 77, D 70)</option></select></div>
+        ${f('tg-target', 'Target score (%) - optional', 'number', 'min="0" max="100" step="0.1" placeholder="e.g. 90"')}
+      </div>
+      <div class="form-actions"><button class="btn btn-primary" type="submit">Calculate test grade</button><button class="btn btn-secondary" type="reset">Clear</button></div>`,
+    formula: `<p><code>Percentage = correct / total &times; 100</code> in questions mode, or <code>points earned / points possible &times; 100</code> in points mode.</p>
+      <p>The letter grade comes from the selected boundary table. If you enter a target, the extra correct answers needed are <code>ceil(target% &times; total / 100) - correct</code>. In points mode the same idea uses points instead of questions.</p>`,
+    example: `<p><strong>Example:</strong> 34 correct out of 40 = <strong>85%</strong>, which is a B on the standard scale. A 90% target needs 36 correct, so you would need <strong>2 more correct answers</strong>. The same test scored as 68 out of 80 points is also 85%.</p>`,
+    steps: ['Choose Questions or Points to match how the test is marked.', 'Enter the total and the number correct, or the points earned and possible.', 'Pick the letter-grade scale used by your school if you know it.', 'Optionally add a target percentage, then calculate.'],
+    faq: [
+      ['Does this handle extra credit?', 'Points mode allows earned points above the possible total, so the percentage can exceed 100. The letter grade then uses the top boundary.'],
+      ['Which letter-grade scale should I choose?', 'Use your school syllabus or grading policy. Standard, plus/minus and strict scales are included as common examples, not official rules.'],
+      ['Can I calculate a single quiz question?', 'Yes. Set total questions to the number on the quiz and enter how many you answered correctly.'],
+      ['Is this an official grade?', 'No. It is a planning estimate from the numbers you enter. Only your teacher or institution can issue an official grade.']
+    ]
+  },
+  'sleep-calculator': {
+    h1: 'Sleep Calculator',
+    seoTitle: 'Sleep Calculator - Best Bedtime and Wake-Up Times',
+    desc: 'Find the best bedtime or wake-up time from 90-minute sleep cycles, with age-based sleep guidance and a realistic fall-asleep buffer.',
+    keywords: 'sleep calculator, bedtime calculator, wake up time calculator, sleep cycle calculator, what time should i go to bed, best time to wake up',
+    intro: 'Work backwards from your alarm or forwards from bedtime using typical 90-minute sleep cycles. Add the time you usually need to fall asleep, and the calculator suggests several bedtimes or wake-up times with the sleep length for each option.',
+    icon: 'clock',
+    form: `
+      <div class="tab-list" role="tablist" aria-label="Sleep calculator mode">
+        <button class="tab-button" type="button" role="tab" aria-selected="true" data-sl-mode="wake" id="sl-tab-wake">I need to wake at</button>
+        <button class="tab-button" type="button" role="tab" aria-selected="false" data-sl-mode="sleep" id="sl-tab-sleep">I am going to bed at</button>
+      </div>
+      <div data-sl-panel="wake">
+        <div class="form-grid">
+          <div class="field"><label for="sl-wake">Wake-up time</label><input id="sl-wake" type="time" value="07:00"></div>
+        </div>
+      </div>
+      <div data-sl-panel="sleep" hidden>
+        <div class="form-grid">
+          <div class="field"><label for="sl-bed">Bedtime</label><input id="sl-bed" type="time" value="23:00"></div>
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="field"><label for="sl-age">Age group</label><select id="sl-age"><option value="teen">Teen (14-17)</option><option value="adult" selected>Adult (18-64)</option><option value="senior">Older adult (65+)</option></select></div>
+        ${f('sl-latency', 'Minutes to fall asleep', 'number', 'min="0" max="120" step="1" value="15"')}
+      </div>
+      <div class="form-actions"><button class="btn btn-primary" type="submit">Calculate sleep times</button></div>`,
+    formula: `<p><code>Bedtime = wake time - (90 minutes &times; cycles) - fall-asleep minutes</code>. Going the other way, <code>wake time = bedtime + fall-asleep minutes + (90 minutes &times; cycles)</code>.</p>
+      <p>The calculator uses four, five and six cycles, which correspond to 6, 7.5 and 9 hours of sleep. A 90-minute cycle is a common planning approximation; real sleep cycles vary through the night.</p>`,
+    example: `<p><strong>Example:</strong> you want to wake at 07:00 and usually need 15 minutes to fall asleep. Five cycles need 7.5 hours, so the suggested bedtime is <strong>23:15 the previous evening</strong>. Six cycles suggests 21:45, and four cycles suggests 00:45.</p>`,
+    steps: ['Choose whether you know your wake-up time or your bedtime.', 'Enter the time and how long you usually take to fall asleep.', 'Pick an age group for the sleep-duration guidance.', 'Select Calculate sleep times and choose the option that fits your routine.'],
+    faq: [
+      ['Why 90 minutes per cycle?', 'A sleep cycle is often about 90 minutes, but it varies between people and across the night. Treat the result as a planning guide, not a medical measurement.'],
+      ['Should I count the time it takes to fall asleep?', 'Yes. The fall-asleep buffer is subtracted from bedtime or added to wake time so the suggested schedule reflects time in bed.'],
+      ['Does it handle times after midnight?', 'Yes. Times wrap around midnight, so a 23:15 bedtime for a 07:00 alarm is handled correctly.'],
+      ['Is this medical advice?', 'No. Persistent sleep problems, daytime sleepiness or snoring should be discussed with a qualified health professional.']
+    ]
+  },
+  'bmi-calculator': {
+    h1: 'BMI Calculator',
+    seoTitle: 'BMI Calculator - Metric and Imperial Body Mass Index',
+    desc: 'Calculate BMI from metric or imperial measurements, see your category and the healthy weight range for your height, with clear caveats.',
+    keywords: 'bmi calculator, body mass index calculator, bmi chart, healthy weight calculator, metric bmi, imperial bmi, bmi for students',
+    intro: 'Enter your height and weight in metric or imperial units to calculate body mass index. The result shows your BMI, the standard category and the weight range usually associated with a healthy BMI for your height.',
+    icon: 'calculator',
+    form: `
+      <div class="field"><label for="bmi-units">Units</label><select id="bmi-units"><option value="metric">Metric (kg, cm)</option><option value="imperial">Imperial (lb, ft/in)</option></select></div>
+      <div data-bmi-panel="metric">
+        <div class="form-grid">
+          ${f('bmi-kg', 'Weight (kg)', 'number', 'min="10" max="500" step="0.1" value="70"')}
+          ${f('bmi-cm', 'Height (cm)', 'number', 'min="50" max="250" step="0.1" value="175"')}
+        </div>
+      </div>
+      <div data-bmi-panel="imperial" hidden>
+        <div class="form-grid">
+          ${f('bmi-lb', 'Weight (lb)', 'number', 'min="22" max="1100" step="0.1" value="154"')}
+          ${f('bmi-ft', 'Height (ft)', 'number', 'min="1" max="8" step="1" value="5"')}
+          ${f('bmi-in', 'Height (in)', 'number', 'min="0" max="11.9" step="0.1" value="9"')}
+        </div>
+      </div>
+      <div class="form-actions"><button class="btn btn-primary" type="submit">Calculate BMI</button><button class="btn btn-secondary" type="reset">Clear</button></div>`,
+    formula: `<p><code>BMI = weight in kilograms / (height in metres)<sup>2</sup></code>. For imperial input, pounds are multiplied by 0.45359237 and inches by 0.0254 before the same formula is used.</p>
+      <p>The standard adult categories are under 18.5 (underweight), 18.5 to 24.9 (healthy weight), 25 to 29.9 (overweight) and 30 or above (obesity). The healthy weight range is calculated from 18.5 and 24.9 at your height.</p>`,
+    example: `<p><strong>Example:</strong> 70 kg and 175 cm gives a height of 1.75 m. BMI = 70 / (1.75 &times; 1.75) = <strong>22.9</strong>, which falls in the healthy weight range. At the same height, the healthy range is about 56.7 kg to 76.3 kg.</p>`,
+    steps: ['Choose metric or imperial units.', 'Enter your weight and height in the matching fields.', 'Select Calculate BMI to see the index, category and healthy weight range.', 'Read the caveat below the result before drawing conclusions.'],
+    faq: [
+      ['Is BMI accurate for athletes?', 'Not always. Muscle is denser than fat, so muscular people can have a high BMI while carrying little body fat. BMI is a population screening measure, not a body-composition test.'],
+      ['Can I use this for children?', 'No. Children and teenagers need age- and sex-specific BMI percentiles from a clinician. This calculator uses adult categories.'],
+      ['What is the healthy weight range?', 'It is the weight range that would place you between BMI 18.5 and 24.9 at your height. It is a broad reference range, not a personal target.'],
+      ['Is this medical advice?', 'No. Use BMI as one general signal only. Discuss weight, growth or health concerns with a qualified professional.']
+    ]
+  },
+  'compound-interest-calculator': {
+    h1: 'Compound Interest Calculator',
+    seoTitle: 'Compound Interest Calculator - Growth With Monthly Deposits',
+    desc: 'Calculate compound interest growth with optional monthly contributions, yearly balances and the effective annual rate. Free and local.',
+    keywords: 'compound interest calculator, savings calculator, monthly deposit calculator, investment growth calculator, effective annual rate, compound interest formula',
+    intro: 'See how a starting balance grows with compound interest and optional monthly contributions. The calculator shows the final balance, total paid in, interest earned, the effective annual rate and a year-by-year table so you can compare scenarios.',
+    icon: 'chart',
+    form: `
+      <div class="form-grid">
+        ${f('ci-principal', 'Starting amount', 'number', 'min="0" step="0.01" value="1000"')}
+        ${f('ci-rate', 'Annual interest rate (%)', 'number', 'min="0" max="100" step="0.01" value="5"')}
+        ${f('ci-years', 'Years', 'number', 'min="0" max="60" step="1" value="10"')}
+        ${f('ci-contribution', 'Monthly contribution', 'number', 'min="0" step="0.01" value="50"')}
+        <div class="field"><label for="ci-frequency">Compounding frequency</label><select id="ci-frequency"><option value="12" selected>Monthly</option><option value="4">Quarterly</option><option value="2">Half-yearly</option><option value="1">Yearly</option><option value="365">Daily</option></select></div>
+      </div>
+      <div class="form-actions"><button class="btn btn-primary" type="submit">Calculate growth</button><button class="btn btn-secondary" type="button" id="ci-demo">Fill example</button></div>
+      <div id="ci-table" class="ci-table"></div>`,
+    formula: `<p>For a lump sum with no contributions, <code>A = P(1 + r / n)^(n &times; t)</code>, where P is the starting amount, r is the annual rate as a decimal, n is compounds per year and t is years.</p>
+      <p>Monthly contributions are added at the end of each month. The monthly rate is <code>(1 + r / n)^(n / 12) - 1</code>, which keeps the effective annual rate consistent with the chosen compounding frequency. The effective annual rate is <code>(1 + r / n)^n - 1</code>.</p>`,
+    example: `<p><strong>Example:</strong> 1,000 at 5% compounded monthly for 10 years, with 50 added each month, grows to about <strong>9,411</strong>. You paid in 7,000, so the interest is about <strong>2,411</strong>. Changing the contribution or the term shows how sensitive long-term growth is to regular saving.</p>`,
+    steps: ['Enter the starting amount, annual rate and number of years.', 'Add a monthly contribution if you plan to save regularly.', 'Choose how often interest compounds.', 'Select Calculate growth for the summary and yearly table.'],
+    faq: [
+      ['Are contributions added at the start or end of the month?', 'At the end of each month. Adding at the start would produce a slightly higher balance.'],
+      ['What does the effective annual rate mean?', 'It is the actual yearly growth rate after compounding, which is useful for comparing accounts that compound at different frequencies.'],
+      ['Does this include tax or inflation?', 'No. It is a pre-tax, nominal-interest projection. Real returns will be lower if tax, fees or inflation are included.'],
+      ['Is this investment advice?', 'No. It is a mathematical projection from the values you enter, not a recommendation or a guarantee of future returns.']
+    ]
+  },
+  'password-generator': {
+    h1: 'Password Generator',
+    seoTitle: 'Password Generator - Strong Random Passwords',
+    desc: 'Create strong random passwords with custom length, character sets and ambiguity filtering, plus an entropy-based strength estimate.',
+    keywords: 'password generator, strong password generator, random password generator, 16 character password, secure password maker, easy to read password',
+    intro: 'Generate random passwords in your browser with the length and character sets you choose. The tool guarantees at least one character from every selected set, avoids look-alike characters if you prefer, and estimates password strength from the size of the character pool.',
+    icon: 'shield',
+    form: `
+      <div class="form-grid">
+        ${f('pw-length', 'Password length', 'number', 'min="8" max="64" step="1" value="16"')}
+        <div class="field"><label for="pw-count">How many</label><select id="pw-count"><option value="1">1 password</option><option value="3" selected>3 passwords</option><option value="5">5 passwords</option><option value="10">10 passwords</option></select></div>
+      </div>
+      <fieldset class="fieldset"><legend>Include characters</legend>
+        <label class="checkbox-row"><input type="checkbox" id="pw-upper" checked> Uppercase letters</label>
+        <label class="checkbox-row"><input type="checkbox" id="pw-lower" checked> Lowercase letters</label>
+        <label class="checkbox-row"><input type="checkbox" id="pw-numbers" checked> Numbers</label>
+        <label class="checkbox-row"><input type="checkbox" id="pw-symbols" checked> Symbols</label>
+        <label class="checkbox-row"><input type="checkbox" id="pw-exclude" checked> Exclude look-alikes (0, O, 1, l, I)</label>
+      </fieldset>
+      <div class="form-actions"><button class="btn btn-primary" type="submit">Generate passwords</button><button class="btn btn-secondary" type="button" id="pw-copy">Copy first</button></div>
+      <div id="pw-list" class="pw-list" aria-live="polite"></div>`,
+    formula: `<p>Password entropy is estimated as <code>length &times; log2(pool size)</code>, where the pool is the combined set of allowed characters. A larger pool or a longer password increases entropy.</p>
+      <p>Randomness comes from your browser's <code>crypto.getRandomValues</code> source where available. The generator guarantees at least one character from each selected set, then shuffles the result so the required characters are not in a predictable position.</p>`,
+    example: `<p><strong>Example:</strong> a 16-character password using uppercase, lowercase, numbers and symbols has a pool of about 94 characters. Estimated entropy is 16 &times; log2(94) = <strong>104 bits</strong>, which is labelled very strong. Removing symbols or shortening the password lowers the estimate.</p>`,
+    steps: ['Choose a length and how many passwords you need.', 'Select the character sets you want to include.', 'Optionally exclude look-alike characters for easier reading.', 'Generate passwords and copy the one you want to use.'],
+    faq: [
+      ['Are the passwords stored anywhere?', 'No. Passwords are created in memory and shown on this page. Nothing is saved to LocalStorage, and nothing is uploaded.'],
+      ['Is the random source secure?', 'The generator uses crypto.getRandomValues when the browser provides it. That is the same secure random source used for cryptographic tasks, not Math.random.'],
+      ['Why exclude look-alike characters?', 'Characters such as 0 and O or 1 and l can be confused when you read or type a password by hand. Excluding them makes manual entry less error-prone.'],
+      ['Should I use a password manager?', 'Yes, for important accounts. A manager can store long unique passwords and reduce reuse. This page is a generator, not a password vault.']
+    ]
+  },
+  'random-number-generator': {
+    h1: 'Random Number Generator',
+    seoTitle: 'Random Number Generator - Pick Numbers in Any Range',
+    desc: 'Generate random whole numbers in any range, with duplicate control, sorting and copy. Uses your browser secure random source.',
+    keywords: 'random number generator, random number picker, random integer generator, number generator 1 to 100, lottery number generator, pick a random number',
+    intro: 'Pick one number or a whole set from any whole-number range. Choose whether duplicates are allowed, sort the result and copy the list. The generator uses the browser secure random source where available and runs entirely on this page.',
+    icon: 'chart',
+    form: `
+      <div class="form-grid">
+        ${f('rn-min', 'Minimum', 'number', 'step="1" value="1"')}
+        ${f('rn-max', 'Maximum', 'number', 'step="1" value="100"')}
+        ${f('rn-count', 'How many numbers', 'number', 'min="1" max="100" step="1" value="6"')}
+        <div class="field"><label for="rn-sort">Order</label><select id="rn-sort"><option value="random">Random order</option><option value="asc">Low to high</option><option value="desc">High to low</option></select></div>
+      </div>
+      <label class="checkbox-row"><input type="checkbox" id="rn-unique" checked> No duplicate numbers</label>
+      <div class="form-actions"><button class="btn btn-primary" type="submit">Generate numbers</button><button class="btn btn-secondary" type="button" id="rn-copy">Copy numbers</button></div>
+      <div id="rn-list" class="number-list" aria-live="polite"></div>`,
+    formula: `<p>Each value is a whole number between the minimum and maximum inclusive. With duplicates allowed, every pick is independent. With duplicates off, the tool samples without replacement, so a number cannot appear twice.</p>
+      <p>Randomness comes from <code>crypto.getRandomValues</code> where available. Values are generated with rejection sampling to avoid the bias that a simple modulo operation can introduce.</p>`,
+    example: `<p><strong>Example:</strong> generate 6 unique numbers from 1 to 100. The result might be 4, 19, 27, 58, 73 and 91. The summary also shows the total, average, smallest and largest value so you can check the set at a glance.</p>`,
+    steps: ['Enter a whole-number minimum and maximum.', 'Choose how many numbers you need and whether duplicates are allowed.', 'Pick the output order.', 'Generate, then copy the list if you need it elsewhere.'],
+    faq: [
+      ['Can I generate decimal numbers?', 'This tool generates whole numbers only. For decimals, multiply the range by a power of ten and divide the results afterwards.'],
+      ['What happens if I ask for more unique numbers than the range holds?', 'The tool shows a clear message instead of looping forever. Reduce the quantity or widen the range.'],
+      ['Are the numbers saved?', 'No. The current list stays in the page only. Nothing is stored in LocalStorage or sent anywhere.'],
+      ['Is this suitable for a lottery?', 'Treat it as an entertainment and study tool. Real lotteries have their own rules and independent draws; no generator can improve your odds.']
+    ]
+  }
+};
