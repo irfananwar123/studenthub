@@ -63,15 +63,16 @@ test('every page has unique title, description, canonical and one H1', () => {
   assert.equal(descriptions.size, PAGES.length, 'descriptions are unique');
 });
 
-test('light, dark, auto and saved accent controls are shipped on every page', () => {
+test('light, white, dark, auto and saved accent controls are shipped on every page', () => {
   const themeJs = read('assets/js/theme.js');
-  ['studenthub:theme', 'studenthub:accent', 'studenthub:uiDensity', 'prefers-color-scheme', "'light'", "'dark'", "'auto'",
+  ['studenthub:theme', 'studenthub:accent', 'studenthub:uiDensity', 'prefers-color-scheme', "'light'", 'white: true', "'dark'", "'auto'",
     "'blue'", 'violet', 'teal', 'amber', "'comfortable'", "'compact'", 'data-accent-option',
     'data-density-option', 'data-theme-reset'].forEach(needle => {
     assert.ok(themeJs.includes(needle), `theme.js: ${needle}`);
   });
   const themesCss = read('assets/css/themes.css');
   assert.ok(themesCss.includes('html[data-theme="dark"]'), 'dark tokens exist');
+  assert.ok(themesCss.includes('html[data-theme="white"]'), 'white tokens exist');
   assert.ok(themesCss.includes('html[data-accent="violet"]'), 'accent palettes exist');
   const storageJs = read('assets/js/storage.js');
   ['getAccent', 'setAccent', "'accent'", 'getUiDensity', 'setUiDensity', "'uiDensity'"].forEach(needle => assert.ok(storageJs.includes(needle), `storage.js: ${needle}`));
@@ -83,7 +84,7 @@ test('light, dark, auto and saved accent controls are shipped on every page', ()
     assert.ok(html.includes("localStorage.getItem('studenthub:accent')"), `${page}: pre-paint accent script`);
     assert.ok(html.includes("localStorage.getItem('studenthub:uiDensity')"), `${page}: pre-paint density script`);
     assert.ok(html.includes('data-density="comfortable"'), `${page}: comfortable default`);
-    ['light', 'dark', 'auto'].forEach(mode => assert.ok(html.includes(`data-theme-option="${mode}"`), `${page}: ${mode} control`));
+    ['light', 'white', 'dark', 'auto'].forEach(mode => assert.ok(html.includes(`data-theme-option="${mode}"`), `${page}: ${mode} control`));
     ['blue', 'violet', 'teal', 'amber'].forEach(accent => assert.ok(html.includes(`data-accent-option="${accent}"`), `${page}: ${accent} swatch`));
     ['comfortable', 'compact'].forEach(density => assert.ok(html.includes(`data-density-option="${density}"`), `${page}: ${density} density control`));
     assert.ok(html.includes('data-theme-reset'), `${page}: reset control`);

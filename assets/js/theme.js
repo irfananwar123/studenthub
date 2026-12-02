@@ -1,18 +1,18 @@
-/* Light / Dark / Auto + saved accent colour.
-   Themes are stored as studenthub:theme ("light", "dark" or "auto") and accents
-   as studenthub:accent ("blue", "violet", "teal" or "amber"). "auto" follows
-   prefers-color-scheme and keeps following it while the page is open. Small
-   inline scripts in <head> apply both choices before CSS loads, so there is no
-   flash of the wrong appearance. No study data is involved. */
+/* Light / White / Dark / Auto + saved accent colour.
+   Themes are stored as studenthub:theme ("light", "white", "dark" or "auto")
+   and accents as studenthub:accent ("blue", "violet", "teal" or "amber").
+   "auto" follows prefers-color-scheme and keeps following it while the page is
+   open. Small inline scripts in <head> apply both choices before CSS loads, so
+   there is no flash of the wrong appearance. No study data is involved. */
 (function (global) {
   'use strict';
   var SH = global.StudentHub = global.StudentHub || {};
   var doc = global.document;
   var root = doc.documentElement;
-  var VALID = { light: true, dark: true, auto: true };
+  var VALID = { light: true, white: true, dark: true, auto: true };
   var VALID_ACCENT = { blue: true, violet: true, teal: true, amber: true };
   var VALID_DENSITY = { 'comfortable': true, 'compact': true };
-  var META_COLOURS = { light: '#f5f8ff', dark: '#07101f' };
+  var META_COLOURS = { light: '#f5f8ff', white: '#ffffff', dark: '#07101f' };
   var media = global.matchMedia ? global.matchMedia('(prefers-color-scheme: dark)') : null;
   var mediaBound = false;
   var boundControls = false;

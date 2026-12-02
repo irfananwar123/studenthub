@@ -138,7 +138,7 @@ function head(opts) {
 <meta name="google-site-verification" content="WPy7or4AwCbkixtA55pqg55hMDhLUFs1vPnR8EgH-rA" />
 <meta name="msvalidate.01" content="E6A421577F1424D7259F8EE6AA3E0786" />
 <meta name="theme-color" content="#f5f8ff">
-<script>(function(){var d=document.documentElement,p='auto',m=d.getAttribute('data-theme-preference'),a='blue';try{var r=localStorage.getItem('studenthub:theme');if(r!==null){var v=JSON.parse(r);if(v==='light'||v==='dark'||v==='auto')p=v;}else if(m==='light'||m==='dark'||m==='auto')p=m;}catch(e){}try{var ar=localStorage.getItem('studenthub:accent');if(ar!==null){var av=JSON.parse(ar);if(av==='blue'||av==='violet'||av==='teal'||av==='amber')a=av;}}catch(e){}var de='comfortable';try{var dr=localStorage.getItem('studenthub:uiDensity');if(dr!==null){var dv=JSON.parse(dr);if(dv==='comfortable'||dv==='compact')de=dv;}}catch(e){}var dark=p==='dark'||(p==='auto'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);d.setAttribute('data-theme',dark?'dark':'light');d.setAttribute('data-theme-preference',p);d.setAttribute('data-accent',a);d.setAttribute('data-density',de);var t=document.querySelector('meta[name="theme-color"]');if(t)t.setAttribute('content',dark?'#07101f':'#f5f8ff');})();</script>
+<script>(function(){var d=document.documentElement,p='auto',m=d.getAttribute('data-theme-preference'),a='blue';try{var r=localStorage.getItem('studenthub:theme');if(r!==null){var v=JSON.parse(r);if(v==='light'||v==='white'||v==='dark'||v==='auto')p=v;}else if(m==='light'||m==='white'||m==='dark'||m==='auto')p=m;}catch(e){}try{var ar=localStorage.getItem('studenthub:accent');if(ar!==null){var av=JSON.parse(ar);if(av==='blue'||av==='violet'||av==='teal'||av==='amber')a=av;}}catch(e){}var de='comfortable';try{var dr=localStorage.getItem('studenthub:uiDensity');if(dr!==null){var dv=JSON.parse(dr);if(dv==='comfortable'||dv==='compact')de=dv;}}catch(e){}var mode=p==='white'?'white':(p==='dark'||(p==='auto'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches))?'dark':'light';d.setAttribute('data-theme',mode);d.setAttribute('data-theme-preference',p);d.setAttribute('data-accent',a);d.setAttribute('data-density',de);var t=document.querySelector('meta[name="theme-color"]');if(t)t.setAttribute('content',mode==='dark'?'#07101f':mode==='white'?'#ffffff':'#f5f8ff');})();</script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="StudentHub">
 <meta property="og:title" content="${opts.title}">
@@ -165,6 +165,7 @@ ${ld}
 const brand = `<a class="brand" href="/" aria-label="StudentHub home"><span class="brand-mark">${icon('book', 21)}</span><span>Student<span class="accent">Hub</span></span></a>`;
 const themeSwitch = `<div class="theme-switch" role="group" aria-label="Colour theme">
       <button class="theme-option" type="button" data-theme-option="light" aria-pressed="false" aria-label="Light theme" title="Light theme">${icon('sun', 16)}</button>
+      <button class="theme-option" type="button" data-theme-option="white" aria-pressed="false" aria-label="White theme" title="White theme">${icon('white', 16)}</button>
       <button class="theme-option" type="button" data-theme-option="dark" aria-pressed="false" aria-label="Dark theme" title="Dark theme">${icon('moon', 16)}</button>
       <button class="theme-option" type="button" data-theme-option="auto" aria-pressed="true" aria-label="Auto theme (follows device)" title="Auto theme">${icon('auto', 16)}</button>
     </div>`;
@@ -414,10 +415,10 @@ function homepage() {
   <div class="container">${sponsorSlot('home-top', '/assets/ads/sponsored-violet.svg', 'Sponsored: study smarter with StudentHub', true)}</div>
 
   <section class="section appearance-studio" aria-labelledby="appearance-heading"><div class="container">
-    <div class="section-head"><span class="eyebrow">${icon('spark', 15)} Make it yours</span><h2 id="appearance-heading">An appearance studio that remembers</h2><p>Pick a light, dark or automatic theme, then choose an accent. Your choices are saved on this device and applied to every tool, chart, card and ad slot.</p></div>
+    <div class="section-head"><span class="eyebrow">${icon('spark', 15)} Make it yours</span><h2 id="appearance-heading">An appearance studio that remembers</h2><p>Pick a light, white, dark or automatic theme, then choose an accent. Your choices are saved on this device and applied to every tool, chart, card and ad slot.</p></div>
     <div class="studio-grid">
       <div class="card studio-controls">
-        <div class="studio-control-group"><h3>Light, dark or automatic</h3><p>Auto follows the system setting and keeps updating while the page is open.</p><div class="appearance-controls">${themeSwitch}</div></div>
+        <div class="studio-control-group"><h3>Light, white, dark or automatic</h3><p>White uses a plain white surface with full-strength text; Auto follows the system setting and keeps updating while the page is open.</p><div class="appearance-controls">${themeSwitch}</div></div>
         <div class="studio-control-group"><h3>Accent colour</h3><p>Blue, violet, teal or amber. Swatches recolour buttons, gradients, charts and study panels.</p><div class="appearance-controls">${accentSwitch}</div></div>
         <div class="studio-control-group"><h3>Interface density</h3><p>Comfortable gives every card room to breathe; compact fits more tools on screen. The choice follows you to every page.</p><div class="appearance-controls">${densitySwitch}</div></div>
         <button class="btn btn-secondary btn-small" type="button" data-theme-reset>Reset appearance</button>

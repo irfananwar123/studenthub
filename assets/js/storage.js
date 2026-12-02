@@ -132,7 +132,7 @@
       set: lsSet,
       getTheme: function () {
         var value = lsGet('theme', 'auto');
-        return value === 'dark' || value === 'light' || value === 'auto' ? value : 'auto';
+        return value === 'white' || value === 'dark' || value === 'light' || value === 'auto' ? value : 'auto';
       },
       setTheme: function (value) { return lsSet('theme', value); },
       getAccent: function () {
@@ -211,7 +211,7 @@
           if (value === undefined || value === null) return;
           if ((k === 'favorites' || k === 'recentTools' || k === 'recentSearches' || k === 'usageEvents' || k === 'activeTime' || k === 'memoryReviews' || k === 'groupSets' || k === 'gradeTrendEntries' || k === 'semesterRiskRows' || k === 'studyLoadRows') && !Array.isArray(value)) return;
           if (k === 'studyTimeGoal' && (!isFinite(Number(value)) || Number(value) <= 0)) return;
-          if (k === 'theme' && !['auto', 'dark', 'light'].includes(value)) return;
+          if (k === 'theme' && !['auto', 'dark', 'light', 'white'].includes(value)) return;
           if (k === 'accent' && !['blue', 'violet', 'teal', 'amber'].includes(value)) return;
           if (k === 'uiDensity' && !DENSITY[value]) return;
           if (k === 'directoryPrefs') {

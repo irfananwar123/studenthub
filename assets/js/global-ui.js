@@ -120,6 +120,7 @@
   function paletteActions() {
     return [
       { name: 'Use light theme', desc: 'Appearance · switch every page to the light palette', action: 'theme-light', keywords: 'theme light appearance' },
+      { name: 'Use white theme', desc: 'Appearance · switch every page to the plain white palette', action: 'theme-white', keywords: 'theme white plain appearance' },
       { name: 'Use dark theme', desc: 'Appearance · switch every page to the dark palette', action: 'theme-dark', keywords: 'theme dark appearance' },
       { name: 'Toggle compact density', desc: 'Appearance · switch between comfortable and compact spacing', action: 'density', keywords: 'density compact comfortable spacing appearance' },
       { name: 'Print this page', desc: 'Actions · open the browser print or save-as-PDF dialog', action: 'print', keywords: 'print pdf save' }
@@ -141,7 +142,7 @@
     var results = tools.concat(pages);
     /* The empty palette keeps room for every quick action; a typed query stays
        focused on matching tools, pages and actions. */
-    return words.length ? results.concat(actions).slice(0, 10) : results.slice(0, 8).concat(actions).slice(0, 12);
+    return words.length ? results.concat(actions).slice(0, 10) : results.slice(0, 8).concat(actions).slice(0, 8 + actions.length);
   }
 
   function activate(item) {
