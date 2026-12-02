@@ -840,5 +840,80 @@ English | 2 | low |</textarea><small class="field-hint">One per line: Subject | 
       ['What happens if my hours do not fit?', 'The plan scales every subject proportionally to your weekly capacity and tells you underneath the overview table.'],
       ['Where are my subjects saved?', 'In this browser only. They are part of your workspace export, import and clear-all, and no data is uploaded.']
     ]
+  },
+
+  'study-load-balancer': {
+    h1: 'Study Load Balancer',
+    seoTitle: 'Study Load Balancer - Weekly Deadline and Workload Planner',
+    desc: 'Turn deadlines, effort and importance into a realistic weekly study plan with overload warnings, a searchable task list and a clear priority order.',
+    intro: 'A practical load plan for the weeks ahead. Add each deadline once with its estimated effort and importance, set the hours you can actually study, and the dashboard spreads the work across a weekly timeline. It flags overloaded weeks, ranks what to start first and keeps every saved deadline searchable. All calculations and saved tasks stay on this device.',
+    icon: 'calendar',
+    form: `
+      <div class="slb-workspace">
+        <div class="slb-toolbar">
+          <div class="slb-setting">
+            <label for="slb-capacity">Weekly study hours available</label>
+            <input id="slb-capacity" type="number" value="14" min="0" max="100" step="0.5">
+          </div>
+          <div class="slb-setting">
+            <label for="slb-horizon">Weekly plan length</label>
+            <select id="slb-horizon">
+              <option value="4">Next 4 weeks</option>
+              <option value="6">Next 6 weeks</option>
+              <option value="8" selected>Next 8 weeks</option>
+              <option value="12">Next 12 weeks</option>
+            </select>
+          </div>
+          <div class="btn-row slb-toolbar-actions">
+            <button type="button" class="btn btn-secondary btn-small" id="slb-demo">Load example</button>
+            <button type="button" class="btn btn-secondary btn-small" id="slb-clear">Clear all</button>
+          </div>
+        </div>
+        <div class="slb-editor">
+          <div class="slb-section-head"><h3>Add a deadline</h3><span>Effort, importance and due date drive the plan</span></div>
+          <div class="slb-form-grid">
+            ${f('slb-title', 'Task or deadline', 'text', 'maxlength="60" placeholder="e.g. Statistics problem set" autocomplete="off"')}
+            ${f('slb-subject', 'Subject', 'text', 'maxlength="40" placeholder="e.g. Mathematics" autocomplete="off"')}
+            <div class="field"><label for="slb-due">Due date</label><input id="slb-due" name="slb-due" type="date"></div>
+            ${f('slb-hours', 'Estimated hours', 'number', 'min="0.5" max="200" step="0.5" placeholder="8"')}
+            <div class="field"><label for="slb-importance">Importance</label><select id="slb-importance" name="slb-importance"><option value="5">5 · Critical</option><option value="4" selected>4 · High</option><option value="3">3 · Medium</option><option value="2">2 · Low</option><option value="1">1 · Optional</option></select></div>
+          </div>
+          <div class="btn-row slb-editor-actions">
+            <button type="button" class="btn btn-primary" id="slb-add">${icon('plus', 16)} Add deadline</button>
+            <button type="submit" class="btn btn-secondary" id="slb-calculate">Build load plan</button>
+          </div>
+        </div>
+        <div class="slb-rows-head"><h3>Saved deadlines</h3><span id="slb-count">0 deadlines</span></div>
+        <div class="slb-viewbar">
+          <label class="slb-search">${icon('search', 17)}<span class="visually-hidden">Search saved deadlines</span><input id="slb-search" type="search" placeholder="Search deadlines or subjects" autocomplete="off"></label>
+          <label class="slb-select"><span class="visually-hidden">Filter saved deadlines by risk</span><select id="slb-risk-filter"><option value="all">All risks</option><option value="high">High</option><option value="watch">Watch</option><option value="on-track">On track</option><option value="done">Done</option></select></label>
+          <label class="slb-select"><span class="visually-hidden">Sort saved deadlines</span><select id="slb-sort"><option value="priority">Priority</option><option value="due">Due date</option><option value="hours">Hours</option><option value="name">A–Z</option></select></label>
+        </div>
+        <div id="slb-rows" class="slb-rows"></div>
+        <div class="slb-stats" id="slb-stats"></div>
+        <div id="slb-report" class="slb-report" hidden>
+          <section class="slb-report-section"><h3>Weekly load against capacity</h3><div id="slb-chart" class="slb-chart"></div><p class="slb-note" id="slb-fit-note"></p></section>
+          <section class="slb-report-section"><h3>Deadline priority</h3><div id="slb-table"></div></section>
+          <section class="slb-report-section"><h3>Recommended next steps</h3><div id="slb-actions"></div></section>
+        </div>
+        <div class="btn-row no-print slb-export-row"><button type="button" class="btn btn-secondary btn-small" id="slb-export">Export CSV</button></div>
+        <div class="notice">${icon('info', 18)} This plan uses only the deadlines you enter and saves them in this browser. It is a workload signal, not an official deadline or grade record.</div>
+      </div>`,
+    formula: `<p>Each open deadline gets a priority score: <code>importance &times; 12 + urgency</code>. Urgency adds 60 points when the deadline has passed, 45 within three days, 30 within a week, 18 within two weeks and 8 within a month, plus up to 20 points for effort. The weekly need is <code>hours &divide; weeks left</code>, with a minimum of one week.</p><p>Risk is <strong>High</strong> when a deadline is overdue, when its weekly need is more than 60% of your capacity, or when a large task is due within three days. It is <strong>Watch</strong> when weekly need is above 30% of capacity or the due date is within a week; otherwise it is <strong>On track</strong>. The timeline spreads each task evenly across its remaining weeks and compares the total with your weekly capacity, so overloaded weeks are visible before they arrive.</p>`,
+    example: `<p><strong>Example:</strong> a six-hour lab report due in three days is <strong>High</strong> at six hours a week. An eight-hour problem set due in ten days needs about four hours a week, a ten-hour presentation due in three weeks needs about 3.3 hours, and a fourteen-hour literature review due in five weeks needs about 2.8 hours. With a 12-hour weekly capacity, the first week totals roughly 16.1 hours, so the plan highlights an overload of about 4.1 hours and puts the lab report first.</p>`,
+    steps: [
+      'Set the hours you can realistically study each week and choose how many weeks the plan should show.',
+      'Add each deadline with its subject, due date, estimated effort and importance, or load the example first.',
+      'Choose Build load plan to calculate priorities, weekly needs, overloaded weeks and a recommended order.',
+      'Use the saved-list search, risk filter and sort controls to find a task, then edit it, mark it done or remove it.',
+      'Rebuild the plan after changes, or export the current view as a CSV file for your own records.'
+    ],
+    faq: [
+      ['Is this an official deadline tracker?', 'No. It is a planning aid built from the dates and hours you enter. Always keep your institution’s official deadline list.'],
+      ['How are hours spread across weeks?', 'Each task is divided evenly across the weeks between today and its due date. The chart adds those shares together and compares the weekly total with your capacity.'],
+      ['What happens to tasks due beyond the timeline?', 'The part that falls outside the selected horizon is reported separately in the fit note, so a long deadline is not hidden.'],
+      ['Can I search and filter saved deadlines?', 'Yes. The saved list has its own search, risk filter and sort controls, and those choices only affect the list, not the calculations.'],
+      ['Where is my data stored?', 'In this browser only. Saved deadlines are included in workspace export, import and clear-all, and nothing is uploaded.']
+    ]
   }
 };

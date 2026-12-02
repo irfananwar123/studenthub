@@ -67,7 +67,8 @@
     { id: 'random-group-generator', name: 'Random Group Generator', category: 'Student Utilities', desc: 'Split a class list into balanced random groups with a repeatable seed for fair activities.', tags: 'random group generator team maker class groups balanced student picker' },
     { id: 'essay-outline-builder', name: 'Essay Outline Builder', category: 'Writing Tools', desc: 'Build a printable essay scaffold with word budgets and prompts for each section, saved locally.', tags: 'essay outline builder structure planner word budget thesis argument body conclusion' },
     { id: 'grade-trend-analyzer', name: 'Grade Trend Analyzer', category: 'Academic Calculators', desc: 'Track marks over time with local trend charts, subject averages and a simple next-score forecast on this device.', tags: 'grade trend analyzer marks chart analytics forecast subject averages local tracker' },
-    { id: 'semester-risk-dashboard', name: 'Semester Risk Dashboard', category: 'Academic Calculators', desc: 'See which subjects need attention from grades, coverage, study hours and exam dates, with a clear priority list and weekly plan.', tags: 'semester risk dashboard subject grade target coverage weekly hours exam priority report' }
+    { id: 'semester-risk-dashboard', name: 'Semester Risk Dashboard', category: 'Academic Calculators', desc: 'See which subjects need attention from grades, coverage, study hours and exam dates, with a clear priority list and weekly plan.', tags: 'semester risk dashboard subject grade target coverage weekly hours exam priority report' },
+    { id: 'study-load-balancer', name: 'Study Load Balancer', category: 'Study Planning', desc: 'Spread deadlines and study hours across the coming weeks, with overload warnings, a searchable saved list and a clear priority order.', tags: 'study load balancer deadline workload weekly capacity overload planner priority search effort' }
   ];
 
   var ICONS = {
@@ -144,13 +145,39 @@
   function toolUrl(id) { return rootUrl('tools/' + id + '/index.html'); }
   function findTool(id) { return TOOLS.find(function (t) { return t.id === id; }) || null; }
   function searchTools(query) {
-    var q = String(query || '').trim().toLowerCase();
+    var q = String(query || '').trim().toLowerCase().replace(/\s+/g, ' ');
     if (!q) return TOOLS.slice();
-    var words = q.split(/\s+/);
-    return TOOLS.filter(function (t) {
-      var hay = (t.name + ' ' + t.category + ' ' + t.desc + ' ' + t.tags + ' ' + t.id.replace(/-/g, ' ')).toLowerCase();
-      return words.every(function (w) { return hay.indexOf(w) !== -1; });
+    var words = q.split(' ').filter(Boolean);
+    var scored = [];
+    TOOLS.forEach(function (t, index) {
+      var name = String(t.name || '').toLowerCase();
+      var idText = String(t.id || '').replace(/-/g, ' ').toLowerCase();
+      var category = String(t.category || '').toLowerCase();
+      var desc = String(t.desc || '').toLowerCase();
+      var tags = String(t.tags || '').toLowerCase();
+      var hay = name + ' ' + category + ' ' + desc + ' ' + tags + ' ' + idText;
+      var matched = words.every(function (w) { return hay.indexOf(w) !== -1; });
+      if (!matched) return;
+      var score = 0;
+      if (name === q) score += 140;
+      else if (name.indexOf(q) === 0) score += 95;
+      else if (name.indexOf(q) !== -1) score += 70;
+      if (idText === q) score += 60;
+      else if (idText.indexOf(q) === 0) score += 42;
+      else if (idText.indexOf(q) !== -1) score += 26;
+      if (tags.indexOf(q) !== -1) score += 24;
+      if (category.indexOf(q) !== -1) score += 16;
+      if (desc.indexOf(q) !== -1) score += 9;
+      words.forEach(function (w) {
+        if (name.indexOf(w) === 0) score += 12;
+        else if (name.indexOf(w) !== -1) score += 8;
+        if (tags.indexOf(w) !== -1) score += 4;
+        if (idText.indexOf(w) !== -1) score += 3;
+      });
+      scored.push({ tool: t, score: score, index: index });
     });
+    scored.sort(function (a, b) { return b.score - a.score || a.index - b.index; });
+    return scored.map(function (item) { return item.tool; });
   }
   function related(id, count) {
     var current = findTool(id);

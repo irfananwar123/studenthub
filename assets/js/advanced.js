@@ -5,6 +5,8 @@
     var cards = Array.prototype.slice.call(grid.querySelectorAll('[data-advanced-category]'));
     var buttons = Array.prototype.slice.call(document.querySelectorAll('[data-advanced-filter]'));
     var search = document.getElementById('advanced-search');
+    var sort = document.getElementById('advanced-sort');
+    var clear = document.getElementById('advanced-clear');
     var status = document.getElementById('advanced-status');
     var skeleton = document.getElementById('advanced-skeleton');
     var empty = document.getElementById('advanced-empty');
@@ -13,25 +15,57 @@
     function normalise(text) {
       return String(text || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
     }
+    function nameOf(card) {
+      return normalise(card.getAttribute('data-advanced-name') || card.textContent);
+    }
+    function categoryOf(card) {
+      return normalise(card.getAttribute('data-advanced-category'));
+    }
+    function orderOf(card) {
+      return Number(card.getAttribute('data-advanced-order')) || 0;
+    }
+    function sortMode() {
+      return sort ? sort.value : 'featured';
+    }
+    function sortCards() {
+      var mode = sortMode();
+      cards.sort(function (a, b) {
+        if (mode === 'az') return nameOf(a).localeCompare(nameOf(b));
+        if (mode === 'newest') return orderOf(b) - orderOf(a);
+        if (mode === 'category') {
+          return categoryOf(a).localeCompare(categoryOf(b)) || nameOf(a).localeCompare(nameOf(b));
+        }
+        return orderOf(a) - orderOf(b);
+      });
+      cards.forEach(function (card) { grid.appendChild(card); });
+    }
+    function labelFor(value) {
+      return value === 'all' ? 'all dashboards' : value === 'study-planning' ? 'planning dashboards'
+        : value === 'academic-calculators' ? 'analysis dashboards' : 'learning-theory dashboards';
+    }
+    function sortLabel() {
+      var mode = sortMode();
+      return mode === 'az' ? 'A–Z' : mode === 'newest' ? 'newest first' : mode === 'category' ? 'by category' : 'featured order';
+    }
     function apply() {
       var query = normalise(search.value);
       var shown = 0;
+      var categoryFilter = normalise(filter);
+      sortCards();
       cards.forEach(function (card) {
-        var category = normalise(card.getAttribute('data-advanced-category'));
-        var categoryFilter = normalise(filter);
-        var matchesCategory = categoryFilter === 'all' || category === categoryFilter;
-        var matchesSearch = !query || normalise(card.textContent).indexOf(query) !== -1;
+        var haystack = normalise(card.textContent + ' ' + (card.getAttribute('data-advanced-keywords') || ''));
+        var matchesCategory = categoryFilter === 'all' || categoryOf(card) === categoryFilter;
+        var matchesSearch = !query || haystack.indexOf(query) !== -1;
         var visible = matchesCategory && matchesSearch;
         card.hidden = !visible;
         if (visible) shown++;
       });
       empty.hidden = shown !== 0;
       grid.hidden = shown === 0;
-      var label = filter === 'all' ? 'all dashboards' : filter === 'study-planning' ? 'planning dashboards'
-        : filter === 'academic-calculators' ? 'analysis dashboards' : 'learning-theory dashboards';
+      if (clear) clear.hidden = !query && filter === 'all' && sortMode() === 'featured';
       status.textContent = shown
-        ? 'Ready — showing ' + shown + ' of ' + cards.length + ' advanced tools in ' + label + '.'
-        : 'No matching dashboards. Choose another filter or clear your search.';
+        ? 'Ready — showing ' + shown + ' of ' + cards.length + ' advanced tools in ' + labelFor(filter) + ', ' + sortLabel() + '.'
+        : 'No matching dashboards. Choose another filter, clear your search or try a related word.';
     }
     buttons.forEach(function (button) {
       button.addEventListener('click', function () {
@@ -45,6 +79,31 @@
       });
     });
     search.addEventListener('input', apply);
+    if (sort) sort.addEventListener('change', apply);
+    if (clear) clear.addEventListener('click', function () {
+      search.value = '';
+      filter = 'all';
+      if (sort) sort.value = 'featured';
+      buttons.forEach(function (b) {
+        var active = b.getAttribute('data-advanced-filter') === 'all';
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-pressed', String(active));
+      });
+      apply();
+      search.focus();
+    });
+    document.addEventListener('keydown', function (event) {
+      var target = event.target;
+      var typing = target && /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName);
+      if (event.key === '/' && !typing && !event.ctrlKey && !event.metaKey && !event.altKey) {
+        event.preventDefault();
+        search.focus();
+        search.select();
+      } else if (event.key === 'Escape' && document.activeElement === search && search.value) {
+        search.value = '';
+        apply();
+      }
+    });
 
     /* Local pulse is deliberately honest: it reads only this device's saved
        sessions and active-time segments, and labels itself as such in the UI. */
