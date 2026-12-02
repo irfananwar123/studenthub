@@ -1448,6 +1448,52 @@ html[data-theme-preference="light"] :is(body[data-tool-id="semester-risk-dashboa
   .local-pulse:hover, .local-pulse-metric:hover { transform: none; }
 }
 
+/* Advanced UI refresh: clearer metric cards, calmer surfaces and stronger
+   dashboard hierarchy. Scoped to existing advanced pages and the advanced hub;
+   Light/Dark/Auto token palettes still control colour. */
+body[data-advanced="true"] .advanced-panel,
+.advanced-hub-hero,
+.advanced-window,
+.advanced-card,
+.advanced-stat-strip { border-radius: var(--radius-lg); }
+body[data-advanced="true"] .advanced-panel,
+.advanced-hub-hero,
+.advanced-window,
+.advanced-card { border: 1px solid var(--border); box-shadow: var(--shadow-sm); }
+.advanced-card { background: var(--surface); }
+.advanced-card::after { display: none; }
+.advanced-card:hover { transform: translateY(-3px); border-color: var(--card-accent); box-shadow: var(--shadow-md); }
+.advanced-card-top { margin-bottom: .25rem; }
+.advanced-card-icon { border-radius: 12px; }
+.dashboard-grid .stat { background: var(--surface); border: 1px solid var(--border); box-shadow: none; }
+.advanced-stat-strip { box-shadow: var(--shadow-sm); }
+
+/* Readability Analyzer: advanced local text report with scannable metrics. */
+.readability-card { display: flex; flex-direction: column; gap: 1rem; }
+.readability-head { display: flex; flex-wrap: wrap; align-items: start; justify-content: space-between; gap: .75rem; }
+.readability-badge {
+  display: inline-flex; align-items: center; min-height: 34px; padding: .35rem .75rem;
+  border: 1px solid var(--border); border-radius: 999px; background: var(--brand-soft);
+  color: var(--brand); font-size: .82rem; font-weight: 850; font-variant-numeric: tabular-nums;
+}
+.readability-meter {
+  height: 12px; border-radius: 999px; overflow: hidden; background: var(--progress-track);
+  border: 1px solid var(--border);
+}
+.readability-meter span { display: block; height: 100%; border-radius: inherit; background: var(--brand); }
+.readability-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .7rem; }
+.readability-metric {
+  display: flex; flex-direction: column; gap: .2rem; min-width: 0; padding: .85rem;
+  border: 1px solid var(--border); border-radius: 12px; background: var(--surface-2);
+}
+.readability-metric strong { color: var(--text); font-size: 1.1rem; line-height: 1.2; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.readability-metric span { color: var(--text-soft); font-size: .78rem; font-weight: 750; }
+.readability-metric small { color: var(--muted); font-size: .72rem; line-height: 1.35; }
+.readability-insights { padding: 1rem; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-2); }
+.readability-insights h4 { margin: 0 0 .55rem; color: var(--text); font-size: .95rem; }
+.readability-suggestions { margin: 0; padding-left: 1.15rem; color: var(--text-soft); }
+.readability-suggestions li { margin: .35rem 0; }
+
 /* White theme: one plain, high-contrast white interface. The token block in
    themes.css handles colour; these rules remove the remaining decorative
    gradients, glass and soft shadows from actual surfaces. Scope is limited to

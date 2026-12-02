@@ -1533,7 +1533,7 @@
   }
 
   /* Essay scaffolding: word budgets and prompts, never ghost-written prose. */
-jkjk  function essayOutlinePlan(type, totalWords, pointsInput) {
+  function essayOutlinePlan(type, totalWords, pointsInput) {
     var shapes = {
       argumentative: { intro: 10, body: 55, counter: 15, conclusion: 20, verb: 'argue' },
       analytical: { intro: 10, body: 70, counter: 0, conclusion: 20, verb: 'analyse' },

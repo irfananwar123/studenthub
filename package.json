@@ -2,7 +2,7 @@
   "name": "studenthub",
   "version": "1.0.0",
   "private": true,
-  "description": "Free browser-based student productivity platform with 62 working tools, a filterable tool directory, saved compact-density mode, real on-device study and website timing, grade trend charts, weekly planning and retention dashboards, math and everyday calculators, high-demand grade/budget/loan/group/essay tools, learning-theory dashboards, a global scroll/command interface with quick actions, an on-device live usage strip and seven-day sparkline, PWA and offline support.",
+  "description": "Free browser-based student productivity platform with 72 working tools, a filterable tool directory, saved compact-density mode, real on-device study and website timing, grade trend charts, weekly planning and retention dashboards, math and everyday calculators, high-demand grade/budget/loan/group/essay tools, readability analysis, learning-theory dashboards, a global scroll/command interface with quick actions, an on-device live usage strip and seven-day sparkline, PWA and offline support.",
   "scripts": {
     "build": "node scripts/generate.js",
     "icons": "python scripts/make-icons.py",

@@ -236,5 +236,31 @@ module.exports = {
       ['Are the numbers saved?', 'No. The current list stays in the page only. Nothing is stored in LocalStorage or sent anywhere.'],
       ['Is this suitable for a lottery?', 'Treat it as an entertainment and study tool. Real lotteries have their own rules and independent draws; no generator can improve your odds.']
     ]
+  },
+  'readability-analyzer': {
+    h1: 'Readability Analyzer',
+    seoTitle: 'Readability Analyzer - Reading Ease and Grade Level',
+    desc: 'Check reading ease, grade level, sentence length, complex words and reading time for any text. Free, private and fully local.',
+    keywords: 'readability analyzer, reading ease calculator, flesch kincaid calculator, grade level checker, text complexity checker, writing analysis',
+    intro: 'Paste a note, article, essay, handout or exam answer to see how difficult it is to read. The advanced report shows Flesch Reading Ease, Flesch-Kincaid grade level, word and sentence counts, average sentence length, complex-word share, reading time and practical revision notes. Everything runs in your browser.',
+    icon: 'text',
+    form: `
+      <div class="field">
+        <label for="ra-text">Text to analyze</label>
+        <textarea id="ra-text" rows="12" placeholder="Paste your essay, notes, article or study explanation here."></textarea>
+        <span class="field-hint">Use at least one word and one sentence. Longer samples give a more stable result.</span>
+      </div>
+      <div class="form-actions"><button class="btn btn-primary" type="submit">Analyze readability</button><button class="btn btn-secondary" type="button" id="ra-sample">Load sample</button><button class="btn btn-secondary" type="reset">Clear</button></div>`,
+    formula: `<p><strong>Flesch Reading Ease</strong> = <code>206.835 - 1.015 &times; (words / sentences) - 84.6 &times; (syllables / words)</code>. Higher scores are easier to read.</p>
+      <p><strong>Flesch-Kincaid Grade Level</strong> = <code>0.39 &times; (words / sentences) + 11.8 &times; (syllables / words) - 15.59</code>. The result approximates the US school grade needed to understand the text.</p>
+      <p>Syllables are estimated locally from spelling, including silent endings and common endings. Complex words are words with three or more estimated syllables. Reading time uses 200 words per minute. These are heuristics, not a guarantee of comprehension or an official reading-level assessment.</p>`,
+    example: `<p><strong>Example:</strong> "Students revise every day. They read notes and check examples." has simple words and short sentences, so it scores much higher on reading ease and lower on grade level than a dense paragraph with long sentences and technical vocabulary.</p>`,
+    steps: ['Paste the text you want to check.', 'Use a representative sample; short snippets are less reliable.', 'Select Analyze readability.', 'Review the advanced metric cards and revision notes, then shorten sentences or replace complex words where useful.'],
+    faq: [
+      ['Is my text uploaded?', 'No. The analysis runs in your browser. Nothing is saved in LocalStorage or sent to a server.'],
+      ['What does Flesch Reading Ease mean?', 'Scores near 100 are very easy; 60-70 is plain English; scores near 0 are very difficult. The score is clamped to 0-100 in this tool.'],
+      ['Can syllable counting be perfect?', 'No. Spelling rules vary, especially for names, technical terms and silent letters. Treat syllables and grade level as estimates.'],
+      ['Does a lower grade level always mean better writing?', 'Not always. Readability is one signal. Clear purpose, accurate content, logical structure and appropriate vocabulary matter too.']
+    ]
   }
 };

@@ -75,7 +75,8 @@
     { id: 'bmi-calculator', name: 'BMI Calculator', category: 'Student Utilities', desc: 'Calculate body mass index in metric or imperial units, with category and healthy weight range.', tags: 'bmi calculator body mass index metric imperial healthy weight kg cm' },
     { id: 'compound-interest-calculator', name: 'Compound Interest Calculator', category: 'Student Utilities', desc: 'Grow a savings balance with compound interest and monthly contributions, with a yearly table.', tags: 'compound interest calculator savings monthly contribution investment growth effective annual rate' },
     { id: 'password-generator', name: 'Password Generator', category: 'Student Utilities', desc: 'Create strong random passwords with custom length, character sets and an entropy estimate.', tags: 'password generator strong random secure 16 character symbols entropy' },
-    { id: 'random-number-generator', name: 'Random Number Generator', category: 'Student Utilities', desc: 'Pick random whole numbers in any range, with duplicate control, sorting and copy.', tags: 'random number generator picker integer range lottery 1 to 100 unique' }
+    { id: 'random-number-generator', name: 'Random Number Generator', category: 'Student Utilities', desc: 'Pick random whole numbers in any range, with duplicate control, sorting and copy.', tags: 'random number generator picker integer range lottery 1 to 100 unique' },
+    { id: 'readability-analyzer', name: 'Readability Analyzer', category: 'Writing Tools', desc: 'Check reading ease, grade level, sentence length, complex words and reading time for any student text, locally.', tags: 'readability analyzer flesch reading ease grade level sentence length complex words writing check text' }
   ];
 
   var ICONS = {
