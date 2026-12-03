@@ -262,5 +262,35 @@ module.exports = {
       ['Can syllable counting be perfect?', 'No. Spelling rules vary, especially for names, technical terms and silent letters. Treat syllables and grade level as estimates.'],
       ['Does a lower grade level always mean better writing?', 'Not always. Readability is one signal. Clear purpose, accurate content, logical structure and appropriate vocabulary matter too.']
     ]
+  },
+  'keyword-frequency-analyzer': {
+    h1: 'Keyword Frequency Analyzer',
+    seoTitle: 'Keyword Frequency Analyzer - Word Count and Density',
+    desc: 'Scan any text for word and keyword frequency, density, repeated words and unique words. Free, private and fully local.',
+    keywords: 'keyword frequency analyzer, word frequency checker, keyword density checker, repeated words checker, text scanner, word count by word',
+    intro: 'Paste notes, an essay, a speech, a transcript or any text to see which words appear most often. The advanced local report shows total words, unique words, repeated words, hapax words, average word length, optional keyword occurrences and keyword density, plus a ranked frequency table. Everything runs in your browser.',
+    icon: 'text',
+    form: `
+      <div class="field">
+        <label for="kfa-text">Text to scan</label>
+        <textarea id="kfa-text" rows="12" placeholder="Paste your notes, essay, transcript or study text here."></textarea>
+        <span class="field-hint">Use at least one word. Longer samples make repetition and density easier to see.</span>
+      </div>
+      <div class="form-grid">
+        <div class="field"><label for="kfa-keyword">Optional keyword or phrase</label><input id="kfa-keyword" type="text" placeholder="e.g. student, climate change"><span class="field-hint">Whole-word and phrase matching; case is ignored.</span></div>
+        <div class="field"><label for="kfa-limit">Rows to show</label><input id="kfa-limit" type="number" min="1" max="50" step="1" value="10"></div>
+      </div>
+      <label class="checkbox-row"><input type="checkbox" id="kfa-ignore-stopwords" checked> Hide common words such as the, and, is, you and your</label>
+      <div class="form-actions"><button class="btn btn-primary" type="submit">Analyze keywords</button><button class="btn btn-secondary" type="button" id="kfa-sample">Load sample</button><button class="btn btn-secondary" type="reset">Clear</button></div>`,
+    formula: `<p><strong>Frequency</strong> = number of times a word or phrase appears. <strong>Keyword density</strong> = keyword occurrences / total words &times; 100.</p>
+      <p>Words are matched case-insensitively. Curly apostrophes and plain apostrophes are normalised, and surrounding punctuation is ignored. Common stopwords can be hidden so content words stand out. Keyword density is a writing aid, not a search-ranking guarantee.</p>`,
+    example: `<p><strong>Example:</strong> if "student" appears 8 times in a 200-word essay, its keyword density is 8 / 200 &times; 100 = <strong>4%</strong>. The frequency table still shows whether the word appears once at the end or repeatedly throughout.</p>`,
+    steps: ['Paste a representative text sample.', 'Optionally enter a keyword or phrase to count exact occurrences.', 'Choose how many rows to show and whether common words should be hidden.', 'Review the advanced metric cards and ranked frequency table.'],
+    faq: [
+      ['Is my text uploaded?', 'No. Everything runs in your browser. Nothing is saved in LocalStorage or sent to a server.'],
+      ['Does keyword density help SEO?', 'It is only a local writing aid. Search engines use many other signals; keyword stuffing is not recommended.'],
+      ['What is a hapax word?', 'A word that appears exactly once in the sample.'],
+      ['Can keyword matching find phrases?', 'Yes. Enter a multi-word phrase and occurrences are counted case-insensitively with punctuation ignored.']
+    ]
   }
 };

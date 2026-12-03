@@ -24,9 +24,9 @@ const PAGES = [
   ...['study-tips', 'active-recall', 'spaced-repetition', 'exam-preparation'].map(s => `articles/${s}/index.html`)
 ];
 
-test('all 72 tool pages and scripts exist', () => {
-  assert.equal(IDS.length, 72);
-  assert.equal(PAGES.length, 85);
+test('all 73 tool pages and scripts exist', () => {
+  assert.equal(IDS.length, 73);
+  assert.equal(PAGES.length, 86);
   IDS.forEach(id => {
     assert.ok(exists(`tools/${id}/index.html`), `${id} page exists`);
     assert.ok(exists(`tools/${id}/tool.js`), `${id} script exists`);
@@ -331,10 +331,10 @@ test('sitemap, fallback sitemap, robots, manifest and icons are complete', () =>
     assert.ok(fallback.includes(`<loc>${SITE}/tools/${id}/</loc>`), `${id} in fallback sitemap`);
   });
   assert.ok(sitemap.includes(`<loc>${SITE}/advanced/</loc>`), 'advanced hub in sitemap');
-  assert.equal((sitemap.match(/<loc>/g) || []).length, 82, 'sitemap has 82 crawlable URLs');
+  assert.equal((sitemap.match(/<loc>/g) || []).length, 83, 'sitemap has 83 crawlable URLs');
   assert.ok(sitemap.includes('xmlns:xhtml="http://www.w3.org/1999/xhtml"'), 'sitemap declares XHTML namespace');
-  assert.equal((sitemap.match(/hreflang="en"/g) || []).length, 82, 'sitemap has English alternates');
-  assert.equal((sitemap.match(/hreflang="x-default"/g) || []).length, 82, 'sitemap has default alternates');
+  assert.equal((sitemap.match(/hreflang="en"/g) || []).length, 83, 'sitemap has English alternates');
+  assert.equal((sitemap.match(/hreflang="x-default"/g) || []).length, 83, 'sitemap has default alternates');
   assert.ok(fallback.includes(`<loc>${SITE}/advanced/</loc>`), 'advanced hub in fallback sitemap');
   assert.ok(fallback.includes('xmlns:xhtml="http://www.w3.org/1999/xhtml"'), 'fallback sitemap has hreflang namespace');
   assert.equal((fallback.match(/<loc>/g) || []).length, (sitemap.match(/<loc>/g) || []).length, 'fallback sitemap is identical');

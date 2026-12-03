@@ -1494,6 +1494,14 @@ body[data-advanced="true"] .advanced-panel,
 .readability-suggestions { margin: 0; padding-left: 1.15rem; color: var(--text-soft); }
 .readability-suggestions li { margin: .35rem 0; }
 
+.frequency-table-wrap { overflow-x: auto; margin-top: .7rem; border: 1px solid var(--border); border-radius: 12px; }
+.frequency-table { width: 100%; border-collapse: collapse; font-size: .84rem; }
+.frequency-table th, .frequency-table td { padding: .55rem .7rem; border-bottom: 1px solid var(--border); text-align: left; }
+.frequency-table th { color: var(--text-soft); font-size: .72rem; font-weight: 850; letter-spacing: .04em; text-transform: uppercase; }
+.frequency-table td { color: var(--text); }
+.frequency-table td:nth-child(2), .frequency-table td:nth-child(3), .frequency-table th:nth-child(2), .frequency-table th:nth-child(3) { text-align: right; font-variant-numeric: tabular-nums; }
+.frequency-table tbody tr:last-child td { border-bottom: 0; }
+
 /* White theme: one plain, high-contrast white interface. The token block in
    themes.css handles colour; these rules remove the remaining decorative
    gradients, glass and soft shadows from actual surfaces. Scope is limited to

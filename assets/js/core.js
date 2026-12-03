@@ -76,7 +76,8 @@
     { id: 'compound-interest-calculator', name: 'Compound Interest Calculator', category: 'Student Utilities', desc: 'Grow a savings balance with compound interest and monthly contributions, with a yearly table.', tags: 'compound interest calculator savings monthly contribution investment growth effective annual rate' },
     { id: 'password-generator', name: 'Password Generator', category: 'Student Utilities', desc: 'Create strong random passwords with custom length, character sets and an entropy estimate.', tags: 'password generator strong random secure 16 character symbols entropy' },
     { id: 'random-number-generator', name: 'Random Number Generator', category: 'Student Utilities', desc: 'Pick random whole numbers in any range, with duplicate control, sorting and copy.', tags: 'random number generator picker integer range lottery 1 to 100 unique' },
-    { id: 'readability-analyzer', name: 'Readability Analyzer', category: 'Writing Tools', desc: 'Check reading ease, grade level, sentence length, complex words and reading time for any student text, locally.', tags: 'readability analyzer flesch reading ease grade level sentence length complex words writing check text' }
+    { id: 'readability-analyzer', name: 'Readability Analyzer', category: 'Writing Tools', desc: 'Check reading ease, grade level, sentence length, complex words and reading time for any student text, locally.', tags: 'readability analyzer flesch reading ease grade level sentence length complex words writing check text' },
+    { id: 'keyword-frequency-analyzer', name: 'Keyword Frequency Analyzer', category: 'Writing Tools', desc: 'Scan any text for word and keyword frequency, density, repeated words and unique words, with an advanced local report.', tags: 'keyword frequency analyzer word frequency text scanner keyword density repeated words unique words writing check' }
   ];
 
   var ICONS = {

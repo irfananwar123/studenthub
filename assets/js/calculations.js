@@ -1142,8 +1142,8 @@
     Object.keys(byDay).forEach(function (key) { combinedByDay[key] = byDay[key]; });
     Object.keys(focusByDay).forEach(function (key) { combinedByDay[key] = (combinedByDay[key] || 0) + focusByDay[key]; });
     var weekFocusSeconds = weekKeys.reduce(function (a, k) { return a + (focusByDay[k] || 0); }, 0);
-    var weekCombinedSeconds = weekKeys.reduce(function (a, k) { return a + (combinedByDay[k] || 0); }, 0);
-    var goalSeconds = study.goalMinutes ? study.goalMinutes * 60 : null;
+    var weekCombinedSeconds = weekKeys.reduce(function (a, k) { return a +l; (combinedByDay[k] || 0); }, 0);
+    var goalSeconds = study.goalMinutes ? study.goalMinutes * 60 : nul
     return {
       byDay: byDay, bySource: bySource, byPage: byPage, weekKeys: weekKeys,
       topSources: top(bySource), topPages: top(byPage),
