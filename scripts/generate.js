@@ -120,6 +120,11 @@ function jsonLd(obj) {
 function head(opts) {
   const canonical = SITE + opts.path;
   const ld = opts.ld ? jsonLd(opts.ld) : '';
+  const robots = opts.robots || 'index,follow,max-snippet:-1,max-image-preview:large,max-video-preview:-1';
+  const subject = opts.subject || 'Student tools';
+  const category = opts.category || subject;
+  const classification = opts.classification || 'Student tools';
+  const abstract = opts.abstract || opts.desc || '';
   return `<!doctype html>
 <html lang="en" data-theme="light" data-theme-preference="auto" data-accent="blue" data-density="comfortable">
 <head>
@@ -128,13 +133,23 @@ function head(opts) {
 <title>${opts.title}</title>
 <meta name="description" content="${opts.desc}">
 <meta name="keywords" content="${opts.keywords || DEFAULT_KEYWORDS}">
+<meta name="image" content="${SITE}/assets/icons/icon-512.png">
 <meta name="author" content="StudentHub">
 <meta name="application-name" content="StudentHub">
+<meta name="publisher" content="StudentHub">
+<meta name="creator" content="StudentHub">
+<meta name="subject" content="${subject}">
+<meta name="category" content="${category}">
+<meta name="classification" content="${classification}">
+<meta name="abstract" content="${abstract}">
 <meta name="format-detection" content="telephone=no">
-<meta name="robots" content="${opts.robots || 'index,follow,max-snippet:-1,max-image-preview:large,max-video-preview:-1'}">
+<meta name="robots" content="${robots}">
+<meta name="googlebot" content="${robots}">
+<meta name="bingbot" content="${robots}">
 <link rel="canonical" href="${canonical}">
 <link rel="alternate" hreflang="en" href="${canonical}">
 <link rel="alternate" hreflang="x-default" href="${canonical}">
+<link rel="sitemap" type="application/xml" href="${SITE}/sitemap.xml">
 <meta name="google-site-verification" content="WPy7or4AwCbkixtA55pqg55hMDhLUFs1vPnR8EgH-rA" />
 <meta name="msvalidate.01" content="E6A421577F1424D7259F8EE6AA3E0786" />
 <meta name="theme-color" content="#f5f8ff">
@@ -145,12 +160,17 @@ function head(opts) {
 <meta property="og:description" content="${opts.desc}">
 <meta property="og:url" content="${canonical}">
 <meta property="og:image" content="${SITE}/assets/icons/icon-512.png">
+<meta property="og:image:secure_url" content="${SITE}/assets/icons/icon-512.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="512">
+<meta property="og:image:height" content="512">
 <meta property="og:image:alt" content="StudentHub free study tools">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${opts.title}">
 <meta name="twitter:description" content="${opts.desc}">
 <meta name="twitter:image" content="${SITE}/assets/icons/icon-512.png">
+<meta name="twitter:image:alt" content="StudentHub free study tools">
 <script>(function(){if(location.protocol==='file:')return;var l=document.createElement('link');l.rel='manifest';l.href=(document.documentElement.getAttribute('data-base')||'')+'manifest.webmanifest';document.head.appendChild(l);})();</script>
 <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="${cssUrl('themes')}">
@@ -298,13 +318,36 @@ function toolPage(t) {
   if (!c) throw new Error('Missing content for ' + t.id);
   const url = `/tools/${t.id}/`;
   const advanced = ADVANCED_IDS.indexOf(t.id) !== -1;
+  const pageUrl = SITE + url;
+  const keywords = `${t.name}, ${t.category}, ${t.tags || ''}, free study tool, local private tool, exam preparation, no signup`;
   const breadcrumb = {
-    '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+    '@context': 'https://schema.org', '@type': 'BreadcrumbList', '@id': pageUrl + '#breadcrumb', itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'Home', item: SITE + '/' },
       { '@type': 'ListItem', position: 2, name: t.category, item: SITE + '/#categories' },
       ...(advanced ? [{ '@type': 'ListItem', position: 3, name: 'Advanced tools', item: SITE + '/advanced/' }] : []),
       { '@type': 'ListItem', position: advanced ? 4 : 3, name: t.name, item: SITE + url }
     ]
+  };
+  const webPage = {
+    '@context': 'https://schema.org', '@type': 'WebPage', '@id': pageUrl + '#webpage',
+    url: pageUrl, name: c.h1, description: c.desc, inLanguage: 'en', isAccessibleForFree: true,
+    keywords, primaryImageOfPage: SITE + '/assets/icons/icon-512.png',
+    publisher: { '@id': SITE + '/#organization' }, isPartOf: { '@id': SITE + '/#website' },
+    breadcrumb: { '@id': pageUrl + '#breadcrumb' }
+  };
+  const softwareApplication = {
+    '@context': 'https://schema.org', '@type': 'SoftwareApplication', '@id': pageUrl + '#software',
+    name: t.name, applicationCategory: 'EducationalApplication', applicationSubCategory: t.category,
+    operatingSystem: 'Any', url: pageUrl, description: c.desc, inLanguage: 'en', isAccessibleForFree: true,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    audience: { '@type': 'EducationalAudience', educationalRole: 'student' },
+    publisher: { '@id': SITE + '/#organization' }
+  };
+  const faqPage = {
+    '@context': 'https://schema.org', '@type': 'FAQPage', '@id': pageUrl + '#faq',
+    mainEntity: c.faq.map(([question, answer]) => ({
+      '@type': 'Question', name: question, acceptedAnswer: { '@type': 'Answer', text: answer }
+    }))
   };
   const body = `<main id="main" data-page="tool" data-tool-id="${t.id}"${advanced ? ' data-advanced="true"' : ''}>
   <nav class="breadcrumbs container" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li>${advanced ? '<li><a href="/advanced/">Advanced</a></li>' : ''}<li><a href="/#categories">${t.category}</a></li><li aria-current="page">${t.name}</li></ol></nav>
@@ -329,7 +372,8 @@ function toolPage(t) {
 </main>`;
   return shell({
     title: `${c.seoTitle} | StudentHub`, desc: c.desc,
-    keywords: `${t.name}, ${t.category}, free study tool, student calculator, exam preparation`, path: url, ld: breadcrumb,
+    keywords, path: url, ld: [breadcrumb, webPage, softwareApplication, faqPage],
+    subject: t.category, category: t.category, classification: 'Student tools', abstract: c.desc,
     bodyAttrs: `data-page="tool" data-tool-id="${t.id}"${advanced ? ' data-advanced="true"' : ''}`, body,
     scripts: `<script src="/tools/${t.id}/tool.js" defer></script>`
   });

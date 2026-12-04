@@ -1502,6 +1502,14 @@ body[data-advanced="true"] .advanced-panel,
 .frequency-table td:nth-child(2), .frequency-table td:nth-child(3), .frequency-table th:nth-child(2), .frequency-table th:nth-child(3) { text-align: right; font-variant-numeric: tabular-nums; }
 .frequency-table tbody tr:last-child td { border-bottom: 0; }
 
+.seo-card { max-width: 100%; }
+.seo-output {
+  max-width: 100%; max-height: 520px; margin: 0; padding: 1rem; overflow: auto;
+  border: 1px solid var(--border); border-radius: 12px; background: var(--surface-2);
+  color: var(--text); font-family: var(--mono); font-size: .78rem; line-height: 1.55;
+  white-space: pre-wrap; overflow-wrap: anywhere;
+}
+
 /* White theme: one plain, high-contrast white interface. The token block in
    themes.css handles colour; these rules remove the remaining decorative
    gradients, glass and soft shadows from actual surfaces. Scope is limited to

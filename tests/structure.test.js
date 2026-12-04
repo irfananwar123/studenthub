@@ -24,9 +24,9 @@ const PAGES = [
   ...['study-tips', 'active-recall', 'spaced-repetition', 'exam-preparation'].map(s => `articles/${s}/index.html`)
 ];
 
-test('all 73 tool pages and scripts exist', () => {
-  assert.equal(IDS.length, 73);
-  assert.equal(PAGES.length, 86);
+test('all 75 tool pages and scripts exist', () => {
+  assert.equal(IDS.length, 75);
+  assert.equal(PAGES.length, 88);
   IDS.forEach(id => {
     assert.ok(exists(`tools/${id}/index.html`), `${id} page exists`);
     assert.ok(exists(`tools/${id}/tool.js`), `${id} script exists`);
@@ -51,12 +51,26 @@ test('every page has unique title, description, canonical and one H1', () => {
     assert.ok(html.includes('property="og:description"'), `${page}: OG description`);
     assert.ok(html.includes('property="og:url"'), `${page}: OG URL`);
     assert.ok(html.includes('<meta name="robots" content="'), `${page}: robots directive`);
+    assert.ok(html.includes('<meta name="googlebot" content="'), `${page}: Googlebot directive`);
+    assert.ok(html.includes('<meta name="bingbot" content="'), `${page}: Bingbot directive`);
+    assert.ok(html.includes('<meta name="keywords" content="'), `${page}: keywords meta`);
+    assert.ok(html.includes('<meta name="publisher" content="StudentHub">'), `${page}: publisher meta`);
+    assert.ok(html.includes('<meta name="creator" content="StudentHub">'), `${page}: creator meta`);
+    assert.ok(html.includes('<meta name="subject" content="'), `${page}: subject meta`);
+    assert.ok(html.includes('<meta name="category" content="'), `${page}: category meta`);
+    assert.ok(html.includes('<meta name="classification" content="'), `${page}: classification meta`);
+    assert.ok(html.includes('<meta name="abstract" content="'), `${page}: abstract meta`);
+    assert.ok(html.includes('<link rel="sitemap" type="application/xml" href="' + SITE + '/sitemap.xml">'), `${page}: sitemap link`);
     assert.ok(html.includes('<meta name="author" content="StudentHub">'), `${page}: author meta`);
     assert.ok(html.includes('<meta property="og:image" content="' + SITE + '/assets/icons/icon-512.png">'), `${page}: OG image`);
+    assert.ok(html.includes('<meta property="og:image:secure_url" content="' + SITE + '/assets/icons/icon-512.png">'), `${page}: OG secure image`);
+    assert.ok(html.includes('<meta property="og:image:type" content="image/png">'), `${page}: OG image type`);
+    assert.ok(html.includes('<meta name="image" content="' + SITE + '/assets/icons/icon-512.png">'), `${page}: image meta`);
     assert.ok(html.includes('<meta name="twitter:card" content="summary_large_image">'), `${page}: Twitter card`);
     assert.ok(html.includes('<meta name="twitter:title" content="' + title + '">'), `${page}: Twitter title`);
     assert.ok(html.includes('<meta name="twitter:description" content="' + desc + '">'), `${page}: Twitter description`);
     assert.ok(html.includes('<meta name="twitter:image" content="' + SITE + '/assets/icons/icon-512.png">'), `${page}: Twitter image`);
+    assert.ok(html.includes('<meta name="twitter:image:alt" content="StudentHub free study tools">'), `${page}: Twitter image alt`);
     titles.add(title); descriptions.add(desc);
   });
   assert.equal(titles.size, PAGES.length, 'titles are unique');
@@ -263,7 +277,7 @@ test('live usage strip is on-device only and ships on every page', () => {
 test('tool pages contain instructions, formulas, FAQs, related links and structured data', () => {
   IDS.forEach(id => {
     const html = read(`tools/${id}/index.html`);
-    ['How the calculation works', 'Worked example', 'How to use this page', 'Frequently asked questions', 'Related tools', 'BreadcrumbList', 'data-favorite', 'id="result"', 'data-ad-slot="tool"'].forEach(needle => {
+    ['How the calculation works', 'Worked example', 'How to use this page', 'Frequently asked questions', 'Related tools', 'BreadcrumbList', 'WebPage', 'SoftwareApplication', 'FAQPage', 'data-favorite', 'id="result"', 'data-ad-slot="tool"'].forEach(needle => {
       assert.ok(html.includes(needle), `${id}: ${needle}`);
     });
   });
@@ -331,10 +345,10 @@ test('sitemap, fallback sitemap, robots, manifest and icons are complete', () =>
     assert.ok(fallback.includes(`<loc>${SITE}/tools/${id}/</loc>`), `${id} in fallback sitemap`);
   });
   assert.ok(sitemap.includes(`<loc>${SITE}/advanced/</loc>`), 'advanced hub in sitemap');
-  assert.equal((sitemap.match(/<loc>/g) || []).length, 83, 'sitemap has 83 crawlable URLs');
+  assert.equal((sitemap.match(/<loc>/g) || []).length, 85, 'sitemap has 85 crawlable URLs');
   assert.ok(sitemap.includes('xmlns:xhtml="http://www.w3.org/1999/xhtml"'), 'sitemap declares XHTML namespace');
-  assert.equal((sitemap.match(/hreflang="en"/g) || []).length, 83, 'sitemap has English alternates');
-  assert.equal((sitemap.match(/hreflang="x-default"/g) || []).length, 83, 'sitemap has default alternates');
+  assert.equal((sitemap.match(/hreflang="en"/g) || []).length, 85, 'sitemap has English alternates');
+  assert.equal((sitemap.match(/hreflang="x-default"/g) || []).length, 85, 'sitemap has default alternates');
   assert.ok(fallback.includes(`<loc>${SITE}/advanced/</loc>`), 'advanced hub in fallback sitemap');
   assert.ok(fallback.includes('xmlns:xhtml="http://www.w3.org/1999/xhtml"'), 'fallback sitemap has hreflang namespace');
   assert.equal((fallback.match(/<loc>/g) || []).length, (sitemap.match(/<loc>/g) || []).length, 'fallback sitemap is identical');

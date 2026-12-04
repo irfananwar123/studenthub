@@ -1154,6 +1154,7 @@
       todayCombinedSeconds: combinedByDay[today] || 0,
       weekCombinedSeconds: weekCombinedSeconds,
       combinedSeconds: totalSeconds + focusSeconds,
+      
       goalSeconds: goalSeconds,
       goalPercent: goalSeconds ? round(weekCombinedSeconds / goalSeconds * 100, 1) : null,
       siteGoalPercent: goalSeconds ? round(weekSeconds / goalSeconds * 100, 1) : null

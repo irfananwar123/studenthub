@@ -292,5 +292,76 @@ module.exports = {
       ['What is a hapax word?', 'A word that appears exactly once in the sample.'],
       ['Can keyword matching find phrases?', 'Yes. Enter a multi-word phrase and occurrences are counted case-insensitively with punctuation ignored.']
     ]
+  },
+  'seo-meta-tag-generator': {
+    h1: 'SEO Meta Tag Generator',
+    seoTitle: 'SEO Meta Tag Generator - Open Graph, Twitter and JSON-LD',
+    desc: 'Generate canonical, robots, keywords, Open Graph, Twitter Card and schema.org JSON-LD tags. Free, private and fully local.',
+    keywords: 'seo meta tag generator, meta tag generator, open graph generator, twitter card generator, canonical tag generator, json ld generator, schema markup generator',
+    intro: 'Create a clean copy-paste `<head>` snippet with title, description, keywords, canonical URL, robots directives, language, Open Graph, Twitter Card and schema.org JSON-LD. Use it for student websites, portfolios, project pages, blogs and documentation. No page content is uploaded and no external library is required.',
+    icon: 'text',
+    form: `
+      <div class="form-grid">
+        <div class="field"><label for="seo-title">Page title</label><input id="seo-title" type="text" maxlength="120" placeholder="e.g. Free GPA Calculator"></div>
+        <div class="field"><label for="seo-url">Canonical page URL</label><input id="seo-url" type="url" placeholder="https://example.com/page/"></div>
+      </div>
+      <div class="field"><label for="seo-description">Meta description</label><textarea id="seo-description" rows="3" maxlength="320" placeholder="A clear 150-160 character description that says what the page offers."></textarea></div>
+      <div class="form-grid">
+        <div class="field"><label for="seo-keywords">Keywords (comma-separated)</label><input id="seo-keywords" type="text" placeholder="gpa calculator, grade calculator, student tools"></div>
+        <div class="field"><label for="seo-site-name">Site name</label><input id="seo-site-name" type="text" value="StudentHub"></div>
+      </div>
+      <div class="form-grid">
+        <div class="field"><label for="seo-image">Social image URL</label><input id="seo-image" type="url" placeholder="https://example.com/image.png"></div>
+        <div class="field"><label for="seo-image-alt">Image alt text</label><input id="seo-image-alt" type="text" placeholder="What the social image shows"></div>
+      </div>
+      <div class="form-grid">
+        <div class="field"><label for="seo-locale">Locale</label><input id="seo-locale" type="text" value="en_US"></div>
+        <div class="field"><label for="seo-type">Page type</label><select id="seo-type"><option value="website">Website</option><option value="article">Article</option></select></div>
+      </div>
+      <div class="form-grid">
+        <div class="field"><label for="seo-robots">Robots directives</label><select id="seo-robots"><option value="index,follow,max-snippet:-1,max-image-preview:large,max-video-preview:-1">index, follow + rich previews</option><option value="index,follow">index, follow</option><option value="noindex,follow">noindex, follow</option><option value="index,nofollow">index, nofollow</option><option value="noindex,nofollow">noindex, nofollow</option></select></div>
+        <div class="field"><label for="seo-twitter">Twitter handle (optional)</label><input id="seo-twitter" type="text" placeholder="@example"></div>
+      </div>
+      <div class="form-actions"><button class="btn btn-primary" type="submit">Generate SEO tags</button><button class="btn btn-secondary" type="button" id="seo-copy">Copy generated tags</button></div>`,
+    formula: `<p>The generator escapes HTML in text and attribute values, emits <code>&lt;title&gt;</code>, <code>name="description"</code>, <code>name="keywords"</code>, <code>name="robots"</code>, <code>rel="canonical"</code>, <code>hreflang</code>, <code>property="og:*"</code>, <code>name="twitter:*"</code>, <code>rel="sitemap"</code>, and <code>application/ld+json</code> schema.org data.</p>
+      <p>No network request is made. Metadata readiness is not a ranking guarantee: useful original content, valid accessibility, fast loading and truthful descriptions still matter.</p>`,
+    example: `<p><strong>Example:</strong> title <em>Free GPA Calculator</em>, canonical <code>https://example.com/gpa/</code>, description <em>Calculate weighted GPA from your grades and credits in seconds, privately in your browser.</em> produces title, description, canonical, robots, keywords, Open Graph, Twitter Card and WebPage JSON-LD tags ready to paste inside <code>&lt;head&gt;</code>.</p>`,
+    steps: ['Enter an accurate page title and concise description.', 'Set the canonical URL and optional social image.', 'Choose truthful robots directives and locale.', 'Generate, review the output, then paste it inside the page `<head>`.'],
+    faq: [
+      ['Is generated output sent anywhere?', 'No. Everything is generated in your browser. Nothing is saved in LocalStorage or sent to a server.'],
+      ['Does this guarantee more traffic?', 'No. It helps make pages valid and shareable. Search engines still need unique helpful content, technical accessibility, internal links, reputation and time to discover pages.'],
+      ['What is canonical used for?', 'It tells search engines which URL is the preferred version when duplicate or similar pages exist.'],
+      ['Do keywords still matter?', 'The tag is supported syntax, but search engines may not use it as a ranking signal. Accurate visible content and structure are more important.']
+    ]
+  },
+  'sitemap-xml-generator': {
+    h1: 'Sitemap XML Generator',
+    seoTitle: 'Sitemap XML Generator - Create sitemap.xml Locally',
+    desc: 'Build a sitemap.xml file locally from a base URL and page list, with lastmod, changefreq, priority and hreflang alternates.',
+    keywords: 'sitemap xml generator, sitemap generator, create sitemap.xml, xml sitemap generator, seo sitemap, lastmod changefreq priority',
+    intro: 'Paste a base URL and one page per line to generate a valid XML sitemap. Add optional last modified date, change frequency, priority and hreflang x-default alternates. Save the output as `sitemap.xml` and submit that URL in your search-engine tools. Everything runs in your browser.',
+    icon: 'text',
+    form: `
+      <div class="form-grid">
+        <div class="field"><label for="sm-base-url">Base URL</label><input id="sm-base-url" type="url" value="https://example.com" placeholder="https://example.com"></div>
+        <div class="field"><label for="sm-lastmod">Last modified date (optional)</label><input id="sm-lastmod" type="date"></div>
+      </div>
+      <div class="field"><label for="sm-paths">Pages, one per line</label><textarea id="sm-paths" rows="10" placeholder="/&#10;/about/&#10;/contact/&#10;https://example.com/full-url/"></textarea><span class="field-hint">Relative paths are resolved against the base URL. Absolute http(s) URLs are kept.</span></div>
+      <div class="form-grid">
+        <div class="field"><label for="sm-changefreq">Change frequency</label><select id="sm-changefreq"><option value="">Omit</option><option value="always">always</option><option value="hourly">hourly</option><option value="daily">daily</option><option value="weekly" selected>weekly</option><option value="monthly">monthly</option><option value="yearly">yearly</option><option value="never">never</option></select></div>
+        <div class="field"><label for="sm-priority">Priority</label><input id="sm-priority" type="number" min="0" max="1" step="0.1" value="0.5"></div>
+      </div>
+      <label class="checkbox-row"><input type="checkbox" id="sm-alternate" checked> Include hreflang x-default alternate for each URL</label>
+      <div class="form-actions"><button class="btn btn-primary" type="submit">Generate sitemap.xml</button><button class="btn btn-secondary" type="button" id="sm-copy">Copy XML</button></div>`,
+    formula: `<p>The output uses <code>http://www.sitemaps.org/schemas/sitemap/0.9</code>, <code>&lt;url&gt;</code>, <code>&lt;loc&gt;</code>, optional <code>&lt;lastmod&gt;</code>, <code>&lt;changefreq&gt;</code>, <code>&lt;priority&gt;</code>, and <code>xmlns:xhtml</code> hreflang alternates.</p>
+      <p>URLs are XML-escaped. Duplicate URLs are removed after normalisation. Priority is clamped to 0.0-1.0. A sitemap helps discovery; it does not force indexing or guarantee traffic.</p>`,
+    example: `<p><strong>Example:</strong> base <code>https://example.com</code> with <code>/</code>, <code>/about/</code>, <code>/tools/</code> produces three <code>&lt;url&gt;</code> entries under <code>https://example.com</code>. Save as <code>sitemap.xml</code> at the site root.</p>`,
+    steps: ['Enter your production base URL.', 'Paste real canonical pages, one per line.', 'Choose truthful optional metadata.', 'Save as `sitemap.xml`, reference it from `robots.txt`, and submit it in search-engine tools.'],
+    faq: [
+      ['Is my page list uploaded?', 'No. XML is generated in your browser. Nothing is saved in LocalStorage or sent to a server.'],
+      ['Does a sitemap guarantee indexing?', 'No. It is a hint for discovery. Pages must be reachable, canonical, not blocked by robots, useful and allowed by search engines.'],
+      ['What about noindex pages?', 'Do not include noindex pages in a sitemap. Keep the sitemap focused on canonical URLs you want considered.'],
+      ['What counts as a valid changefreq?', 'always, hourly, daily, weekly, monthly, yearly or never. Treat values as a hint, not a strict schedule.']
+    ]
   }
 };
