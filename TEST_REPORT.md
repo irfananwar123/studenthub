@@ -8,7 +8,7 @@ Environment: Windows, Node.js v26.13.0, Python 3.14, headless Google Chrome via 
 | Command | Result |
 | --- | --- |
 | `node --test tests` | **59/59 passed** |
-| `node tests/browser-smoke.js` | **130/130 passed** |
+| `node tests/browser-smoke.js` | **131/131 passed** |
 | Cache-busted live production verification | **26/26 passed** |
 
 ### Unit tests (45 suites)
@@ -78,7 +78,7 @@ Independent calculation checks compare output against separately calculated expe
 - Shipped JavaScript contains no `eval`, no `innerHTML` assignments, no network calls and no configured secrets; every file passes `node --check`.
 - All five approved ad tags are emitted as static parse-time HTML (pop-under and social bar in `<head>`, exact native snippet before its container, inline `atOptions` plus banner script, sponsored footer link). Every generated page has active head tags, a slot and a footer link; there is no ad-free page or URL off switch. `ads.js` holds the same URLs but never injects duplicate scripts. The privacy policy discloses every network, and no unrelated ad-network tags are present.
 
-### Real-browser smoke tests (130 checks)
+### Real-browser smoke tests (131 checks)
 
 Each test navigates to the actual page in headless Chrome, fills real controls, submits and reads the result:
 
@@ -147,6 +147,8 @@ No JavaScript console exceptions were observed in any passing check.
 - **Site-wide SEO metadata was strengthened** inside the same generator: every page now emits `googlebot`, `bingbot`, publisher/creator, subject/category/classification/abstract, keywords, `rel="sitemap"`, OG image secure URL/type/width/height, `og:image:alt`, `twitter:image:alt`, and safe `image`; every tool page emits `BreadcrumbList`, `WebPage`, `SoftwareApplication`, `FAQPage`, `WebSite`/`Organization` references, `isAccessibleForFree`, `keywords`, `inLanguage`, and free `Offer`. Existing `hreflang`, `robots`, canonical, title/description, verification, `WebSite`, `Organization`, `ItemList`, sitemap, robots, and offline outputs remain intact. Counts moved to 75 tools, 88 pages, 21 dashboards, six New badges, 42 hub links and 85 sitemap URLs.
 
 - **Advanced UI output styling** was added for generated reports: `.readability-card`, `.readability-grid`, `.readability-metric`, `.readability-insights`, `.frequency-table`, `.seo-card`, `.seo-output`, calm borders/shadows and scannable local output. No fifth stylesheet, framework, network request, or new build dependency was added.
+
+- **New advanced feature set / Advanced UI v2**: every tool page gains `data-copy-link` **Copy link** beside Save/Print. **Readability Analyzer** gains **Copy report**. **Keyword Frequency Analyzer** gains **Copy report** and local CSV `keyword-frequency.csv` download. **SEO Meta Tag Generator** gains local `seo-tags.html` snippet download. **Sitemap XML Generator** gains local `sitemap.xml` download. Advanced tool pages and the Advanced hub emit `data-ui-advanced="true"` and use `body[data-ui-advanced="true"]` Advanced UI v2 styling: stronger scan hierarchy, calm `var(--surface)`, clearer borders, `--shadow-sm`, `--radius-lg`, scannable `.advanced-card`, `.advanced-panel`, `.advanced-stat-strip`, `.advanced-toolbar`, `.dashboard-grid`, `.local-pulse`, and reduced decorative noise. Existing `data-advanced`, `.advanced-*`, `.dashboard-*`, `.sr-*`, `.slb-*`, `.gt-*`, `.readability-*`, `.frequency-*`, `.seo-*`, Light/White/Dark/Auto tokens, reduced-motion and `@media print` behavior remain intact. No network, framework, fifth stylesheet, external library, or build dependency was added.
 
 ## Not measured in this environment
 

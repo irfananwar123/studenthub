@@ -250,7 +250,7 @@ module.exports = {
         <textarea id="ra-text" rows="12" placeholder="Paste your essay, notes, article or study explanation here."></textarea>
         <span class="field-hint">Use at least one word and one sentence. Longer samples give a more stable result.</span>
       </div>
-      <div class="form-actions"><button class="btn btn-primary" type="submit">Analyze readability</button><button class="btn btn-secondary" type="button" id="ra-sample">Load sample</button><button class="btn btn-secondary" type="reset">Clear</button></div>`,
+      <div class="form-actions"><button class="btn btn-primary" type="submit">Analyze readability</button><button class="btn btn-secondary" type="button" id="ra-sample">Load sample</button><button class="btn btn-secondary" type="button" id="ra-copy">Copy report</button><button class="btn btn-secondary" type="reset">Clear</button></div>`,
     formula: `<p><strong>Flesch Reading Ease</strong> = <code>206.835 - 1.015 &times; (words / sentences) - 84.6 &times; (syllables / words)</code>. Higher scores are easier to read.</p>
       <p><strong>Flesch-Kincaid Grade Level</strong> = <code>0.39 &times; (words / sentences) + 11.8 &times; (syllables / words) - 15.59</code>. The result approximates the US school grade needed to understand the text.</p>
       <p>Syllables are estimated locally from spelling, including silent endings and common endings. Complex words are words with three or more estimated syllables. Reading time uses 200 words per minute. These are heuristics, not a guarantee of comprehension or an official reading-level assessment.</p>`,
@@ -281,7 +281,7 @@ module.exports = {
         <div class="field"><label for="kfa-limit">Rows to show</label><input id="kfa-limit" type="number" min="1" max="50" step="1" value="10"></div>
       </div>
       <label class="checkbox-row"><input type="checkbox" id="kfa-ignore-stopwords" checked> Hide common words such as the, and, is, you and your</label>
-      <div class="form-actions"><button class="btn btn-primary" type="submit">Analyze keywords</button><button class="btn btn-secondary" type="button" id="kfa-sample">Load sample</button><button class="btn btn-secondary" type="reset">Clear</button></div>`,
+      <div class="form-actions"><button class="btn btn-primary" type="submit">Analyze keywords</button><button class="btn btn-secondary" type="button" id="kfa-sample">Load sample</button><button class="btn btn-secondary" type="button" id="kfa-copy">Copy report</button><button class="btn btn-secondary" type="button" id="kfa-csv">Download CSV</button><button class="btn btn-secondary" type="reset">Clear</button></div>`,
     formula: `<p><strong>Frequency</strong> = number of times a word or phrase appears. <strong>Keyword density</strong> = keyword occurrences / total words &times; 100.</p>
       <p>Words are matched case-insensitively. Curly apostrophes and plain apostrophes are normalised, and surrounding punctuation is ignored. Common stopwords can be hidden so content words stand out. Keyword density is a writing aid, not a search-ranking guarantee.</p>`,
     example: `<p><strong>Example:</strong> if "student" appears 8 times in a 200-word essay, its keyword density is 8 / 200 &times; 100 = <strong>4%</strong>. The frequency table still shows whether the word appears once at the end or repeatedly throughout.</p>`,
@@ -322,7 +322,7 @@ module.exports = {
         <div class="field"><label for="seo-robots">Robots directives</label><select id="seo-robots"><option value="index,follow,max-snippet:-1,max-image-preview:large,max-video-preview:-1">index, follow + rich previews</option><option value="index,follow">index, follow</option><option value="noindex,follow">noindex, follow</option><option value="index,nofollow">index, nofollow</option><option value="noindex,nofollow">noindex, nofollow</option></select></div>
         <div class="field"><label for="seo-twitter">Twitter handle (optional)</label><input id="seo-twitter" type="text" placeholder="@example"></div>
       </div>
-      <div class="form-actions"><button class="btn btn-primary" type="submit">Generate SEO tags</button><button class="btn btn-secondary" type="button" id="seo-copy">Copy generated tags</button></div>`,
+      <div class="form-actions"><button class="btn btn-primary" type="submit">Generate SEO tags</button><button class="btn btn-secondary" type="button" id="seo-copy">Copy generated tags</button><button class="btn btn-secondary" type="button" id="seo-download">Download snippet</button></div>`,
     formula: `<p>The generator escapes HTML in text and attribute values, emits <code>&lt;title&gt;</code>, <code>name="description"</code>, <code>name="keywords"</code>, <code>name="robots"</code>, <code>rel="canonical"</code>, <code>hreflang</code>, <code>property="og:*"</code>, <code>name="twitter:*"</code>, <code>rel="sitemap"</code>, and <code>application/ld+json</code> schema.org data.</p>
       <p>No network request is made. Metadata readiness is not a ranking guarantee: useful original content, valid accessibility, fast loading and truthful descriptions still matter.</p>`,
     example: `<p><strong>Example:</strong> title <em>Free GPA Calculator</em>, canonical <code>https://example.com/gpa/</code>, description <em>Calculate weighted GPA from your grades and credits in seconds, privately in your browser.</em> produces title, description, canonical, robots, keywords, Open Graph, Twitter Card and WebPage JSON-LD tags ready to paste inside <code>&lt;head&gt;</code>.</p>`,
@@ -352,7 +352,7 @@ module.exports = {
         <div class="field"><label for="sm-priority">Priority</label><input id="sm-priority" type="number" min="0" max="1" step="0.1" value="0.5"></div>
       </div>
       <label class="checkbox-row"><input type="checkbox" id="sm-alternate" checked> Include hreflang x-default alternate for each URL</label>
-      <div class="form-actions"><button class="btn btn-primary" type="submit">Generate sitemap.xml</button><button class="btn btn-secondary" type="button" id="sm-copy">Copy XML</button></div>`,
+      <div class="form-actions"><button class="btn btn-primary" type="submit">Generate sitemap.xml</button><button class="btn btn-secondary" type="button" id="sm-copy">Copy XML</button><button class="btn btn-secondary" type="button" id="sm-download">Download sitemap.xml</button></div>`,
     formula: `<p>The output uses <code>http://www.sitemaps.org/schemas/sitemap/0.9</code>, <code>&lt;url&gt;</code>, <code>&lt;loc&gt;</code>, optional <code>&lt;lastmod&gt;</code>, <code>&lt;changefreq&gt;</code>, <code>&lt;priority&gt;</code>, and <code>xmlns:xhtml</code> hreflang alternates.</p>
       <p>URLs are XML-escaped. Duplicate URLs are removed after normalisation. Priority is clamped to 0.0-1.0. A sitemap helps discovery; it does not force indexing or guarantee traffic.</p>`,
     example: `<p><strong>Example:</strong> base <code>https://example.com</code> with <code>/</code>, <code>/about/</code>, <code>/tools/</code> produces three <code>&lt;url&gt;</code> entries under <code>https://example.com</code>. Save as <code>sitemap.xml</code> at the site root.</p>`,

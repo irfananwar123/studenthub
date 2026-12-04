@@ -95,10 +95,23 @@
     if (SH.usage && SH.usage.record) SH.usage.record('result', { tool: 'sitemap-xml-generator' });
   }
 
+  function downloadFile(filename, text, mime) {
+    var blob = new Blob([text], { type: mime });
+    var url = URL.createObjectURL(blob);
+    var link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(function () { URL.revokeObjectURL(url); }, 0);
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     T.init('sitemap-xml-generator');
     var form = document.getElementById('sitemap-xml-generator-form');
     var copyButton = document.getElementById('sm-copy');
+    var downloadButton = document.getElementById('sm-download');
 
     function run() {
       try {
@@ -116,6 +129,11 @@
     copyButton.addEventListener('click', function () {
       var output = document.querySelector('.seo-output');
       T.copyText(output ? output.textContent : '', copyButton);
+    });
+
+    downloadButton.addEventListener('click', function () {
+      var output = document.querySelector('.seo-output');
+      if (output && output.textContent) downloadFile('sitemap.xml', output.textContent, 'application/xml;charset=utf-8');
     });
   });
 })();

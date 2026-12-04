@@ -134,6 +134,23 @@
     if (SH.usage && SH.usage.record) SH.usage.record('result', { tool: 'readability-analyzer' });
   }
 
+  function reportText(a) {
+    return [
+      'Readability report',
+      'Reading ease: ' + T.fmt(a.readingEase, 1) + ' / 100 (' + a.band + ')',
+      'Grade level: ' + T.fmt(a.gradeLevel, 1),
+      'Words: ' + a.words,
+      'Sentences: ' + a.sentences,
+      'Average sentence length: ' + T.fmt(a.wordsPerSentence, 1) + ' words',
+      'Average syllables per word: ' + T.fmt(a.syllablesPerWord, 2),
+      'Complex words: ' + a.complexWords + ' (' + T.fmt(a.complexShare, 1) + '%)',
+      'Reading time: ' + T.fmt(a.readingMinutes, 1) + ' minutes',
+      '',
+      'Revision suggestions:',
+      a.suggestions.map(function (s) { return '- ' + s; }).join('\n')
+    ].join('\n');
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     T.init('readability-analyzer');
 
@@ -141,6 +158,8 @@
     var text = document.getElementById('ra-text');
     var result = document.getElementById('result');
     var sampleButton = document.getElementById('ra-sample');
+    var copyButton = document.getElementById('ra-copy');
+    var lastAnalysis = null;
 
     function run() {
       var analysis = analyze(text.value);
@@ -148,6 +167,7 @@
         T.error(result, 'Enter at least one word in a complete sentence. Longer samples give a more reliable readability estimate.');
         return;
       }
+      lastAnalysis = analysis;
       renderAdvanced(result, analysis);
     }
 
@@ -161,7 +181,13 @@
       run();
     });
 
+    copyButton.addEventListener('click', function () {
+      if (!lastAnalysis) run();
+      if (lastAnalysis) T.copyText(reportText(lastAnalysis), copyButton);
+    });
+
     form.addEventListener('reset', function () {
+      lastAnalysis = null;
       window.setTimeout(function () {
         result.textContent = '';
         result.hidden = false;

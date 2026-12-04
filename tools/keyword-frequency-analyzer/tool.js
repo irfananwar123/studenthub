@@ -141,6 +141,44 @@
     if (SH.usage && SH.usage.record) SH.usage.record('result', { tool: 'keyword-frequency-analyzer' });
   }
 
+  function csvCell(value) {
+    return '"' + String(value == null ? '' : value).replace(/"/g, '""') + '"';
+  }
+
+  function csvFor(a) {
+    return ['Word', 'Count', 'Share'].map(csvCell).join(',') + '\n' + a.topWords.map(function (item) {
+      return [item.word, item.count, item.share.toFixed(1)].map(csvCell).join(',');
+    }).join('\n') + '\n';
+  }
+
+  function reportText(a) {
+    return [
+      'Keyword frequency report',
+      'Total words: ' + a.totalWords,
+      'Considered words: ' + a.consideredWords,
+      'Unique words: ' + a.uniqueWords,
+      'Repeated words: ' + a.repeatedWords,
+      'Hapax words: ' + a.hapaxWords,
+      'Keyword occurrences: ' + a.keywordOccurrences,
+      'Keyword density: ' + T.fmt(a.keywordDensity, 2) + '%',
+      '',
+      'Ranked words:',
+      a.topWords.map(function (item) { return item.word + ',' + item.count + ',' + T.fmt(item.share, 1) + '%'; }).join('\n')
+    ].join('\n');
+  }
+
+  function downloadCsv(filename, text) {
+    var blob = new Blob([text], { type: 'text/csv;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(function () { URL.revokeObjectURL(url); }, 0);
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     T.init('keyword-frequency-analyzer');
 
@@ -151,6 +189,9 @@
     var limitInput = document.getElementById('kfa-limit');
     var result = document.getElementById('result');
     var sampleButton = document.getElementById('kfa-sample');
+    var copyButton = document.getElementById('kfa-copy');
+    var csvButton = document.getElementById('kfa-csv');
+    var lastAnalysis = null;
 
     function readLimit() {
       var value = Number(limitInput.value);
@@ -164,6 +205,7 @@
         T.error(result, 'Enter at least one word. Longer samples make frequency and density more reliable.');
         return;
       }
+      lastAnalysis = analysis;
       renderAdvanced(result, analysis, readLimit());
     }
 
@@ -177,7 +219,18 @@
       run();
     });
 
+    copyButton.addEventListener('click', function () {
+      if (!lastAnalysis) run();
+      if (lastAnalysis) T.copyText(reportText(lastAnalysis), copyButton);
+    });
+
+    csvButton.addEventListener('click', function () {
+      if (!lastAnalysis) run();
+      if (lastAnalysis) downloadCsv('keyword-frequency.csv', csvFor(lastAnalysis));
+    });
+
     form.addEventListener('reset', function () {
+      lastAnalysis = null;
       window.setTimeout(function () {
         result.textContent = '';
         result.hidden = false;

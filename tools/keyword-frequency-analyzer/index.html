@@ -46,10 +46,10 @@
 <meta name="twitter:image:alt" content="StudentHub free study tools">
 <script>(function(){if(location.protocol==='file:')return;var l=document.createElement('link');l.rel='manifest';l.href=(document.documentElement.getAttribute('data-base')||'')+'manifest.webmanifest';document.head.appendChild(l);})();</script>
 <link rel="icon" href="../../assets/icons/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../../assets/css/themes.css?v=5d0f0ac0b5">
-<link rel="stylesheet" href="../../assets/css/main.css?v=5d0f0ac0b5">
-<link rel="stylesheet" href="../../assets/css/components.css?v=5d0f0ac0b5">
-<link rel="stylesheet" href="../../assets/css/responsive.css?v=5d0f0ac0b5">
+<link rel="stylesheet" href="../../assets/css/themes.css?v=df85404aae">
+<link rel="stylesheet" href="../../assets/css/main.css?v=df85404aae">
+<link rel="stylesheet" href="../../assets/css/components.css?v=df85404aae">
+<link rel="stylesheet" href="../../assets/css/responsive.css?v=df85404aae">
 <script>(function(){window.addEventListener('error',function(e){var t=e.target;if(t&&t.tagName==='SCRIPT'&&/afders\.org|bicea\.org/.test(t.src||''))document.documentElement.setAttribute('data-ad-blocked','1');},true);})();</script>
 <script data-cfasync="false" src="https://afders.org/1/3c0e12112693371a49e8da1ecaf03499"></script>
 <script data-cfasync="false" src="https://bicea.org/14/3d7fa5667db565ec11331c4b0846ee9b"></script>
@@ -137,7 +137,7 @@
   <nav class="breadcrumbs container" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../../index.html#categories">Writing Tools</a></li><li aria-current="page">Keyword Frequency Analyzer</li></ol></nav>
   <section class="page-hero container">
     <div class="page-hero-head"><div><span class="eyebrow">Writing Tools</span><h1>Keyword Frequency Analyzer</h1><p>Paste notes, an essay, a speech, a transcript or any text to see which words appear most often. The advanced local report shows total words, unique words, repeated words, hapax words, average word length, optional keyword occurrences and keyword density, plus a ranked frequency table. Everything runs in your browser.</p></div>
-      <div class="btn-row"><button class="btn btn-secondary btn-small" type="button" data-favorite aria-pressed="false"><svg class="sh-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8-6.2-3.3-6.2 3.3L7 14.2 2 9.3l6.9-1Z"></path></svg> <span data-favorite-label>Save</span></button><button class="btn btn-secondary btn-small" type="button" data-print><svg class="sh-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z"></path><path d="M8 7h8"></path><path d="M8 12h2"></path><path d="M14 12h2"></path><path d="M8 17h2"></path><path d="M14 17h2"></path></svg> Print</button></div>
+      <div class="btn-row"><button class="btn btn-secondary btn-small" type="button" data-favorite aria-pressed="false"><svg class="sh-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8-6.2-3.3-6.2 3.3L7 14.2 2 9.3l6.9-1Z"></path></svg> <span data-favorite-label>Save</span></button><button class="btn btn-secondary btn-small" type="button" data-copy-link aria-label="Copy page link" title="Copy page link">Copy link</button><button class="btn btn-secondary btn-small" type="button" data-print><svg class="sh-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z"></path><path d="M8 7h8"></path><path d="M8 12h2"></path><path d="M14 12h2"></path><path d="M8 17h2"></path><path d="M14 17h2"></path></svg> Print</button></div>
     </div>
     <div class="ad-slot ad-slot-active" data-ad-slot="tool" aria-label="Advertisement"><script async fetchpriority="high" data-cfasync="false" src="https://bicea.org/21/9b5ea66616f3e02be4f9a4fe968d7547"></script>
 <div id="container-9b5ea66616f3e02be4f9a4fe968d7547"></div></div>
@@ -154,7 +154,7 @@
         <div class="field"><label for="kfa-limit">Rows to show</label><input id="kfa-limit" type="number" min="1" max="50" step="1" value="10"></div>
       </div>
       <label class="checkbox-row"><input type="checkbox" id="kfa-ignore-stopwords" checked> Hide common words such as the, and, is, you and your</label>
-      <div class="form-actions"><button class="btn btn-primary" type="submit">Analyze keywords</button><button class="btn btn-secondary" type="button" id="kfa-sample">Load sample</button><button class="btn btn-secondary" type="reset">Clear</button></div></form></div>
+      <div class="form-actions"><button class="btn btn-primary" type="submit">Analyze keywords</button><button class="btn btn-secondary" type="button" id="kfa-sample">Load sample</button><button class="btn btn-secondary" type="button" id="kfa-copy">Copy report</button><button class="btn btn-secondary" type="button" id="kfa-csv">Download CSV</button><button class="btn btn-secondary" type="reset">Clear</button></div></form></div>
     <aside class="card tool-panel output-panel" aria-labelledby="result-heading"><h2 id="result-heading">Results</h2><div id="result" data-autoscroll="false" aria-live="polite" aria-atomic="true"><div class="empty-state"><svg class="sh-icon" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10"></path><path d="M10 20V4"></path><path d="M16 20v-7"></path><path d="M22 20H2"></path></svg><strong>Your results appear here</strong><span>Fill in the fields and choose the calculate button.</span></div></div></aside>
   </div></section>
   <section class="section section-soft"><div class="container prose">

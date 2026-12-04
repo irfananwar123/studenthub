@@ -758,7 +758,7 @@
       sampleVariance: sampleVar === null ? null : round(sampleVar, 4),
       sampleDeviation: sampleVar === null ? null : round(Math.sqrt(sampleVar), 4)
     };
-  }
+  } 
 
   function centralTendency(values) {
     var list = Array.isArray(values) || typeof values === 'string' ? parseNumberList(values) : values;
@@ -896,7 +896,7 @@
         return op === '-' ? -value : value;
       }
       return parsePower();
-    }
+    } 
     function parsePower() {
       var value = parsePostfix();
       if (peek() && peek().type === 'op' && peek().value === '^') {

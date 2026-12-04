@@ -1494,6 +1494,29 @@ body[data-advanced="true"] .advanced-panel,
 .readability-suggestions { margin: 0; padding-left: 1.15rem; color: var(--text-soft); }
 .readability-suggestions li { margin: .35rem 0; }
 
+/* Advanced UI v2: denser but calmer dashboards, stronger scan hierarchy,
+   reduced decorative noise. Only advanced pages opt in; all tokens remain
+   Light/White/Dark/Auto aware and no existing pages are restyled. */
+body[data-ui-advanced="true"] .advanced-panel,
+body[data-ui-advanced="true"] .advanced-hub-hero,
+body[data-ui-advanced="true"] .advanced-window,
+body[data-ui-advanced="true"] .advanced-card,
+body[data-ui-advanced="true"] .advanced-stat-strip,
+body[data-ui-advanced="true"] .local-pulse {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  background-image: none;
+}
+body[data-ui-advanced="true"] .advanced-card { background: var(--surface); padding: 1.25rem; }
+body[data-ui-advanced="true"] .advanced-card::after { display: none; }
+body[data-ui-advanced="true"] .advanced-card::before { height: 3px; background: var(--card-accent); }
+body[data-ui-advanced="true"] .advanced-card:hover { transform: translateY(-3px); border-color: var(--card-accent); box-shadow: var(--shadow-md); }
+body[data-ui-advanced="true"] .advanced-stat-strip { background: var(--surface-raised); }
+body[data-ui-advanced="true"] .advanced-toolbar { border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); padding: .85rem; }
+body[data-ui-advanced="true"] .dashboard-grid .stat { background: var(--surface); border: 1px solid var(--border); box-shadow: none; }
+body[data-ui-advanced="true"] .tool-layout-single { gap: 1.25rem; }
+
 .frequency-table-wrap { overflow-x: auto; margin-top: .7rem; border: 1px solid var(--border); border-radius: 12px; }
 .frequency-table { width: 100%; border-collapse: collapse; font-size: .84rem; }
 .frequency-table th, .frequency-table td { padding: .55rem .7rem; border-bottom: 1px solid var(--border); text-align: left; }

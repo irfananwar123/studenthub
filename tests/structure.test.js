@@ -277,7 +277,7 @@ test('live usage strip is on-device only and ships on every page', () => {
 test('tool pages contain instructions, formulas, FAQs, related links and structured data', () => {
   IDS.forEach(id => {
     const html = read(`tools/${id}/index.html`);
-    ['How the calculation works', 'Worked example', 'How to use this page', 'Frequently asked questions', 'Related tools', 'BreadcrumbList', 'WebPage', 'SoftwareApplication', 'FAQPage', 'data-favorite', 'id="result"', 'data-ad-slot="tool"'].forEach(needle => {
+    ['How the calculation works', 'Worked example', 'How to use this page', 'Frequently asked questions', 'Related tools', 'BreadcrumbList', 'WebPage', 'SoftwareApplication', 'FAQPage', 'data-favorite', 'data-copy-link', 'id="result"', 'data-ad-slot="tool"'].forEach(needle => {
       assert.ok(html.includes(needle), `${id}: ${needle}`);
     });
   });
@@ -297,11 +297,12 @@ test('advanced hub ships a working filterable dashboard directory', () => {
     assert.ok(root.includes(`data-tool-id="${id}"`), `${id}: featured on hub`);
     assert.ok(nested.includes(`href="../tools/${id}/index.html"`), `${id}: crawlable link from nested copy`);
     assert.ok(read(`tools/${id}/index.html`).includes('data-advanced="true"'), `${id}: premium dashboard layout`);
+    assert.ok(read(`tools/${id}/index.html`).includes('data-ui-advanced="true"'), `${id}: advanced UI v2`);
   });
   ['data-advanced-filter="all"', 'data-advanced-filter="study-planning"', 'data-advanced-filter="academic-calculators"',
     'data-advanced-filter="learning-tools"', 'Search 21 dashboards',
     'id="advanced-search"', 'id="advanced-sort"', 'id="advanced-clear"', 'id="advanced-grid"', 'id="advanced-status"', 'id="advanced-skeleton"',
-    'id="local-pulse"', 'data-pulse-value="activeToday"', 'data-pulse-value="activeWeek"',
+    'id="local-pulse"', 'data-pulse-value="activeToday"', 'data-pulse-value="activeWeek"', 'data-ui-advanced="true"',
     'data-pulse-value="sessions"', 'data-pulse-value="streak"', 'class="advanced-new"',
     'data-ad-slot="advanced"', 'src="../assets/js/advanced.js"'].forEach(needle => {
     assert.ok(nested.includes(needle), `advanced hub: ${needle}`);

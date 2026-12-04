@@ -10,6 +10,11 @@
     document.querySelectorAll('[data-print]').forEach(function (btn) {
       btn.addEventListener('click', function () { window.print(); });
     });
+    document.querySelectorAll('[data-copy-link]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        if (SH.tool && SH.tool.copyText) SH.tool.copyText(global.location.href, btn);
+      });
+    });
     document.querySelectorAll('[data-reload]').forEach(function (btn) {
       btn.addEventListener('click', function () { window.location.reload(); });
     });

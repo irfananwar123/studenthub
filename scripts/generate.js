@@ -353,7 +353,7 @@ function toolPage(t) {
   <nav class="breadcrumbs container" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li>${advanced ? '<li><a href="/advanced/">Advanced</a></li>' : ''}<li><a href="/#categories">${t.category}</a></li><li aria-current="page">${t.name}</li></ol></nav>
   <section class="page-hero container${advanced ? ' advanced-hero' : ''}">
     <div class="page-hero-head"><div><span class="eyebrow">${advanced ? 'Advanced dashboard' : t.category}</span><h1>${c.h1}</h1><p>${c.intro}</p></div>
-      <div class="btn-row"><button class="btn btn-secondary btn-small" type="button" data-favorite aria-pressed="false">${icon('star', 16)} <span data-favorite-label>Save</span></button><button class="btn btn-secondary btn-small" type="button" data-print>${icon('print', 16)} Print</button></div>
+      <div class="btn-row"><button class="btn btn-secondary btn-small" type="button" data-favorite aria-pressed="false">${icon('star', 16)} <span data-favorite-label>Save</span></button><button class="btn btn-secondary btn-small" type="button" data-copy-link aria-label="Copy page link" title="Copy page link">Copy link</button><button class="btn btn-secondary btn-small" type="button" data-print>${icon('print', 16)} Print</button></div>
     </div>
     ${adSlot('tool', ADS.enabled)}
   </section>
@@ -374,7 +374,7 @@ function toolPage(t) {
     title: `${c.seoTitle} | StudentHub`, desc: c.desc,
     keywords, path: url, ld: [breadcrumb, webPage, softwareApplication, faqPage],
     subject: t.category, category: t.category, classification: 'Student tools', abstract: c.desc,
-    bodyAttrs: `data-page="tool" data-tool-id="${t.id}"${advanced ? ' data-advanced="true"' : ''}`, body,
+    bodyAttrs: `data-page="tool" data-tool-id="${t.id}"${advanced ? ' data-advanced="true" data-ui-advanced="true"' : ''}`, body,
     scripts: `<script src="/tools/${t.id}/tool.js" defer></script>`
   });
 }
@@ -731,6 +731,7 @@ function advancedPage() {
     desc: 'Explore twenty-one advanced StudentHub dashboards for grade trends, semester risk, study load, active time, planning, retention, focus and exam briefs.',
     keywords: 'advanced study dashboards, grade trend analyzer, weekly study scheduler, memory retention forecaster, focus quality score, exam day brief, study time analytics, free student tools',
     path: '/advanced/', body,
+    bodyAttrs: 'data-page="advanced" data-advanced="true" data-ui-advanced="true"',
     scripts: '<script src="/assets/js/advanced.js" defer></script>'
   });
 }

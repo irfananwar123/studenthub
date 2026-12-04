@@ -166,10 +166,23 @@
     if (SH.usage && SH.usage.record) SH.usage.record('result', { tool: 'seo-meta-tag-generator' });
   }
 
+  function downloadFile(filename, text, mime) {
+    var blob = new Blob([text], { type: mime });
+    var url = URL.createObjectURL(blob);
+    var link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(function () { URL.revokeObjectURL(url); }, 0);
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     T.init('seo-meta-tag-generator');
     var form = document.getElementById('seo-meta-tag-generator-form');
     var copyButton = document.getElementById('seo-copy');
+    var downloadButton = document.getElementById('seo-download');
 
     function run() {
       render(generateTags());
@@ -183,6 +196,11 @@
     copyButton.addEventListener('click', function () {
       var output = document.querySelector('.seo-output');
       T.copyText(output ? output.textContent : '', copyButton);
+    });
+
+    downloadButton.addEventListener('click', function () {
+      var output = document.querySelector('.seo-output');
+      if (output && output.textContent) downloadFile('seo-tags.html', output.textContent, 'text/html;charset=utf-8');
     });
   });
 })();
