@@ -14,6 +14,23 @@
     var shifted = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
     return shifted.toISOString().slice(0, 10);
   }
+  /* Local streak helper so the usage strip does not depend on the large
+     calculation bundle, which is now loaded only where a tool needs it. */
+  function currentStreak(keys, todayKey) {
+    var counts = {};
+    (Array.isArray(keys) ? keys : []).forEach(function (key) {
+      if (typeof key === 'string' && key.length >= 10) counts[key.slice(0, 10)] = true;
+    });
+    var cursor = new Date(todayKey + 'T00:00:00');
+    if (!isFinite(cursor.getTime())) return 0;
+    if (!counts[localDay(cursor)]) cursor = new Date(cursor.getTime() - 86400000);
+    var current = 0;
+    while (counts[localDay(cursor)]) {
+      current++;
+      cursor = new Date(cursor.getTime() - 86400000);
+    }
+    return current;
+  }
   function read() {
     try {
       var value = SH.storage.prefs.get(KEY, []);
@@ -75,7 +92,7 @@
   }
   function update() {
     var id = ++sequence;
-    if (!bar || !global.SHC || !SH.storage) return;
+    if (!bar || !SH.storage) return;
     var now = new Date();
     var today = localDay(now);
     var weekStart = now.getTime() - 7 * 86400000;
@@ -114,7 +131,7 @@
           if (Object.prototype.hasOwnProperty.call(spark, habitDay)) spark[habitDay]++;
         }
       });
-      var streak = global.SHC.streakStats(Object.keys(daySet), today).current;
+      var streak = currentStreak(Object.keys(daySet), today);
       set('actions', String(todayCount));
       set('minutes', Math.round(todayMinutes) + 'm');
       set('streak', streak + 'd');

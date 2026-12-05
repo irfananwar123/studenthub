@@ -118,7 +118,8 @@ test('global SEO ships keywords, hreflang, keyword copy and richer home data', (
   assert.ok(home.includes('Built for students everywhere'), 'worldwide section heading');
   assert.ok(home.includes('The interface is in English'), 'honest English-first language note');
   assert.ok(home.includes('appearance-studio'), 'appearance studio section');
-  ['class="container home-metrics"', '>Free tools<', '>Categories<', '>Advanced dashboards<', '>Accounts needed<'].forEach(needle => {
+  ['class="container home-metrics"', '>Free tools<', '>Categories<', '>Advanced dashboards<', '>Accounts needed<',
+    'class="container home-speed"', 'No framework', 'Instant search', 'Cached offline', 'Runs locally'].forEach(needle => {
     assert.ok(home.includes(needle), `homepage metric band: ${needle}`);
   });
   PAGES.forEach(page => {
@@ -202,12 +203,42 @@ test('global scroll, reveal, sticky, palette and quick-bar UI ships on every pag
     assert.ok(mainCss.includes(needle), `main.css: ${needle}`);
   });
   ['command-palette', 'palette-backdrop', 'palette-panel', 'palette-results', 'quick-bar', 'back-to-top',
-    'home-metrics', 'home-metric', 'tool-glance', 'font-weight: 900'].forEach(needle => {
+    'home-metrics', 'home-metric', 'home-speed', 'home-speed-item', 'result-actions',
+    'tool-glance', 'font-weight: 900'].forEach(needle => {
     assert.ok(componentsCss.includes(needle), `components.css: ${needle}`);
+  });
+  assert.ok(uiJs.includes('recentPaletteItems') && uiJs.includes('Recent · '), 'global-ui.js: recent tools in palette');
+  const navJs = read('assets/js/navigation.js');
+  ['prefetch', 'pointerover', 'pointerdown', 'focusin', 'saveData', 'effectiveType'].forEach(needle => {
+    assert.ok(navJs.includes(needle), `navigation.js: ${needle}`);
   });
   assert.ok(mainCss.includes('font-weight: 900'), 'main.css: bold display headings');
   assert.ok(responsiveCss.includes('.quick-bar { display: grid; }'), 'responsive.css: mobile quick bar');
   assert.ok(responsiveCss.includes('prefers-reduced-motion') || mainCss.includes('prefers-reduced-motion'), 'reduced motion support');
+});
+
+test('heavy tool scripts load only where they are needed', () => {
+  IDS.forEach(id => {
+    const html = read(`tools/${id}/index.html`);
+    assert.ok(html.includes('assets/js/calculations.js'), `${id}: calculations bundle`);
+    assert.ok(html.includes('assets/js/tool-base.js'), `${id}: form helpers`);
+  });
+  const lightPages = ['index.html', 'advanced.html', 'about.html', 'privacy-policy.html', 'terms.html',
+    'offline.html', '404.html', 'articles/study-tips/index.html', 'articles/exam-preparation/index.html'];
+  lightPages.forEach(page => {
+    const html = read(page);
+    assert.ok(!html.includes('assets/js/tool-base.js'), `${page}: no form helpers`);
+    if (page !== 'advanced.html') assert.ok(!html.includes('assets/js/calculations.js'), `${page}: no calculation bundle`);
+  });
+  assert.ok(read('advanced.html').includes('assets/js/calculations.js'), 'advanced local pulse needs the calculation bundle');
+  ['contact.html', 'workspace.html'].forEach(page => {
+    const html = read(page);
+    assert.ok(html.includes('assets/js/tool-base.js'), `${page}: clipboard helpers`);
+    assert.ok(!html.includes('assets/js/calculations.js'), `${page}: no calculation bundle`);
+  });
+  assert.ok(read('assets/js/tool-base.js').includes('result-actions'), 'tool-base ships a copy-result action');
+  assert.ok(read('assets/js/usage.js').includes('currentStreak'), 'usage strip computes its own local streak');
+  assert.ok(!read('assets/js/usage.js').includes('global.SHC'), 'usage strip no longer depends on the calculation bundle');
 });
 
 test('homepage directory deck ships working filters, sorting and view controls', () => {
@@ -242,7 +273,7 @@ test('homepage directory deck ships working filters, sorting and view controls',
 test('live usage strip is on-device only and ships on every page', () => {
   const usageJs = read('assets/js/usage.js');
   ['usageEvents', "SH.storage.prefs.get(KEY", "SH.storage.all('sessions')", "SH.storage.all('tasks')",
-    "streakStats", "record('view')", 'data-usage-spark', 'setInterval(update, 30000)'].forEach(needle => {
+    "currentStreak", "record('view')", 'data-usage-spark', 'setInterval(update, 30000)'].forEach(needle => {
     assert.ok(usageJs.includes(needle), `usage.js: ${needle}`);
   });
   assert.ok(!/(fetch|XMLHttpRequest|sendBeacon)\s*\(/.test(usageJs), 'usage.js makes no network calls');

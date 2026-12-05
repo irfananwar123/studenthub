@@ -36,6 +36,23 @@
       card.appendChild(dl);
     }
     if (note) card.appendChild(SH.el('p', { class: 'result-note', text: note }));
+    if (rows && rows.length && tone !== 'error') {
+      var actions = SH.el('div', { class: 'result-actions' });
+      var copy = SH.el('button', { class: 'btn btn-secondary btn-small', type: 'button', text: 'Copy result' });
+      copy.addEventListener('click', function () {
+        var lines = [];
+        if (title) lines.push(title);
+        rows.forEach(function (row) {
+          if (!row) return;
+          if (row.heading) lines.push('\n' + row.heading);
+          else lines.push(row.label + ': ' + row.value);
+        });
+        if (note) lines.push('', note);
+        copyText(lines.join('\n'), copy);
+      });
+      actions.appendChild(copy);
+      card.appendChild(actions);
+    }
     box.appendChild(card);
     if (box.scrollIntoView && box.dataset.autoscroll === 'true') box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }

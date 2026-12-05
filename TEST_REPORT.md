@@ -7,8 +7,8 @@ Environment: Windows, Node.js v26.13.0, Python 3.14, headless Google Chrome via 
 
 | Command | Result |
 | --- | --- |
-| `node --test tests` | **59/59 passed** |
-| `node tests/browser-smoke.js` | **136/136 passed** |
+| `node --test tests` | **60/60 passed** |
+| `node tests/browser-smoke.js` | **138/138 passed** |
 | Cache-busted live production verification | **26/26 passed** |
 
 ### Unit tests (45 suites)
@@ -78,7 +78,7 @@ Independent calculation checks compare output against separately calculated expe
 - Shipped JavaScript contains no `eval`, no `innerHTML` assignments, no network calls and no configured secrets; every file passes `node --check`.
 - All five approved ad tags are emitted as static parse-time HTML (pop-under and social bar in `<head>`, exact native snippet before its container, inline `atOptions` plus banner script, sponsored footer link). Every generated page has active head tags, a slot and a footer link; there is no ad-free page or URL off switch. `ads.js` holds the same URLs but never injects duplicate scripts. The privacy policy discloses every network, and no unrelated ad-network tags are present.
 
-### Real-browser smoke tests (136 checks)
+### Real-browser smoke tests (138 checks)
 
 Each test navigates to the actual page in headless Chrome, fills real controls, submits and reads the result:
 
@@ -155,6 +155,8 @@ No JavaScript console exceptions were observed in any passing check.
 - **Matrix Calculator** (`/tools/matrix-calculator/`, 78th tool), **Probability Calculator** (`/tools/probability-calculator/`, 79th tool) and **Ohm's Law Calculator** (`/tools/ohms-law-calculator/`, 80th tool) were added as local-only **Academic Calculators** with `data-ui-advanced="true"` report surfaces. Matrix Calculator handles 2x2/3x3 addition, subtraction, multiplication, determinant, inverse, transpose and scalar multiplication, with a copied report and a clear singular-matrix message. Probability Calculator returns union, intersection, complement, exactly-one, neither and conditional probabilities, plus optional `nCr`/`nPr`, and rejects impossible intersections or unions. Ohm's Law Calculator solves voltage, current, resistance and power from any two supplied values and warns when a third or fourth supplied value is inconsistent. No network, external library, account, saved data, or automatic upload is used. Counts moved to 80 tools, 93 pages, 21 dashboards, six New badges, 42 hub links and 90 sitemap URLs. All three have real-browser checks.
 
 - **Bold typography and interface pass**: the shared type scale now uses heavier display weights (900/850/800 headings, 800+ buttons, labels, metrics and badges) and a 450 body weight, so headings, navigation, cards, results, tables and the footer read more clearly. The homepage gains a static four-metric “at a glance” band (tools, categories, advanced dashboards, accounts needed). Every tool page gains a `tool-glance` jump rail linking to `#use-tool`, `#how-it-works`, `#worked-example` and `#faq`, plus “Runs locally” and “No sign-up” chips. These are static, keyboard-friendly, wrap on phones and live in the existing `main.css` and `components.css`; no fifth stylesheet, library or network call was added, and Light, White, Dark and Auto keep their palettes. Verification passed with `node scripts/generate.js`, `node --test tests` (59/59), `node --test tests/structure.test.js` (14/14) and `node tests/browser-smoke.js` (136/136), with no horizontal overflow on 93 pages.
+
+- **Faster loading and advanced quick actions**: the heavy `calculations.js` bundle and `tool-base.js` form helpers now load only on pages that use them. Tool pages and the Advanced hub still load the calculation bundle; Contact and Workspace load the clipboard helpers; the homepage, articles and remaining static pages skip roughly 85 KB of JavaScript. The usage strip now computes its own local streak instead of depending on the large bundle. Same-origin pages are warmed on hover, keyboard focus or touch press (`navigation.js`), with `saveData` and 2G connections excluded. Additional features: the command palette shows up to three recently used tools before search, every generated result card gains a one-click **Copy result** action, and the homepage adds a “No framework · Instant search · Cached offline · Runs locally” strip beside the metric band. Verification passed with `node scripts/generate.js`, `node --test tests` (60/60), `node --test tests/structure.test.js` (15/15) and `node tests/browser-smoke.js` (138/138), with no horizontal overflow on 93 pages and no new stylesheets, libraries or build dependencies.
 
 - **More labelled ad placements**: every tool page now carries a second, lazy-loaded first-party sponsor slot below the instruction section, and every article page carries a matching sponsor slot. These use the existing local sponsor creatives and `rel="sponsored"` links, so the change adds clearly labelled impression opportunities without inventing ad tags, duplicating native container IDs or adding new network scripts. Revenue still depends on advertiser demand, viewability, geography and traffic; placement changes cannot guarantee a higher CPM or more visits.
 

@@ -41,6 +41,54 @@
     });
     var year = document.querySelector('[data-current-year]');
     if (year) year.textContent = String(new Date().getFullYear());
+    warmLinks();
   }
+
+  /* Warm the cache for same-origin pages the student is about to open.
+     Hover, keyboard focus and touch press are all covered, and slow or
+     data-saving connections are left alone. No study data is sent. */
+  function warmLinks() {
+    if (!global.location || global.location.protocol === 'file:') return;
+    var conn = global.navigator && (global.navigator.connection || global.navigator.mozConnection || global.navigator.webkitConnection);
+    if (conn && (conn.saveData || /(^|-)2g$/.test(conn.effectiveType || ''))) return;
+    var seen = {};
+    var count = 0;
+
+    function canWarm(link) {
+      if (!link || link.target === '_blank' || link.hasAttribute('download') || count >= 12) return null;
+      var href = link.getAttribute('href');
+      if (!href || href.charAt(0) === '#' || /^(mailto:|tel:|javascript:)/i.test(href)) return null;
+      var url;
+      try { url = new URL(href, global.location.href); } catch (err) { return null; }
+      if (url.origin !== global.location.origin) return null;
+      if (url.pathname === global.location.pathname && url.search === global.location.search) return null;
+      if (!/(\/|\.html?)$/i.test(url.pathname)) return null;
+      if (seen[url.pathname]) return null;
+      seen[url.pathname] = true;
+      return url;
+    }
+
+    function warm(url) {
+      if (!url) return;
+      count++;
+      var hint = document.createElement('link');
+      hint.rel = 'prefetch';
+      hint.as = 'document';
+      hint.href = url.href;
+      document.head.appendChild(hint);
+    }
+
+    function onIntent(event) {
+      var target = event.target;
+      if (!target || typeof target.closest !== 'function') return;
+      var link = target.closest('a[href]');
+      if (link) warm(canWarm(link));
+    }
+
+    document.addEventListener('pointerover', onIntent, { passive: true });
+    document.addEventListener('pointerdown', onIntent, { passive: true });
+    document.addEventListener('focusin', onIntent);
+  }
+
   SH.navigation = { init: init };
 })(window);

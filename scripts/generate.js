@@ -57,7 +57,7 @@ function adSlot(kind, on) {
    sponsor link. They remain static HTML: no duplicate network tags or IDs. */
 function sponsorSlot(kind, file, label, eager) {
   return `<div class="ad-slot ad-slot-active ad-slot-sponsor" data-ad-slot="${kind}" aria-label="Advertisement: ${label}">
-  <a class="ad-first-party" href="${ADS.smartlink}" target="_blank" rel="sponsored noopener noreferrer" aria-label="${label} (opens in a new tab)"><img src="${file}" width="468" height="60" alt="${label}" loading="${eager ? 'eager' : 'lazy'}"><span class="ad-fallback-label">Sponsored · Support StudentHub</span></a>
+  <a class="ad-first-party" href="${ADS.smartlink}" target="_blank" rel="sponsored noopener noreferrer" aria-label="${label} (opens in a new tab)"><img src="${file}" width="468" height="60" alt="${label}" loading="${eager ? 'eager' : 'lazy'}" decoding="async" fetchpriority="${eager ? 'high' : 'low'}"><span class="ad-fallback-label">Sponsored · Support StudentHub</span></a>
 </div>`;
 }
 function sponsoredLink(on) {
@@ -280,8 +280,15 @@ function footer(adsOn) {
     <div class="footer-bottom">${sponsoredLink(adsOn)}<span>© <span data-current-year>2026</span> StudentHub. All tools run locally in your browser.</span><span><a href="/sitemap.xml">Sitemap</a> · Built for students, everywhere.</span></div>
   </div></footer>`;
 }
-function scripts(extra) {
-  const base = ['core', 'storage', 'calculations', 'theme', 'navigation', 'search', 'tool-base', 'usage', 'active-time', 'pwa', 'ads', 'app', 'global-ui'];
+function scripts(extra, opts) {
+  opts = opts || {};
+  /* Only load the calculation bundle and form helpers where they are used.
+     Home, article and static pages skip about 85 KB of JavaScript. */
+  const base = ['core', 'storage'];
+  if (opts.calculations) base.push('calculations');
+  base.push('theme', 'navigation', 'search');
+  if (opts.toolBase) base.push('tool-base');
+  base.push('usage', 'active-time', 'pwa', 'ads', 'app', 'global-ui');
   return base.map(n => `<script src="/assets/js/${n}.js" defer></script>`).join('\n') + '\n' + (extra || '');
 }
 function shell(opts) {
@@ -295,7 +302,7 @@ ${usageBar()}
 ${globalUi()}
 ${opts.body}
 ${footer(ADS.enabled)}
-${scripts(opts.scripts)}
+${scripts(opts.scripts, opts)}
 </body>\n</html>\n`;
 }
 function toolCard(t) {
@@ -392,6 +399,7 @@ function toolPage(t) {
     keywords, path: url, ld: [breadcrumb, webPage, softwareApplication, faqPage],
     subject: t.category, category: t.category, classification: 'Student tools', abstract: c.desc,
     bodyAttrs: `data-page="tool" data-tool-id="${t.id}"${advanced ? ' data-advanced="true"' : ''}${advancedUI ? ' data-ui-advanced="true"' : ''}`, body,
+    calculations: true, toolBase: true,
     scripts: `<script src="/tools/${t.id}/tool.js" defer></script>`
   });
 }
@@ -478,6 +486,12 @@ function homepage() {
     <div class="home-metric"><strong>${cats.length}</strong><span>Categories</span></div>
     <div class="home-metric"><strong>${ADVANCED_IDS.length}</strong><span>Advanced dashboards</span></div>
     <div class="home-metric"><strong>0</strong><span>Accounts needed</span></div>
+  </div>
+  <div class="container home-speed" aria-label="Built for speed and privacy">
+    <span class="home-speed-item">${icon('spark', 14)} No framework</span>
+    <span class="home-speed-item">${icon('clock', 14)} Instant search</span>
+    <span class="home-speed-item">${icon('shield', 14)} Cached offline</span>
+    <span class="home-speed-item">${icon('check', 14)} Runs locally</span>
   </div>
 
   <div class="container">${sponsorSlot('home-top', '/assets/ads/sponsored-violet.svg', 'Sponsored: study smarter with StudentHub', true)}</div>
@@ -757,6 +771,7 @@ function advancedPage() {
     keywords: 'advanced study dashboards, grade trend analyzer, weekly study scheduler, memory retention forecaster, focus quality score, exam day brief, study time analytics, free student tools',
     path: '/advanced/', body,
     bodyAttrs: 'data-page="advanced" data-advanced="true" data-ui-advanced="true"',
+    calculations: true,
     scripts: '<script src="/assets/js/advanced.js" defer></script>'
   });
 }
@@ -822,7 +837,7 @@ const contactBody = `<main id="main"><nav class="breadcrumbs container" aria-lab
 </form></div>
 <aside class="card"><h2>Privacy note</h2><p>This form builds an email in your own mail application. Nothing is submitted to a StudentHub server, and no copy is kept here.</p><div class="notice">Before publishing, set <code>StudentHub.config.contactEmail</code> in <code>/assets/js/config.js</code> to your own address.</div><h3>Other useful pages</h3><div class="chip-list"><a href="/about/">About</a><a href="/privacy-policy/">Privacy policy</a><a href="/terms/">Terms</a></div></aside>
 </div></section></main>`;
-write('contact.html', staticPage({ title: 'Contact StudentHub — Bug Reports and Suggestions', desc: 'Send feedback or report a problem. The contact form opens your own email app and does not transmit data to StudentHub.', path: '/contact/', body: contactBody, scripts: '<script src="/assets/js/config.js" defer></script>\n<script src="/assets/js/contact.js" defer></script>' }));
+write('contact.html', staticPage({ title: 'Contact StudentHub — Bug Reports and Suggestions', desc: 'Send feedback or report a problem. The contact form opens your own email app and does not transmit data to StudentHub.', path: '/contact/', body: contactBody, toolBase: true, scripts: '<script src="/assets/js/config.js" defer></script>\n<script src="/assets/js/contact.js" defer></script>' }));
 
 const workspaceBody = `<main id="main"><nav class="breadcrumbs container" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li aria-current="page">My workspace</li></ol></nav>
 <section class="page-hero container"><span class="eyebrow">Local personal space</span><h1>My Workspace</h1><p>A private dashboard for your saved tools, study progress and local data. Everything here stays on this device.</p></section>
@@ -837,7 +852,7 @@ const workspaceBody = `<main id="main"><nav class="breadcrumbs container" aria-l
     <p class="field-hint" id="ws-status" role="status" aria-live="polite" style="margin-top:.8rem"></p>
   </div>
 </div></section></main>`;
-write('workspace.html', staticPage({ title: 'My Workspace — Private Study Dashboard | StudentHub', desc: 'View saved tools, study progress and local collections, and export, import or clear your StudentHub data.', path: '/workspace/', robots: 'noindex,follow', body: workspaceBody, scripts: '<script src="/assets/js/workspace.js" defer></script>' }));
+write('workspace.html', staticPage({ title: 'My Workspace — Private Study Dashboard | StudentHub', desc: 'View saved tools, study progress and local collections, and export, import or clear your StudentHub data.', path: '/workspace/', robots: 'noindex,follow', body: workspaceBody, toolBase: true, scripts: '<script src="/assets/js/workspace.js" defer></script>' }));
 
 const offlineBody = `<main id="main"><section class="page-hero container"><span class="eyebrow">Offline</span><h1>You are offline</h1><p>The page you requested is not available in this browser’s cache yet. Previously visited tools still work, and any data you saved locally is safe.</p><div class="btn-row"><a class="btn btn-primary" href="/">Go to the offline homepage</a><button class="btn btn-secondary" type="button" data-reload>Try again</button></div></section></main>`;
 write('offline.html', staticPage({ title: 'Offline — StudentHub', desc: 'StudentHub offline fallback page.', path: '/offline/', robots: 'noindex', body: offlineBody }));

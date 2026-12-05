@@ -132,6 +132,15 @@
     return words.every(function (word) { return hay.indexOf(word) !== -1; });
   }
 
+  function recentPaletteItems() {
+    if (!SH.storage || !SH.storage.prefs || !SH.storage.prefs.getRecentTools) return [];
+    return SH.storage.prefs.getRecentTools().slice(0, 3).map(function (id) {
+      var tool = SH.findTool(id);
+      if (!tool) return null;
+      return { name: tool.name, desc: 'Recent · ' + tool.category + ' · ' + tool.desc, href: SH.toolUrl(tool.id) };
+    }).filter(Boolean);
+  }
+
   function buildPaletteItems(query) {
     var words = String(query || '').trim().toLowerCase().split(/\s+/).filter(Boolean);
     var tools = SH.searchTools(words.join(' ')).slice(0, words.length ? 8 : 4).map(function (t) {
@@ -139,7 +148,13 @@
     });
     var pages = palettePages().filter(function (p) { return !words.length || matches(p, words); });
     var actions = paletteActions().filter(function (a) { return !words.length || matches(a, words); });
-    var results = tools.concat(pages);
+    var recent = words.length ? [] : recentPaletteItems();
+    var seen = {};
+    var results = recent.concat(tools, pages).filter(function (item) {
+      if (seen[item.href]) return false;
+      seen[item.href] = true;
+      return true;
+    });
     /* The empty palette keeps room for every quick action; a typed query stays
        focused on matching tools, pages and actions. */
     return words.length ? results.concat(actions).slice(0, 10) : results.slice(0, 8).concat(actions).slice(0, 8 + actions.length);
