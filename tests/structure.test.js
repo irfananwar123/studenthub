@@ -118,6 +118,9 @@ test('global SEO ships keywords, hreflang, keyword copy and richer home data', (
   assert.ok(home.includes('Built for students everywhere'), 'worldwide section heading');
   assert.ok(home.includes('The interface is in English'), 'honest English-first language note');
   assert.ok(home.includes('appearance-studio'), 'appearance studio section');
+  ['class="container home-metrics"', '>Free tools<', '>Categories<', '>Advanced dashboards<', '>Accounts needed<'].forEach(needle => {
+    assert.ok(home.includes(needle), `homepage metric band: ${needle}`);
+  });
   PAGES.forEach(page => {
     const html = read(page);
     assert.ok(html.includes('<meta name="keywords" content="'), `${page}: keywords meta`);
@@ -198,9 +201,11 @@ test('global scroll, reveal, sticky, palette and quick-bar UI ships on every pag
     'data-density="compact"', 'usage-spark'].forEach(needle => {
     assert.ok(mainCss.includes(needle), `main.css: ${needle}`);
   });
-  ['command-palette', 'palette-backdrop', 'palette-panel', 'palette-results', 'quick-bar', 'back-to-top'].forEach(needle => {
+  ['command-palette', 'palette-backdrop', 'palette-panel', 'palette-results', 'quick-bar', 'back-to-top',
+    'home-metrics', 'home-metric', 'tool-glance', 'font-weight: 900'].forEach(needle => {
     assert.ok(componentsCss.includes(needle), `components.css: ${needle}`);
   });
+  assert.ok(mainCss.includes('font-weight: 900'), 'main.css: bold display headings');
   assert.ok(responsiveCss.includes('.quick-bar { display: grid; }'), 'responsive.css: mobile quick bar');
   assert.ok(responsiveCss.includes('prefers-reduced-motion') || mainCss.includes('prefers-reduced-motion'), 'reduced motion support');
 });
@@ -277,7 +282,8 @@ test('live usage strip is on-device only and ships on every page', () => {
 test('tool pages contain instructions, formulas, FAQs, related links and structured data', () => {
   IDS.forEach(id => {
     const html = read(`tools/${id}/index.html`);
-    ['How the calculation works', 'Worked example', 'How to use this page', 'Frequently asked questions', 'Related tools', 'BreadcrumbList', 'WebPage', 'SoftwareApplication', 'FAQPage', 'data-favorite', 'data-copy-link', 'id="result"', 'data-ad-slot="tool"'].forEach(needle => {
+    ['How the calculation works', 'Worked example', 'How to use this page', 'Frequently asked questions', 'Related tools', 'BreadcrumbList', 'WebPage', 'SoftwareApplication', 'FAQPage', 'data-favorite', 'data-copy-link', 'id="result"', 'data-ad-slot="tool"',
+      'class="tool-glance"', 'href="#use-tool"', 'id="use-tool"', 'id="how-it-works"', 'id="worked-example"', 'id="how-to-use"', 'id="faq"', 'Runs locally', 'No sign-up'].forEach(needle => {
       assert.ok(html.includes(needle), `${id}: ${needle}`);
     });
   });

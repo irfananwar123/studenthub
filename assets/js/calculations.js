@@ -1424,7 +1424,7 @@
     if (!valid.length) return null;
     var totalWeight = sum(valid.map(function (r) { return r.weight; }));
     if (totalWeight <= 0) return null;
-    var breakdown = valid.map(function (r) {
+    var breakdown = valid.map(function (r) { 
       return { name: r.name, weight: round(r.weight, 2), score: round(r.score, 2), contribution: round(r.score * r.weight / 100, 2) };
     }).sort(function (a, b) { return b.weight - a.weight; });
     var totalContribution = sum(breakdown.map(function (r) { return r.score * r.weight / 100; }));

@@ -363,21 +363,29 @@ function toolPage(t) {
     <div class="page-hero-head"><div><span class="eyebrow">${advanced ? 'Advanced dashboard' : advancedUI ? 'Advanced tool' : t.category}</span><h1>${c.h1}</h1><p>${c.intro}</p></div>
       <div class="btn-row"><button class="btn btn-secondary btn-small" type="button" data-favorite aria-pressed="false">${icon('star', 16)} <span data-favorite-label>Save</span></button><button class="btn btn-secondary btn-small" type="button" data-copy-link aria-label="Copy page link" title="Copy page link">Copy link</button><button class="btn btn-secondary btn-small" type="button" data-print>${icon('print', 16)} Print</button></div>
     </div>
+    <nav class="tool-glance" aria-label="On this page and local features">
+      <a class="tool-glance-link" href="#use-tool">${icon('calculator', 15)} Use the tool</a>
+      <a class="tool-glance-link" href="#how-it-works">${icon('book', 15)} Formula</a>
+      <a class="tool-glance-link" href="#worked-example">${icon('chart', 15)} Example</a>
+      <a class="tool-glance-link" href="#faq">${icon('search', 15)} FAQ</a>
+      <span class="tool-glance-chip">${icon('shield', 14)} Runs locally</span>
+      <span class="tool-glance-chip">${icon('check', 14)} No sign-up</span>
+    </nav>
     ${adSlot('tool', ADS.enabled)}
   </section>
-  <section class="section" style="padding-top:.5rem"><div class="container tool-layout${advanced ? ' tool-layout-single' : ''}">
+  <section class="section" id="use-tool" style="padding-top:.5rem"><div class="container tool-layout${advanced ? ' tool-layout-single' : ''}">
     <div class="card tool-panel${advanced ? ' advanced-panel' : ''}"><h2>Use the tool</h2><form id="${t.id}-form" novalidate>${c.form}</form></div>
     <aside class="card tool-panel output-panel" aria-labelledby="result-heading"><h2 id="result-heading">Results</h2><div id="result" data-autoscroll="false" aria-live="polite" aria-atomic="true"><div class="empty-state">${icon('chart', 28)}<strong>Your results appear here</strong><span>Fill in the fields and choose the calculate button.</span></div></div></aside>
   </div></section>
   <section class="section section-soft"><div class="container prose">
-    <h2>How the calculation works</h2>${c.formula}
-    <h2>Worked example</h2>${c.example}
-    <h2>How to use this page</h2><ol>${c.steps.map(s => `<li>${s}</li>`).join('')}</ol>
+    <h2 id="how-it-works">How the calculation works</h2>${c.formula}
+    <h2 id="worked-example">Worked example</h2>${c.example}
+    <h2 id="how-to-use">How to use this page</h2><ol>${c.steps.map(s => `<li>${s}</li>`).join('')}</ol>
     <div class="notice">${icon('shield', 18)} Everything on this page runs in your browser. Your entries are not uploaded or stored on a server.</div>
   </div></section>
   <div class="container">${sponsorSlot('tool-bottom', '/assets/ads/sponsored-blue.svg', 'Sponsored: keep StudentHub free')}</div>
   ${relatedSection(t.id)}
-  <section class="section section-soft"><div class="container prose"><h2>Frequently asked questions</h2>${faq(c.faq)}</div></section>
+  <section class="section section-soft"><div class="container prose"><h2 id="faq">Frequently asked questions</h2>${faq(c.faq)}</div></section>
 </main>`;
   return shell({
     title: `${c.seoTitle} | StudentHub`, desc: c.desc,
@@ -464,6 +472,13 @@ function homepage() {
       <div class="mini-stats"><div class="mini-stat"><strong>12.5h</strong><span>Studied this week</span></div><div class="mini-stat"><strong>8</strong><span>Sessions logged</span></div><div class="mini-stat"><strong>4</strong><span>Subjects tracked</span></div></div>
     </div><div class="float-card">${icon('shield', 20)} Your notes stay on your device</div></div>
   </div></section>
+
+  <div class="container home-metrics" aria-label="StudentHub at a glance">
+    <div class="home-metric"><strong>${TOOLS.length}</strong><span>Free tools</span></div>
+    <div class="home-metric"><strong>${cats.length}</strong><span>Categories</span></div>
+    <div class="home-metric"><strong>${ADVANCED_IDS.length}</strong><span>Advanced dashboards</span></div>
+    <div class="home-metric"><strong>0</strong><span>Accounts needed</span></div>
+  </div>
 
   <div class="container">${sponsorSlot('home-top', '/assets/ads/sponsored-violet.svg', 'Sponsored: study smarter with StudentHub', true)}</div>
 
