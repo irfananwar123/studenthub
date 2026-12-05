@@ -1526,6 +1526,45 @@ body[data-ui-advanced="true"] .tool-layout-single { gap: 1.25rem; }
 .frequency-table tbody tr:last-child td { border-bottom: 0; }
 
 .seo-card { max-width: 100%; }
+.seo-check-list { list-style: none; margin: .7rem 0 0; padding: 0; display: grid; gap: .45rem; }
+.seo-check-list li { display: flex; flex-wrap: wrap; gap: .45rem; padding: .55rem .7rem; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--text-soft); }
+.seo-check-list strong { min-width: 42px; color: var(--text); }
+.seo-check-pass { border-left: 3px solid var(--green-600); }
+.seo-check-fail { border-left: 3px solid var(--amber-500); }
+
+/* Matrix, probability and Ohm's law reports. These are local calculators, so
+   the result surfaces stay flat, readable and easy to copy into notes. */
+.matrix-fieldset { border: 1px solid var(--border); border-radius: var(--radius-lg); padding: .85rem 1rem 1rem; margin: 0 0 1rem; background: var(--surface); }
+.matrix-fieldset legend { padding: 0 .35rem; color: var(--text); font-weight: 800; }
+.matrix-input { display: grid; grid-template-columns: repeat(3, minmax(56px, 1fr)); gap: .45rem; max-width: 330px; }
+.matrix-input[data-size="2"] { grid-template-columns: repeat(2, minmax(64px, 1fr)); }
+.matrix-input input { width: 100%; min-width: 0; padding: .55rem .4rem; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); text-align: center; font-variant-numeric: tabular-nums; }
+.matrix-input input:focus-visible { outline: 2px solid color-mix(in srgb, var(--brand) 55%, transparent); outline-offset: 1px; }
+.matrix-output { margin-top: .8rem; padding: .8rem 1rem; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-2); overflow-x: auto; }
+.matrix-output h4 { margin: 0 0 .55rem; color: var(--muted); font-size: .78rem; font-weight: 850; letter-spacing: .05em; text-transform: uppercase; }
+.matrix-table { border-collapse: collapse; margin: 0; font-variant-numeric: tabular-nums; }
+.matrix-table td { min-width: 64px; padding: .45rem .7rem; border: 1px solid var(--border); background: var(--surface); color: var(--text); text-align: right; }
+.probability-list { margin: .6rem 0 0; }
+.probability-list dt { color: var(--text-soft); }
+.tool-disclosure { margin: 1rem 0; padding: .8rem 1rem; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface-2); }
+.tool-disclosure summary { cursor: pointer; color: var(--text); font-weight: 800; }
+.tool-disclosure[open] summary { margin-bottom: .7rem; }
+
+/* Advanced UI v2 also applies to the newer report-style calculators, not just
+   the dashboard hub. Cards lose decorative gradients but keep clear borders. */
+body[data-ui-advanced="true"] .tool-panel,
+body[data-ui-advanced="true"] .result-card,
+body[data-ui-advanced="true"] .matrix-fieldset,
+body[data-ui-advanced="true"] .matrix-output,
+body[data-ui-advanced="true"] .readability-insights,
+body[data-ui-advanced="true"] .tool-disclosure {
+  background-image: none;
+  box-shadow: var(--shadow-sm);
+}
+body[data-ui-advanced="true"] .tool-panel { border: 1px solid var(--border); background: var(--surface); }
+body[data-ui-advanced="true"] .tool-layout { gap: 1.25rem; }
+body[data-ui-advanced="true"] .page-hero { border-bottom: 1px solid var(--border); }
+body[data-ui-advanced="true"] .readability-head h3 { letter-spacing: -.01em; }
 .seo-output {
   max-width: 100%; max-height: 520px; margin: 0; padding: 1rem; overflow: auto;
   border: 1px solid var(--border); border-radius: 12px; background: var(--surface-2);

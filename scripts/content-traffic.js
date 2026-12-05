@@ -363,5 +363,183 @@ module.exports = {
       ['What about noindex pages?', 'Do not include noindex pages in a sitemap. Keep the sitemap focused on canonical URLs you want considered.'],
       ['What counts as a valid changefreq?', 'always, hourly, daily, weekly, monthly, yearly or never. Treat values as a hint, not a strict schedule.']
     ]
+  },
+  'robots-txt-generator': {
+    h1: 'Robots.txt Generator',
+    seoTitle: 'Robots.txt Generator - robots.txt for Fast Easy Discovery',
+    desc: 'Generate a robots.txt file locally with allow/disallow rules, crawl delay, sitemap and host directives.',
+    keywords: 'robots txt generator, robots.txt generator, robots file generator, seo robots, disallow generator, crawl delay, sitemap robots',
+    intro: 'Create a clean `robots.txt` for your site without touching your server. Choose user agents, allow and disallow paths, optional crawl delay, sitemap and host. Copy or download the output, then save it at your site root as `robots.txt`. Everything runs in your browser.',
+    icon: 'text',
+    form: `
+      <div class="form-grid">
+        <div class="field"><label for="rb-user-agent">User agent</label><input id="rb-user-agent" type="text" value="*"><span class="field-hint"><code>*</code> applies to all crawlers.</span></div>
+        <div class="field"><label for="rb-crawl-delay">Crawl delay seconds (optional)</label><input id="rb-crawl-delay" type="number" min="0" max="86400" step="0.1"></div>
+      </div>
+      <div class="form-grid">
+        <div class="field"><label for="rb-base-url">Base URL (optional)</label><input id="rb-base-url" type="url" placeholder="https://example.com"></div>
+        <div class="field"><label for="rb-sitemap">Sitemap URL (optional)</label><input id="rb-sitemap" type="url" placeholder="https://example.com/sitemap.xml"></div>
+      </div>
+      <div class="form-grid">
+        <div class="field"><label for="rb-disallow">Disallow paths, one per line</label><textarea id="rb-disallow" rows="8" placeholder="/admin/&#10;/private/&#10;/search"></textarea></div>
+        <div class="field"><label for="rb-allow">Allow paths, one per line</label><textarea id="rb-allow" rows="8" placeholder="/public/&#10;/assets/"></textarea></div>
+      </div>
+      <div class="field"><label for="rb-host">Host (optional)</label><input id="rb-host" type="text" placeholder="example.com"></div>
+      <div class="form-actions"><button class="btn btn-primary" type="submit">Generate robots.txt</button><button class="btn btn-secondary" type="button" id="rb-copy">Copy robots.txt</button><button class="btn btn-secondary" type="button" id="rb-download">Download robots.txt</button></div>`,
+    formula: `<p>The output uses <code>User-agent</code>, <code>Allow</code>, <code>Disallow</code>, optional <code>Crawl-delay</code>, <code>Sitemap</code>, and <code>Host</code>. Empty disallow means no restriction; <code>Disallow: /</code> blocks crawling. More specific <code>Allow</code> rules can override broader blocks.</p>
+      <p>Save as <code>robots.txt</code> at the site root. A robots file guides crawlers; it is not a security boundary, does not remove already indexed pages, and cannot force inclusion or traffic.</p>`,
+    example: `<p><strong>Example:</strong> <code>User-agent: *</code>, <code>Disallow: /admin/</code>, <code>Allow: /assets/</code>, <code>Sitemap: https://example.com/sitemap.xml</code>. Save as <code>https://example.com/robots.txt</code>.</p>`,
+    steps: ['Choose a user agent.', 'Add only paths you intentionally want to block.', 'Optionally add crawl delay, sitemap, host and allow rules.', 'Copy or download as `robots.txt` at the site root.'],
+    faq: [
+      ['Is my robots.txt uploaded?', 'No. Everything is generated in your browser. Nothing is saved in LocalStorage or sent to a server.'],
+      ['Can robots.txt make pages disappear?', 'It can ask crawlers not to crawl paths. Already indexed pages may need noindex, removal, or authentication.'],
+      ['Does robots.txt block all bots?', 'No. Only compliant crawlers obey it. Use access control for private data.'],
+      ['What is crawl-delay?', 'A hint requesting a pause between requests. Not every crawler supports it.']
+    ]
+  },
+  'seo-audit-checklist': {
+    h1: 'SEO Audit Checklist',
+    seoTitle: 'SEO Audit Checklist - Metadata Readiness Score',
+    desc: 'Score title, description, canonical, robots, keyword use, content length, image alt, schema, sitemap, mobile and speed readiness locally.',
+    keywords: 'seo audit checklist, seo checker, metadata readiness score, title description canonical check, keyword check, schema check, mobile speed seo',
+    intro: 'Paste a page title, description, canonical URL, robots, keyword, visible content and signals to get a local advanced SEO readiness score and checklist. No crawling, network request, ranking prediction, account, or external library is used.',
+    icon: 'text',
+    form: `
+      <div class="form-grid">
+        <div class="field"><label for="sa-keyword">Target keyword (optional)</label><input id="sa-keyword" type="text" placeholder="e.g. free GPA calculator"></div>
+        <div class="field"><label for="sa-title">Page title</label><input id="sa-title" type="text" maxlength="140"></div>
+      </div>
+      <div class="field"><label for="sa-description">Meta description</label><textarea id="sa-description" rows="3"></textarea></div>
+      <div class="form-grid">
+        <div class="field"><label for="sa-canonical">Canonical URL</label><input id="sa-canonical" type="url" placeholder="https://example.com/page/"></div>
+        <div class="field"><label for="sa-robots">Robots</label><input id="sa-robots" type="text" value="index,follow"></div>
+      </div>
+      <div class="field"><label for="sa-content">Visible page content</label><textarea id="sa-content" rows="8" placeholder="Paste the main text. Longer, original, clear pages score better."></textarea></div>
+      <div class="checkbox-row"><label><input type="checkbox" id="sa-image-alt"> Page has useful image alt text where images need it</label></div>
+      <div class="checkbox-row"><label><input type="checkbox" id="sa-schema"> Page has valid schema.org JSON-LD</label></div>
+      <div class="checkbox-row"><label><input type="checkbox" id="sa-sitemap"> Page is in a sitemap and not blocked in robots</label></div>
+      <div class="checkbox-row"><label><input type="checkbox" id="sa-mobile"> Page is responsive / mobile-friendly</label></div>
+      <div class="checkbox-row"><label><input type="checkbox" id="sa-speed"> Page is fast on a real connection (for example LCP within target)</label></div>
+      <div class="form-actions"><button class="btn btn-primary" type="submit">Run SEO audit</button><button class="btn btn-secondary" type="button" id="sa-copy">Copy checklist</button></div>`,
+    formula: `<p>This is a local readiness heuristic, not a search-engine ranking score. It checks title length, description length, canonical URL, noindex, keyword presence in title/description/content, content length, image alt, schema, sitemap, mobile and speed signals.</p>
+      <p>No page is fetched. Verify real performance with a real browser, check Core Web Vitals in field data, validate schema, inspect crawl logs, and confirm indexing in search-engine tools. Keyword checks are simple case-insensitive matches, not keyword research.</p>`,
+    example: `<p><strong>Example:</strong> title <em>Free GPA Calculator - Calculate Weighted GPA</em>, description <em>Calculate weighted GPA from grades and credits privately in your browser.</em>, canonical <code>https://example.com/gpa/</code>, keyword <em>GPA calculator</em>, clear visible content, schema, sitemap, mobile and speed checks can score highly without guaranteeing traffic.</p>`,
+    steps: ['Enter truthful page metadata and visible content.', 'Add a target keyword only if it naturally belongs on the page.', 'Check only signals you have verified.', 'Fix failed checks, then measure real traffic.'],
+    faq: [
+      ['Is my content uploaded?', 'No. The audit runs in your browser. Nothing is saved in LocalStorage or sent to a server.'],
+      ['Does a high score guarantee ranking?', 'No. It is a local checklist only. Search ranking depends on many factors.'],
+      ['Can this replace real speed testing?', 'No. Verify Core Web Vitals and real user metrics with a real browser and field data.'],
+      ['Can this replace schema validation?', 'No. Validate JSON-LD with a schema validator and confirm what search engines report.']
+    ]
+  },
+  'matrix-calculator': {
+    h1: 'Matrix Calculator',
+    seoTitle: 'Matrix Calculator - Determinant, Inverse and Multiply 2x2 or 3x3',
+    desc: 'Add, subtract, multiply, transpose and invert 2x2 or 3x3 matrices, with the determinant, trace and a clear local result.',
+    keywords: 'matrix calculator, determinant calculator, inverse matrix calculator, matrix multiplication calculator, transpose matrix, 2x2 matrix, 3x3 matrix, linear algebra',
+    intro: 'Work with 2x2 or 3x3 matrices in your browser. Choose an operation, enter the values and get the result matrix, determinant, trace and a short explanation. No account, upload or external maths library is used.',
+    icon: 'calculator',
+    form: `
+      <div class="form-grid">
+        <div class="field"><label for="mx-size">Matrix size</label><select id="mx-size"><option value="2">2 x 2</option><option value="3" selected>3 x 3</option></select></div>
+        <div class="field"><label for="mx-op">Operation</label><select id="mx-op"><option value="add">A + B</option><option value="subtract">A - B</option><option value="multiply" selected>A x B</option><option value="determinant">Determinant of A</option><option value="inverse">Inverse of A</option><option value="transpose">Transpose of A</option><option value="scalar">Scalar x A</option></select></div>
+      </div>
+      <div class="field" id="mx-scalar-field" hidden><label for="mx-scalar">Scalar value</label><input id="mx-scalar" type="number" step="any" value="2"></div>
+      <fieldset class="matrix-fieldset"><legend>Matrix A</legend><div class="matrix-input" id="mx-a-grid" data-size="3">
+        <input id="mx-a-0" type="number" step="any" value="2" aria-label="Matrix A row 1 column 1">
+        <input id="mx-a-1" type="number" step="any" value="1" aria-label="Matrix A row 1 column 2">
+        <input id="mx-a-2" type="number" step="any" value="0" aria-label="Matrix A row 1 column 3">
+        <input id="mx-a-3" type="number" step="any" value="1" aria-label="Matrix A row 2 column 1">
+        <input id="mx-a-4" type="number" step="any" value="3" aria-label="Matrix A row 2 column 2">
+        <input id="mx-a-5" type="number" step="any" value="1" aria-label="Matrix A row 2 column 3">
+        <input id="mx-a-6" type="number" step="any" value="0" aria-label="Matrix A row 3 column 1">
+        <input id="mx-a-7" type="number" step="any" value="1" aria-label="Matrix A row 3 column 2">
+        <input id="mx-a-8" type="number" step="any" value="2" aria-label="Matrix A row 3 column 3">
+      </div></fieldset>
+      <fieldset class="matrix-fieldset" id="mx-b-fieldset"><legend>Matrix B</legend><div class="matrix-input" id="mx-b-grid" data-size="3">
+        <input id="mx-b-0" type="number" step="any" value="1" aria-label="Matrix B row 1 column 1">
+        <input id="mx-b-1" type="number" step="any" value="0" aria-label="Matrix B row 1 column 2">
+        <input id="mx-b-2" type="number" step="any" value="0" aria-label="Matrix B row 1 column 3">
+        <input id="mx-b-3" type="number" step="any" value="0" aria-label="Matrix B row 2 column 1">
+        <input id="mx-b-4" type="number" step="any" value="1" aria-label="Matrix B row 2 column 2">
+        <input id="mx-b-5" type="number" step="any" value="0" aria-label="Matrix B row 2 column 3">
+        <input id="mx-b-6" type="number" step="any" value="0" aria-label="Matrix B row 3 column 1">
+        <input id="mx-b-7" type="number" step="any" value="0" aria-label="Matrix B row 3 column 2">
+        <input id="mx-b-8" type="number" step="any" value="1" aria-label="Matrix B row 3 column 3">
+      </div></fieldset>
+      <div class="form-actions"><button class="btn btn-primary" type="submit">Calculate matrix</button><button class="btn btn-secondary" type="button" id="mx-copy">Copy result</button><button class="btn btn-secondary" type="reset">Clear</button></div>`,
+    formula: `<p>Addition and subtraction work element by element. Multiplication uses row-by-column sums: <code>(A x B)[i][j] = sum of A[i][k] x B[k][j]</code>. The transpose swaps rows and columns.</p>
+      <p>For a 2x2 matrix <code>[[a,b],[c,d]]</code> the determinant is <code>ad - bc</code>. For 3x3, each element of the first row multiplies the determinant of its 2x2 minor, with alternating signs. The inverse is <code>adj(A) / det(A)</code> and only exists when the determinant is not zero.</p>`,
+    example: `<p><strong>Example:</strong> A = <code>[[2,1],[1,3]]</code>. The determinant is <code>2 x 3 - 1 x 1 = 5</code>, the trace is 5 and the inverse is <code>[[0.6,-0.2],[-0.2,0.4]]</code>. Multiplying A by the 2x2 identity returns A, which is a useful check.</p>`,
+    steps: ['Choose 2 x 2 or 3 x 3.', 'Select the operation and enter every value in matrix A, plus matrix B when needed.', 'Select Calculate matrix to see the result, determinant and trace.', 'Use Copy result to keep the values in your notes.'],
+    faq: [
+      ['Is my matrix uploaded?', 'No. All arithmetic runs in your browser. Nothing is saved in LocalStorage or sent to a server.'],
+      ['Why is the inverse unavailable?', 'A matrix has an inverse only when its determinant is not zero. A zero determinant means the matrix is singular.'],
+      ['Can I use decimals and negative numbers?', 'Yes. Inputs accept decimals and negative values.'],
+      ['Does this solve systems of equations?', 'Not directly. It performs matrix operations. You can use the inverse of a coefficient matrix to solve a small system by hand.']
+    ]
+  },
+  'probability-calculator': {
+    h1: 'Probability Calculator',
+    seoTitle: 'Probability Calculator - Union, Intersection and Conditional Chance',
+    desc: 'Calculate union, intersection, complement, exactly-one and conditional probability for two events, plus combinations and permutations.',
+    keywords: 'probability calculator, union intersection calculator, conditional probability, complement probability, independent events, mutually exclusive events, combinations calculator, permutations calculator, ncr npr',
+    intro: 'Enter the chance of two events and choose how they relate. The calculator returns P(A or B), P(A and B), complements, exactly-one chance, conditional probabilities and optional combinations and permutations. Everything runs locally in your browser.',
+    icon: 'chart',
+    form: `
+      <div class="form-grid">
+        <div class="field"><label for="pb-a">P(A), from 0 to 1</label><input id="pb-a" type="number" min="0" max="1" step="any" value="0.5"></div>
+        <div class="field"><label for="pb-b">P(B), from 0 to 1</label><input id="pb-b" type="number" min="0" max="1" step="any" value="0.5"></div>
+      </div>
+      <div class="form-grid">
+        <div class="field"><label for="pb-mode">How the events relate</label><select id="pb-mode"><option value="independent" selected>Independent</option><option value="exclusive">Mutually exclusive</option><option value="custom">Custom intersection</option></select></div>
+        <div class="field" id="pb-intersection-field" hidden><label for="pb-intersection">P(A and B) for custom</label><input id="pb-intersection" type="number" min="0" max="1" step="any" value="0.2"></div>
+      </div>
+      <details class="tool-disclosure"><summary>Combinations and permutations (optional)</summary>
+        <div class="form-grid">
+          <div class="field"><label for="pb-n">Total items n</label><input id="pb-n" type="number" min="0" step="1" placeholder="e.g. 10"></div>
+          <div class="field"><label for="pb-r">Chosen items r</label><input id="pb-r" type="number" min="0" step="1" placeholder="e.g. 3"></div>
+        </div>
+      </details>
+      <div class="form-actions"><button class="btn btn-primary" type="submit">Calculate probability</button><button class="btn btn-secondary" type="button" id="pb-copy">Copy result</button></div>`,
+    formula: `<p>For any two events, <code>P(A or B) = P(A) + P(B) - P(A and B)</code>. Independent events multiply: <code>P(A and B) = P(A) x P(B)</code>. Mutually exclusive events cannot happen together, so the intersection is zero.</p>
+      <p>Complements are <code>P(not A) = 1 - P(A)</code>. Exactly one event is <code>P(A) + P(B) - 2 x P(A and B)</code>. Conditional probability is <code>P(A|B) = P(A and B) / P(B)</code> when P(B) is above zero. Combinations are <code>n! / (r! x (n-r)!)</code>; permutations are <code>n! / (n-r)!</code>.</p>`,
+    example: `<p><strong>Example:</strong> independent events with P(A) = 0.5 and P(B) = 0.5 give an intersection of 0.25, a union of 0.75 and exactly-one chance of 0.5. For n = 10 and r = 3, there are 120 combinations and 720 permutations.</p>`,
+    steps: ['Enter both probabilities as decimals from 0 to 1.', 'Choose independent, mutually exclusive or a custom intersection.', 'Add n and r only if you also want combinations and permutations.', 'Select Calculate probability, then copy the report if needed.'],
+    faq: [
+      ['Are my probabilities uploaded?', 'No. The calculation is local. Nothing is saved in LocalStorage or sent to a server.'],
+      ['What does mutually exclusive mean?', 'The events cannot both happen at the same time, so P(A and B) is zero. Their union is P(A) + P(B).'],
+      ['Why can a custom intersection be invalid?', 'The intersection cannot exceed either probability, and the union cannot exceed 1. The calculator checks both.'],
+      ['Does this replace a statistics course?', 'No. It is a transparent calculator for the formulas shown. Check the assumptions behind your events before relying on the result.']
+    ]
+  },
+  'ohms-law-calculator': {
+    h1: "Ohm's Law Calculator",
+    seoTitle: "Ohm's Law Calculator - Voltage, Current, Resistance and Power",
+    desc: 'Enter any two of voltage, current, resistance or power to solve the other two, with formulas and consistency checks.',
+    keywords: "ohms law calculator, voltage current resistance calculator, electrical power calculator, v=ir, watts volts amps ohms, physics calculator",
+    intro: "Solve simple electrical circuits with Ohm's law and the power equation. Enter any two known values and leave the rest blank. The calculator finds the missing voltage, current, resistance and power, then checks the result against the formulas.",
+    icon: 'calculator',
+    form: `
+      <div class="form-grid">
+        <div class="field"><label for="ol-voltage">Voltage V (volts)</label><input id="ol-voltage" type="number" step="any" min="0" placeholder="e.g. 12"></div>
+        <div class="field"><label for="ol-current">Current I (amps)</label><input id="ol-current" type="number" step="any" min="0" placeholder="leave blank to solve"></div>
+      </div>
+      <div class="form-grid">
+        <div class="field"><label for="ol-resistance">Resistance R (ohms)</label><input id="ol-resistance" type="number" step="any" min="0" placeholder="e.g. 4"></div>
+        <div class="field"><label for="ol-power">Power P (watts)</label><input id="ol-power" type="number" step="any" min="0" placeholder="leave blank to solve"></div>
+      </div>
+      <p class="field-hint">Enter any two values. The other two are calculated. Voltage and resistance cannot be zero when they are used as divisors.</p>
+      <div class="form-actions"><button class="btn btn-primary" type="submit">Solve circuit</button><button class="btn btn-secondary" type="button" id="ol-copy">Copy result</button></div>`,
+    formula: `<p>Ohm's law is <code>V = I x R</code>. Electrical power is <code>P = V x I</code>, which also becomes <code>P = I x I x R</code> and <code>P = V x V / R</code>. Any two independent values determine the other two.</p>
+      <p>The calculator uses a known pair, fills the missing values, then checks every supplied value against the formulas. A warning is shown if the entries are inconsistent, rather than silently replacing your numbers.</p>`,
+    example: `<p><strong>Example:</strong> a 12 V supply across a 4 ohm resistor gives <code>I = V / R = 3 A</code> and <code>P = V x I = 36 W</code>. The same circuit also satisfies <code>P = I x I x R = 36 W</code>.</p>`,
+    steps: ['Enter at least two of voltage, current, resistance and power.', 'Leave the values you want calculated blank.', 'Select Solve circuit to see all four values and the formulas used.', 'Check the warning if your supplied values do not agree.'],
+    faq: [
+      ['Are my values uploaded?', 'No. The calculation is local. Nothing is saved in LocalStorage or sent to a server.'],
+      ["Why do I need two values?", "Ohm's law and the power equation link four quantities. One value alone is not enough to determine the rest."],
+      ['What if I enter three values?', 'The calculator checks them. If they disagree, it shows a warning so you can correct the circuit data.'],
+      ['Does this work for AC circuits?', 'No. It uses simple DC resistance. AC circuits with reactance, phase and impedance need a different model.']
+    ]
   }
 };

@@ -24,9 +24,9 @@ const PAGES = [
   ...['study-tips', 'active-recall', 'spaced-repetition', 'exam-preparation'].map(s => `articles/${s}/index.html`)
 ];
 
-test('all 75 tool pages and scripts exist', () => {
-  assert.equal(IDS.length, 75);
-  assert.equal(PAGES.length, 88);
+test('all 80 tool pages and scripts exist', () => {
+  assert.equal(IDS.length, 80);
+  assert.equal(PAGES.length, 93);
   IDS.forEach(id => {
     assert.ok(exists(`tools/${id}/index.html`), `${id} page exists`);
     assert.ok(exists(`tools/${id}/tool.js`), `${id} script exists`);
@@ -281,6 +281,9 @@ test('tool pages contain instructions, formulas, FAQs, related links and structu
       assert.ok(html.includes(needle), `${id}: ${needle}`);
     });
   });
+  ['matrix-calculator', 'probability-calculator', 'ohms-law-calculator'].forEach(id => {
+    assert.ok(read(`tools/${id}/index.html`).includes('data-ui-advanced="true"'), `${id}: advanced UI v2`);
+  });
 });
 
 test('advanced hub ships a working filterable dashboard directory', () => {
@@ -346,10 +349,10 @@ test('sitemap, fallback sitemap, robots, manifest and icons are complete', () =>
     assert.ok(fallback.includes(`<loc>${SITE}/tools/${id}/</loc>`), `${id} in fallback sitemap`);
   });
   assert.ok(sitemap.includes(`<loc>${SITE}/advanced/</loc>`), 'advanced hub in sitemap');
-  assert.equal((sitemap.match(/<loc>/g) || []).length, 85, 'sitemap has 85 crawlable URLs');
+  assert.equal((sitemap.match(/<loc>/g) || []).length, 90, 'sitemap has 90 crawlable URLs');
   assert.ok(sitemap.includes('xmlns:xhtml="http://www.w3.org/1999/xhtml"'), 'sitemap declares XHTML namespace');
-  assert.equal((sitemap.match(/hreflang="en"/g) || []).length, 85, 'sitemap has English alternates');
-  assert.equal((sitemap.match(/hreflang="x-default"/g) || []).length, 85, 'sitemap has default alternates');
+  assert.equal((sitemap.match(/hreflang="en"/g) || []).length, 90, 'sitemap has English alternates');
+  assert.equal((sitemap.match(/hreflang="x-default"/g) || []).length, 90, 'sitemap has default alternates');
   assert.ok(fallback.includes(`<loc>${SITE}/advanced/</loc>`), 'advanced hub in fallback sitemap');
   assert.ok(fallback.includes('xmlns:xhtml="http://www.w3.org/1999/xhtml"'), 'fallback sitemap has hreflang namespace');
   assert.equal((fallback.match(/<loc>/g) || []).length, (sitemap.match(/<loc>/g) || []).length, 'fallback sitemap is identical');

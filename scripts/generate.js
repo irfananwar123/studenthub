@@ -77,6 +77,13 @@ const ADVANCED_IDS = [
   'focus-quality-score', 'exam-day-brief', 'grade-trend-analyzer', 'semester-risk-dashboard',
   'study-load-balancer'
 ];
+/* These tools use the calmer Advanced UI v2 surfaces without joining the
+   dashboard hub, so the curated 21-dashboard collection stays intact. */
+const ADVANCED_UI_IDS = ADVANCED_IDS.concat([
+  'readability-analyzer', 'keyword-frequency-analyzer', 'seo-meta-tag-generator', 'sitemap-xml-generator',
+  'robots-txt-generator', 'seo-audit-checklist', 'matrix-calculator', 'probability-calculator',
+  'ohms-law-calculator'
+]);
 
 const content = Object.assign({},
   require('./content-academic'), require('./content-planning'),
@@ -318,6 +325,7 @@ function toolPage(t) {
   if (!c) throw new Error('Missing content for ' + t.id);
   const url = `/tools/${t.id}/`;
   const advanced = ADVANCED_IDS.indexOf(t.id) !== -1;
+  const advancedUI = ADVANCED_UI_IDS.indexOf(t.id) !== -1;
   const pageUrl = SITE + url;
   const keywords = `${t.name}, ${t.category}, ${t.tags || ''}, free study tool, local private tool, exam preparation, no signup`;
   const breadcrumb = {
@@ -352,7 +360,7 @@ function toolPage(t) {
   const body = `<main id="main" data-page="tool" data-tool-id="${t.id}"${advanced ? ' data-advanced="true"' : ''}>
   <nav class="breadcrumbs container" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li>${advanced ? '<li><a href="/advanced/">Advanced</a></li>' : ''}<li><a href="/#categories">${t.category}</a></li><li aria-current="page">${t.name}</li></ol></nav>
   <section class="page-hero container${advanced ? ' advanced-hero' : ''}">
-    <div class="page-hero-head"><div><span class="eyebrow">${advanced ? 'Advanced dashboard' : t.category}</span><h1>${c.h1}</h1><p>${c.intro}</p></div>
+    <div class="page-hero-head"><div><span class="eyebrow">${advanced ? 'Advanced dashboard' : advancedUI ? 'Advanced tool' : t.category}</span><h1>${c.h1}</h1><p>${c.intro}</p></div>
       <div class="btn-row"><button class="btn btn-secondary btn-small" type="button" data-favorite aria-pressed="false">${icon('star', 16)} <span data-favorite-label>Save</span></button><button class="btn btn-secondary btn-small" type="button" data-copy-link aria-label="Copy page link" title="Copy page link">Copy link</button><button class="btn btn-secondary btn-small" type="button" data-print>${icon('print', 16)} Print</button></div>
     </div>
     ${adSlot('tool', ADS.enabled)}
@@ -367,6 +375,7 @@ function toolPage(t) {
     <h2>How to use this page</h2><ol>${c.steps.map(s => `<li>${s}</li>`).join('')}</ol>
     <div class="notice">${icon('shield', 18)} Everything on this page runs in your browser. Your entries are not uploaded or stored on a server.</div>
   </div></section>
+  <div class="container">${sponsorSlot('tool-bottom', '/assets/ads/sponsored-blue.svg', 'Sponsored: keep StudentHub free')}</div>
   ${relatedSection(t.id)}
   <section class="section section-soft"><div class="container prose"><h2>Frequently asked questions</h2>${faq(c.faq)}</div></section>
 </main>`;
@@ -374,7 +383,7 @@ function toolPage(t) {
     title: `${c.seoTitle} | StudentHub`, desc: c.desc,
     keywords, path: url, ld: [breadcrumb, webPage, softwareApplication, faqPage],
     subject: t.category, category: t.category, classification: 'Student tools', abstract: c.desc,
-    bodyAttrs: `data-page="tool" data-tool-id="${t.id}"${advanced ? ' data-advanced="true" data-ui-advanced="true"' : ''}`, body,
+    bodyAttrs: `data-page="tool" data-tool-id="${t.id}"${advanced ? ' data-advanced="true"' : ''}${advancedUI ? ' data-ui-advanced="true"' : ''}`, body,
     scripts: `<script src="/tools/${t.id}/tool.js" defer></script>`
   });
 }
@@ -638,6 +647,7 @@ function articlePage(slug, a) {
     </article>
     <aside class="card"><h2>Try a related tool</h2><p>Use the plan below to turn advice into action.</p><div class="grid">${['study-timetable-maker', 'flashcard-maker', 'pomodoro-timer'].map(id => toolCard(TOOLS.find(t => t.id === id))).join('')}</div>${adSlot('article', ADS.enabled)}</aside>
   </div></section>
+  <div class="container">${sponsorSlot('article-bottom', '/assets/ads/sponsored-teal.svg', 'Sponsored: support free study tools')}</div>
 </main>`;
   return shell({
     title: `${a.title} | StudentHub`, desc: a.desc,
