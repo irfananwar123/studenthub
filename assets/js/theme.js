@@ -12,7 +12,7 @@
   var VALID = { light: true, white: true, dark: true, auto: true };
   var VALID_ACCENT = { blue: true, violet: true, teal: true, amber: true };
   var VALID_DENSITY = { 'comfortable': true, 'compact': true };
-  var META_COLOURS = { light: '#f5f8ff', white: '#ffffff', dark: '#07101f' };
+  var META_COLOURS = { light: '#f6f8fb', white: '#ffffff', dark: '#07101f' };
   var media = global.matchMedia ? global.matchMedia('(prefers-color-scheme: dark)') : null;
   var mediaBound = false;
   var boundControls = false;

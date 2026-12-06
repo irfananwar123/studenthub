@@ -107,6 +107,23 @@ test('light, white, dark, auto and saved accent controls are shipped on every pa
   });
 });
 
+test('clean UI palette and advanced dashboard polish ship', () => {
+  const themesCss = read('assets/css/themes.css');
+  assert.ok(themesCss.includes('html[data-theme="light"]'), 'clean light palette exists');
+  assert.ok(themesCss.includes('--bg: #f6f8fb'), 'light page uses a near-white base');
+  assert.ok(themesCss.includes('--shadow-glow: 0 0 0 transparent'), 'light glow is neutralised');
+  const componentsCss = read('assets/css/components.css');
+  ['Clean UI pass', 'Advanced UI v3', 'section-head::before',
+    'body[data-ui-advanced="true"] .advanced-index',
+    'body[data-ui-advanced="true"] .advanced-filter.is-active',
+    'body[data-ui-advanced="true"] .advanced-card {',
+    '.site-header::after { display: none; }',
+    '.page-hero::before {'].forEach(needle => {
+    assert.ok(componentsCss.includes(needle), `components.css: ${needle}`);
+  });
+  assert.ok(componentsCss.indexOf('Clean UI pass') < componentsCss.indexOf('html[data-theme="white"] body'), 'White theme still overrides the clean pass');
+});
+
 test('global SEO ships keywords, hreflang, keyword copy and richer home data', () => {
   const home = read('index.html');
   assert.ok(home.includes('<meta name="keywords" content="'), 'homepage keywords');

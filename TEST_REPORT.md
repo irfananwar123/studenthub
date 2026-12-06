@@ -1,14 +1,14 @@
 # StudentHub — Test Report
 
-Date: 2 December 2026
+Date: 6 December 2026
 Environment: Windows, Node.js v26.13.0, Python 3.14, headless Google Chrome via Chrome DevTools Protocol, local threaded Python HTTP server.
 
 ## Automated suites
 
 | Command | Result |
 | --- | --- |
-| `node --test tests` | **60/60 passed** |
-| `node tests/browser-smoke.js` | **138/138 passed** |
+| `node --test tests` | **61/61 passed** |
+| `node tests/browser-smoke.js` | **140/140 passed** |
 | Cache-busted live production verification | **26/26 passed** |
 
 ### Unit tests (45 suites)
@@ -78,7 +78,7 @@ Independent calculation checks compare output against separately calculated expe
 - Shipped JavaScript contains no `eval`, no `innerHTML` assignments, no network calls and no configured secrets; every file passes `node --check`.
 - All five approved ad tags are emitted as static parse-time HTML (pop-under and social bar in `<head>`, exact native snippet before its container, inline `atOptions` plus banner script, sponsored footer link). Every generated page has active head tags, a slot and a footer link; there is no ad-free page or URL off switch. `ads.js` holds the same URLs but never injects duplicate scripts. The privacy policy discloses every network, and no unrelated ad-network tags are present.
 
-### Real-browser smoke tests (138 checks)
+### Real-browser smoke tests (140 checks)
 
 Each test navigates to the actual page in headless Chrome, fills real controls, submits and reads the result:
 
@@ -156,7 +156,9 @@ No JavaScript console exceptions were observed in any passing check.
 
 - **Bold typography and interface pass**: the shared type scale now uses heavier display weights (900/850/800 headings, 800+ buttons, labels, metrics and badges) and a 450 body weight, so headings, navigation, cards, results, tables and the footer read more clearly. The homepage gains a static four-metric “at a glance” band (tools, categories, advanced dashboards, accounts needed). Every tool page gains a `tool-glance` jump rail linking to `#use-tool`, `#how-it-works`, `#worked-example` and `#faq`, plus “Runs locally” and “No sign-up” chips. These are static, keyboard-friendly, wrap on phones and live in the existing `main.css` and `components.css`; no fifth stylesheet, library or network call was added, and Light, White, Dark and Auto keep their palettes. Verification passed with `node scripts/generate.js`, `node --test tests` (59/59), `node --test tests/structure.test.js` (14/14) and `node tests/browser-smoke.js` (136/136), with no horizontal overflow on 93 pages.
 
-- **Faster loading and advanced quick actions**: the heavy `calculations.js` bundle and `tool-base.js` form helpers now load only on pages that use them. Tool pages and the Advanced hub still load the calculation bundle; Contact and Workspace load the clipboard helpers; the homepage, articles and remaining static pages skip roughly 80 KB of JavaScript (homepage scripts total about 101 KB versus 181 KB on a tool page). The usage strip now computes its own local streak instead of depending on the large bundle. Same-origin pages are warmed on hover, keyboard focus or touch press (`navigation.js`), with `saveData` and 2G connections excluded. Additional features: the command palette shows up to three recently used tools before search, every generated result card gains a one-click **Copy result** action, and the homepage adds a “No framework · Instant search · Cached offline · Runs locally” strip beside the metric band. Verification passed with `node scripts/generate.js`, `node --test tests` (60/60), `node --test tests/structure.test.js` (15/15) and `node tests/browser-smoke.js` (138/138), with no horizontal overflow on 93 pages and no new stylesheets, libraries or build dependencies.
+- **Faster loading and advanced quick actions**: the heavy `calculations.js` bundle and `tool-base.js` form helpers now load only on pages that use them. Tool pages and the Advanced hub still load the calculation bundle; Contact and Workspace load the clipboard helpers; the homepage, articles and remaining static pages skip roughly 80 KB of JavaScript (homepage scripts total about 101 KB versus 181 KB on a tool page). The usage strip now computes its own local streak instead of depending on the large bundle. Same-origin pages are warmed on hover, keyboard focus or touch press (`navigation.js`), with `saveData` and 2G connections excluded. Additional features: the command palette shows up to three recently used tools before search, every generated result card gains a one-click **Copy result** action, and the homepage adds a “No framework · Instant search · Cached offline · Runs locally” strip beside the metric band. Verification passed with `node scripts/generate.js`, `node --test tests` (60/60), `node --test tests/structure.test.js` (15/15) and `node tests/browser-smoke.js` (140/140), with no horizontal overflow on 93 pages and no new stylesheets, libraries or build dependencies.
+
+- **Clean UI and advanced dashboard polish**: Light now uses a quieter near-white token block in `themes.css` — `#f6f8fb` page base, hairline borders, short shadows, a near-solid header and no tinted page glow. `components.css` adds a scoped clean pass: flat cards and primary buttons, a calmer header and usage strip, a single-accent left rail on page heroes, solid navy hero/footer panels, flat progress bars and stats, and quieter ad labels. Advanced pages gain a third layer: hub and dashboard cards use one left accent rail, the hub index becomes a numbered badge, toolbars and status strips stay flat, and the active filter chip is solid brand. White keeps its plain white overrides, Dark keeps its palette tokens, Auto follows its resolved light or dark mode, and the work adds no fifth stylesheet, library or network call. Verification passed with `node scripts/generate.js`, `node --test tests` (61/61), `node --test tests/structure.test.js` (16/16) and `node tests/browser-smoke.js` (140/140), with no horizontal overflow on 93 pages.
 
 - **More labelled ad placements**: every tool page now carries a second, lazy-loaded first-party sponsor slot below the instruction section, and every article page carries a matching sponsor slot. These use the existing local sponsor creatives and `rel="sponsored"` links, so the change adds clearly labelled impression opportunities without inventing ad tags, duplicating native container IDs or adding new network scripts. Revenue still depends on advertiser demand, viewability, geography and traffic; placement changes cannot guarantee a higher CPM or more visits.
 

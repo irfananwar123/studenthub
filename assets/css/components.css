@@ -1634,6 +1634,135 @@ body[data-ui-advanced="true"] .readability-head h3 { letter-spacing: -.01em; }
 body[data-ui-advanced="true"] .readability-metric strong { font-size: 1.28rem; }
 body[data-ui-advanced="true"] .result-card { border-left-width: 5px; }
 
+/* Clean UI pass: quieter cards, flatter controls and calmer page chrome.
+   Layout, typography and tokens are unchanged. White still strips every
+   remaining decorative layer below; Dark keeps its palette. */
+.card,
+.tool-card, .category-card, .article-card, .tip-card,
+.tool-panel, .output-panel, .result-card, .stat, .advanced-panel {
+  background: var(--surface);
+  background-image: none;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+}
+.tool-card, .category-card, .article-card, .tip-card { border-radius: var(--radius); }
+.category-card { border-top: 3px solid var(--brand); }
+.tool-card::before, .article-card::before,
+.tool-card::after, .category-card::after, .article-card::after, .tip-card::after { display: none; }
+.tool-card:hover, .category-card:hover, .article-card:hover, .tip-card:hover {
+  transform: translateY(-2px); border-color: var(--border-strong); box-shadow: var(--shadow-md);
+}
+.card-icon { box-shadow: none; }
+.btn { transition: transform .2s var(--ease), background-color .2s var(--ease), border-color .2s var(--ease), color .2s var(--ease), box-shadow .2s var(--ease); }
+.btn:hover { transform: translateY(-1px); }
+.btn-primary {
+  background: var(--brand);
+  background-image: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18);
+}
+.btn-primary:hover { background: var(--brand-strong); background-image: none; box-shadow: 0 4px 12px -8px var(--brand-shadow), inset 0 1px 0 rgba(255, 255, 255, .18); }
+.btn-secondary { box-shadow: none; }
+.eyebrow { box-shadow: none; }
+.eyebrow:hover { transform: none; box-shadow: none; }
+.site-header {
+  backdrop-filter: blur(10px) saturate(120%);
+  -webkit-backdrop-filter: blur(10px) saturate(120%);
+  box-shadow: 0 1px 0 var(--border);
+}
+.site-header::after { display: none; }
+.site-header.is-stuck { box-shadow: 0 8px 24px -22px rgba(15, 23, 42, .4); }
+.usage-bar { background: var(--surface); background-image: none; }
+.usage-spark i.is-active { background: var(--brand); }
+.page-hero {
+  background: var(--surface);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+.page-hero::before {
+  inset: 0 auto 0 0; width: 4px; height: auto;
+  background: var(--brand); background-size: auto; animation: none;
+  border-radius: inherit;
+}
+.page-hero::after { display: none; }
+body[data-advanced="true"] .page-hero::before {
+  inset: 0 auto 0 0; width: 4px; height: auto;
+  background: var(--brand); animation: none; border-radius: inherit;
+}
+.hero-panel {
+  transform: none;
+  background: var(--navy-900);
+  box-shadow: var(--shadow-md);
+}
+.hero-panel::before, .hero-panel::after { display: none; }
+.site-footer { background: var(--navy-950); background-image: none; }
+.tool-panel h2::before { box-shadow: 0 0 0 4px var(--brand-soft); }
+.result-card { background: var(--surface); }
+.result-card:hover { transform: none; box-shadow: var(--shadow-sm); }
+.progress > span { background: var(--brand); }
+.stat { background: var(--surface); box-shadow: none; }
+.stat:hover { transform: translateY(-1px); box-shadow: var(--shadow-sm); }
+.section-head { position: relative; }
+.section-head::before {
+  content: ""; display: block; width: 42px; height: 3px; border-radius: 999px;
+  background: var(--brand); margin-bottom: .85rem;
+}
+.notice { box-shadow: none; }
+.countdown-cell { background: var(--navy-900); }
+.ad-slot::before { background: var(--brand); box-shadow: none; }
+.ad-slot::after { display: none; }
+.ad-notice { background: var(--surface-2); box-shadow: none; }
+.search-box, .palette-panel, .search-results { box-shadow: var(--shadow-md); }
+
+/* Advanced UI v3: a cleaner dashboard language on advanced pages. Cards get a
+   single left accent rail, the toolbar and status strip stay flat, and the hub
+   index becomes a compact numbered badge. Everything still uses theme tokens
+   and the existing markup. */
+body[data-ui-advanced="true"] .advanced-hub-hero,
+body[data-ui-advanced="true"] .advanced-window,
+body[data-ui-advanced="true"] .advanced-card,
+body[data-ui-advanced="true"] .advanced-stat-strip,
+body[data-ui-advanced="true"] .advanced-toolbar,
+body[data-ui-advanced="true"] .local-pulse,
+body[data-ui-advanced="true"] .advanced-flow-step {
+  background: var(--surface);
+  background-image: none;
+  box-shadow: var(--shadow-sm);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+body[data-ui-advanced="true"] .advanced-hub-hero::before,
+body[data-ui-advanced="true"] .advanced-hub-hero::after,
+body[data-ui-advanced="true"] .advanced-window::before,
+body[data-ui-advanced="true"] .local-pulse::before,
+body[data-ui-advanced="true"] .advanced-glow { display: none; }
+body[data-ui-advanced="true"] .advanced-window { transform: none; }
+body[data-ui-advanced="true"] .advanced-window:hover { transform: none; box-shadow: var(--shadow-sm); }
+body[data-ui-advanced="true"] .advanced-window-bars i { background: var(--card-accent, var(--brand)); }
+body[data-ui-advanced="true"] .advanced-card {
+  border-left: 3px solid var(--card-accent);
+  border-radius: var(--radius);
+  padding: 1.2rem;
+}
+body[data-ui-advanced="true"] .advanced-card::before { display: none; }
+body[data-ui-advanced="true"] .advanced-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+body[data-ui-advanced="true"] .advanced-index {
+  min-width: 36px; padding: .16rem .45rem; text-align: center;
+  border: 1px solid var(--border); border-radius: 999px;
+  background: var(--surface-2); color: var(--muted);
+  font-size: .72rem; font-weight: 820; letter-spacing: .04em; line-height: 1.5;
+}
+body[data-ui-advanced="true"] .advanced-filter:hover { transform: none; }
+body[data-ui-advanced="true"] .advanced-filter.is-active {
+  background: var(--brand); background-image: none; border-color: var(--brand);
+  color: var(--on-brand); box-shadow: none;
+}
+body[data-ui-advanced="true"] .advanced-toolbar,
+body[data-ui-advanced="true"] .advanced-stat-strip { border-radius: var(--radius); }
+body[data-ui-advanced="true"] .advanced-flow-step { box-shadow: none; }
+body[data-ui-advanced="true"] .advanced-flow-step::before { display: none; }
+body[data-ui-advanced="true"] .advanced-flow-step:hover { transform: none; border-color: var(--border-strong); box-shadow: var(--shadow-sm); }
+body[data-ui-advanced="true"] .local-pulse-metric { background: var(--surface-2); }
+
 /* White theme: one plain, high-contrast white interface. The token block in
    themes.css handles colour; these rules remove the remaining decorative
    gradients, glass and soft shadows from actual surfaces. Scope is limited to

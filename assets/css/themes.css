@@ -402,3 +402,44 @@ html[data-theme="white"] {
   --shadow-lg: 0 0 0 transparent;
   --shadow-glow: 0 0 0 transparent;
 }
+
+/* Clean UI palette (Light). The brand and accent tokens are untouched, but the
+   page becomes quieter: near-white surfaces, hairline borders and short
+   shadows instead of tinted glows. White keeps its own pure-white block above;
+   Dark keeps its existing palette, and Auto follows its light or dark mode. */
+html[data-theme="light"] {
+  --bg: #f6f8fb;
+  --bg-soft: #edf1f7;
+  --surface: #ffffff;
+  --surface-2: #f8fafc;
+  --surface-3: #eef2f7;
+  --surface-glass: rgba(255, 255, 255, .92);
+  --surface-highlight: #ffffff;
+  --surface-inset: #ffffff;
+  --surface-accent: color-mix(in srgb, var(--brand) 5%, #ffffff);
+  --text: #0e1a2f;
+  --text-soft: #3a4a63;
+  --muted: #66758c;
+  --border: #dfe6f0;
+  --border-strong: #c7d2e1;
+  --border-accent: color-mix(in srgb, var(--brand) 22%, #dfe6f0);
+
+  --body-glow-1: color-mix(in srgb, var(--brand) 6%, transparent);
+  --body-glow-2: color-mix(in srgb, var(--accent) 4%, transparent);
+  --body-glow-3: transparent;
+  --section-soft-bg: #f8fafc;
+  --header-bg: rgba(255, 255, 255, .94);
+  --header-highlight: #ffffff;
+  --page-hero-bg: #ffffff;
+  --card-icon-bg: var(--brand-soft);
+  --output-panel-bg: var(--surface);
+  --advanced-panel-bg: var(--surface);
+  --ad-bg: var(--surface);
+  --glass-line: #ffffff;
+  --hairline: rgba(15, 23, 42, .035);
+
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, .04), 0 2px 8px -6px rgba(15, 23, 42, .10);
+  --shadow-md: 0 10px 24px -20px rgba(15, 23, 42, .30), 0 2px 6px -4px rgba(15, 23, 42, .08);
+  --shadow-lg: 0 24px 52px -34px rgba(15, 23, 42, .34), 0 8px 18px -14px rgba(15, 23, 42, .12);
+  --shadow-glow: 0 0 0 transparent;
+}

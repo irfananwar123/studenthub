@@ -860,7 +860,7 @@
         case 'floor': return Math.floor(x);
         case 'ceil': return Math.ceil(x);
         case 'round': return Math.round(x);
-        case 'sign': return x > 0 ? 1 : x < 0 ? -1 : 0;
+         case 'sign': return x > 0 ? 1 : x < 0 ? -1 : 0;
         case 'pow': return Math.pow(x, y);
         case 'min': return Math.min(x, y);
         case 'max': return Math.max(x, y);
