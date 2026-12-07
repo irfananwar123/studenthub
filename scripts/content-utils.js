@@ -79,5 +79,31 @@ module.exports = {
       ['How precise are the results?', 'Factors such as the inch and pound are exact; results are displayed to six significant digits at most.'],
       ['Can I convert temperature differences?', 'No. This tool converts temperature readings, not differences between temperatures.']
     ]
+  },
+  'discount-calculator': {
+    h1: 'Discount Calculator',
+    seoTitle: 'Discount Calculator — Sale Price, Percent Off and Tax',
+    desc: 'Calculate sale price, stacked discounts, tax and total savings from an original price, with a clear local breakdown.',
+    intro: 'Use this calculator to check a sale before you pay. It handles a simple percentage discount, a second stacked discount, sales tax and the final price, then shows exactly how much you save.',
+    icon: 'chart',
+    form: `
+      <div class="form-grid">
+        <div class="field"><label for="dc-price">Original price</label><input id="dc-price" type="number" min="0" step="any" placeholder="e.g. 120"></div>
+        <div class="field"><label for="dc-first">First discount (%)</label><input id="dc-first" type="number" min="0" max="100" step="any" placeholder="e.g. 20"></div>
+        <div class="field"><label for="dc-second">Second discount (%)</label><input id="dc-second" type="number" min="0" max="100" step="any" placeholder="optional"></div>
+        <div class="field"><label for="dc-tax">Sales tax (%)</label><input id="dc-tax" type="number" min="0" step="any" placeholder="e.g. 8"></div>
+      </div>
+      <div class="form-actions"><button class="btn btn-primary" type="submit">Calculate savings</button><button class="btn btn-secondary" type="button" id="dc-demo">Try an example</button><button class="btn btn-secondary" type="reset">Clear</button></div>
+      <div class="stat-grid" id="dc-stats" aria-live="polite" style="margin-top:1rem"></div>
+      <div id="dc-breakdown" aria-live="polite" style="margin-top:.6rem"></div>`,
+    formula: `<p>First discount: <code>price after first = original × (1 − first% ÷ 100)</code>. A second discount applies to the already discounted price: <code>price after both = price after first × (1 − second% ÷ 100)</code>.</p>
+      <p>Tax is added last: <code>final price = discounted price × (1 + tax% ÷ 100)</code>. Savings are <code>original price − discounted price</code>, before tax.</p>`,
+    example: `<p><strong>Example:</strong> a 120 item with 20% off becomes 96. A further 10% discount makes 86.40. With 8% tax, the final price is 93.31 and the total saving before tax is 33.60.</p>`,
+    steps: ['Enter the original price and any discounts, each from 0 to 100%.', 'Add the sales tax rate for your location.', 'Select Calculate savings for the final price and a full breakdown.'],
+    faq: [
+      ['Are stacked discounts added together?', 'No. The second discount applies to the price after the first discount, just as most shops calculate it. A 20% and 10% stack is 28% off, not 30%.'],
+      ['Does tax apply before or after discounts?', 'This tool adds tax after discounts, which is the usual retail order. Local tax rules can differ, so check your receipt.'],
+      ['Is this tool connected to any shop?', 'No. It is a local calculation only. No price, product or browsing data is sent anywhere.']
+    ]
   }
 };

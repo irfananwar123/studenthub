@@ -82,7 +82,7 @@ const ADVANCED_IDS = [
 const ADVANCED_UI_IDS = ADVANCED_IDS.concat([
   'readability-analyzer', 'keyword-frequency-analyzer', 'seo-meta-tag-generator', 'sitemap-xml-generator',
   'robots-txt-generator', 'seo-audit-checklist', 'matrix-calculator', 'probability-calculator',
-  'ohms-law-calculator'
+  'ohms-law-calculator', 'discount-calculator'
 ]);
 
 const content = Object.assign({},

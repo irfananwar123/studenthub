@@ -1461,6 +1461,29 @@
     };
   }
 
+  /* Sale price after one or two stacked percentage discounts, plus optional tax. */
+  function discountBreakdown(price, firstPercent, secondPercent, taxPercent) {
+    if (!isNum(price) || price < 0) return null;
+    var first = firstPercent == null ? 0 : Number(firstPercent);
+    var second = secondPercent == null ? 0 : Number(secondPercent);
+    var tax = taxPercent == null ? 0 : Number(taxPercent);
+    if (!isNum(first) || first < 0 || first > 100) return null;
+    if (!isNum(second) || second < 0 || second > 100) return null;
+    if (!isNum(tax) || tax < 0 || tax > 100) return null;
+    var afterFirst = price * (1 - first / 100);
+    var discounted = afterFirst * (1 - second / 100);
+    var savings = price - discounted;
+    var taxAmount = discounted * tax / 100;
+    var finalPrice = discounted + taxAmount;
+    return {
+      original: round(price, 2), firstPercent: round(first, 2), secondPercent: round(second, 2), taxPercent: round(tax, 2),
+      afterFirst: round(afterFirst, 2), discounted: round(discounted, 2),
+      savings: round(savings, 2), taxAmount: round(taxAmount, 2), finalPrice: round(finalPrice, 2),
+      effectiveDiscountPercent: price > 0 ? round(savings / price * 100, 2) : 0,
+      stacked: second > 0, taxed: tax > 0
+    };
+  }
+
   /* Amortising student-loan plan with an optional extra monthly payment. */
   function studentLoanPlan(principal, annualRatePercent, years, extraMonthly) {
     if (!isNum(principal) || principal <= 0 || !isNum(annualRatePercent) || annualRatePercent < 0 || annualRatePercent > 40) return null;
@@ -1604,6 +1627,7 @@
     timeCalculate: timeCalculate,
     finalGradePlan: finalGradePlan, weightedGradePlan: weightedGradePlan,
     studentBudgetPlan: studentBudgetPlan, studentLoanPlan: studentLoanPlan,
+    discountBreakdown: discountBreakdown,
     randomGroups: randomGroups, essayOutlinePlan: essayOutlinePlan
   };
   return api;

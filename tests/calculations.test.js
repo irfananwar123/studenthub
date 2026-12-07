@@ -661,6 +661,31 @@ test('student budget planner: leftover, savings rate and weekly allowance', () =
   assert.equal(C.studentBudgetPlan(1200, expenses, 0), null);
 });
 
+test('discount calculator: stacked percentages, tax and final price', () => {
+  const plan = C.discountBreakdown(120, 20, 10, 8);
+  assert.ok(plan);
+  assert.equal(plan.afterFirst, 96);
+  assert.equal(plan.discounted, 86.4);
+  assert.equal(plan.savings, 33.6);
+  assert.equal(plan.taxAmount, 6.91);
+  assert.equal(plan.finalPrice, 93.31);
+  assert.equal(plan.effectiveDiscountPercent, 28);
+  assert.equal(plan.stacked, true);
+  const single = C.discountBreakdown(80, 25);
+  assert.equal(single.discounted, 60);
+  assert.equal(single.savings, 20);
+  assert.equal(single.effectiveDiscountPercent, 25);
+  assert.equal(single.finalPrice, 60);
+  assert.equal(single.stacked, false);
+  assert.equal(C.discountBreakdown(100, 0, 0, 20).finalPrice, 120);
+  assert.equal(C.discountBreakdown(100).finalPrice, 100);
+  assert.equal(C.discountBreakdown(-1, 10), null);
+  assert.equal(C.discountBreakdown(100, 101), null);
+  assert.equal(C.discountBreakdown(100, 10, -1), null);
+  assert.equal(C.discountBreakdown(100, 10, 0, 101), null);
+  assert.equal(C.discountBreakdown(NaN, 10), null);
+});
+
 test('student loan calculator: amortisation, total interest and extra payments', () => {
   const standard = C.studentLoanPlan(10000, 6, 10, 0);
   assert.ok(standard);
