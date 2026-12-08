@@ -318,7 +318,7 @@ function advancedCard(id, index) {
     <span class="advanced-kicker">${t.category}</span>${index >= ADVANCED_IDS.length - 6 ? '<span class="advanced-new">New</span>' : ''}
     <h3><a href="/tools/${id}/">${t.name}</a></h3>
     <p>${t.desc}</p>
-    <a class="advanced-card-link" href="/tools/${id}/">Open dashboard <span aria-hidden="true">→</span></a>
+    <a class="advanced-card-link" href="/tools/${id}/"><span>Open dashboard</span><span class="advanced-card-arrow" aria-hidden="true">→</span></a>
   </article>`;
 }
 function relatedSection(id) {
@@ -371,6 +371,7 @@ function toolPage(t) {
       <div class="btn-row"><button class="btn btn-secondary btn-small" type="button" data-favorite aria-pressed="false">${icon('star', 16)} <span data-favorite-label>Save</span></button><button class="btn btn-secondary btn-small" type="button" data-copy-link aria-label="Copy page link" title="Copy page link">Copy link</button><button class="btn btn-secondary btn-small" type="button" data-print>${icon('print', 16)} Print</button></div>
     </div>
     <nav class="tool-glance" aria-label="On this page and local features">
+      <span class="tool-glance-label">${advanced ? 'Dashboard' : 'Tool'}</span>
       <a class="tool-glance-link" href="#use-tool">${icon('calculator', 15)} Use the tool</a>
       <a class="tool-glance-link" href="#how-it-works">${icon('book', 15)} Formula</a>
       <a class="tool-glance-link" href="#worked-example">${icon('chart', 15)} Example</a>
@@ -704,8 +705,9 @@ function advancedPage() {
     <div class="advanced-hero-visual" aria-hidden="true">
       <div class="advanced-glow"></div>
       <div class="advanced-window">
-        <div class="advanced-window-head"><span>READINESS OVERVIEW</span><span class="live-dot"></span></div>
+        <div class="advanced-window-head"><span>READINESS OVERVIEW</span><span class="advanced-window-tag"><span class="live-dot"></span> Local</span></div>
         <div class="advanced-window-score"><strong>78<small>%</small></strong><span>On track</span></div>
+        <div class="advanced-window-meter" aria-hidden="true"><i style="width:78%"></i></div>
         <div class="advanced-window-bars"><i style="height:48%"></i><i style="height:72%"></i><i style="height:58%"></i><i style="height:90%"></i><i style="height:66%"></i><i style="height:82%"></i><i style="height:94%"></i></div>
         <div class="advanced-window-foot"><span>Marks 90%</span><span>Coverage 60%</span><span>Revision 80%</span></div>
       </div>

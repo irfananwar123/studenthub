@@ -113,6 +113,15 @@
   .quick-bar button { font-size: .64rem; min-height: 46px; }
   .back-to-top { bottom: 4.85rem; right: .65rem; }
 }
+/* Advanced UI v4: keep the command bar and card actions legible on phones. */
+@media (max-width: 620px) {
+  .tool-glance { gap: .2rem; padding: .3rem; }
+  .tool-glance-label { width: 100%; padding: .25rem .5rem; }
+  .tool-glance-link + .tool-glance-chip { margin-left: 0; }
+  .tool-glance-link, .tool-glance-chip { border-radius: 8px; }
+  body[data-ui-advanced="true"] .advanced-window-score strong { font-size: 2.9rem; }
+  body[data-ui-advanced="true"] .advanced-card-link { font-size: .62rem; }
+}
 @media print {
   .site-header, .usage-bar, .site-footer, .btn, .ad-slot, .no-print, .search-wrap, .header-chip,
   .scroll-progress, .back-to-top, .quick-bar, .command-palette, .header-context,

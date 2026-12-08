@@ -8,7 +8,7 @@ Environment: Windows, Node.js v26.13.0, Python 3.14, headless Google Chrome via 
 | Command | Result |
 | --- | --- |
 | `node --test tests` | **62/62 passed** |
-| `node tests/browser-smoke.js` | **141/141 passed** |
+| `node tests/browser-smoke.js` | **143/143 passed** |
 | Cache-busted live production verification | **26/26 passed** |
 
 ### Unit tests (46 suites)
@@ -78,7 +78,7 @@ Independent calculation checks compare output against separately calculated expe
 - Shipped JavaScript contains no `eval`, no `innerHTML` assignments, no network calls and no configured secrets; every file passes `node --check`.
 - All five approved ad tags are emitted as static parse-time HTML (pop-under and social bar in `<head>`, exact native snippet before its container, inline `atOptions` plus banner script, sponsored footer link). Every generated page has active head tags, a slot and a footer link; there is no ad-free page or URL off switch. `ads.js` holds the same URLs but never injects duplicate scripts. The privacy policy discloses every network, and no unrelated ad-network tags are present.
 
-### Real-browser smoke tests (141 checks)
+### Real-browser smoke tests (143 checks)
 
 Each test navigates to the actual page in headless Chrome, fills real controls, submits and reads the result:
 
@@ -163,6 +163,8 @@ No JavaScript console exceptions were observed in any passing check.
 - **More labelled ad placements**: every tool page now carries a second, lazy-loaded first-party sponsor slot below the instruction section, and every article page carries a matching sponsor slot. These use the existing local sponsor creatives and `rel="sponsored"` links, so the change adds clearly labelled impression opportunities without inventing ad tags, duplicating native container IDs or adding new network scripts. Revenue still depends on advertiser demand, viewability, geography and traffic; placement changes cannot guarantee a higher CPM or more visits.
 
 - **Discount Calculator**: the 81st tool (`/tools/discount-calculator/`, **Student Utilities**) applies a first percentage discount, an optional second stacked discount and optional sales tax. It shows the price after each step, savings before tax, effective discount, tax added and the final price, with a worked example, formulas, FAQs and a clear/reset state. The page uses the calmer `data-ui-advanced="true"` surface without being added to the 21-dashboard hub. The calculation is a pure `discountBreakdown()` function with unit tests; the page adds no network call and stores no data. Counts moved to 81 tools, 94 pages, 21 Advanced dashboards, six New badges, 42 hub links and 91 sitemap URLs. Verification passed with `node scripts/generate.js`, `node --test tests` (62/62) and `node tests/browser-smoke.js` (141/141), with no horizontal overflow on 94 pages.
+
+- **Advanced UI v4**: advanced pages and all tool pages gained a shared instrument-panel treatment inside the existing four stylesheets. The `tool-glance` jump rail is now a segmented command bar with a live "Dashboard"/"Tool" label, advanced panels get compact monospace micro-labels and a flat top rule, stat tiles get short accent caps, results use a 4px rail, and advanced cards move to a metric-first tile with a monospace category dot, bordered index and a circular arrow action that fills on hover. The hub hero mock is a clean local-analytics card with a labelled status, a 78% meter and monochrome bars; the stat strip, Local pulse and toolbar stay flat and text-led. Gradient display text on the advanced hero is replaced with solid brand colour. The only markup additions are a glance label, a card-arrow wrapper, a window tag/meter and generated pages; behaviour, saved preferences, theme tokens, ad placements and the four-stylesheet limit are unchanged. Two new real-browser checks cover the hub rail, meter, card arrow and command-bar label. Verification passed with `node scripts/generate.js`, `node --test tests` (62/62) and `node tests/browser-smoke.js` (143/143), with no horizontal overflow on 94 pages.
 
 ## Not measured in this environment
 
