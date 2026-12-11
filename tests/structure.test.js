@@ -24,9 +24,9 @@ const PAGES = [
   ...['study-tips', 'active-recall', 'spaced-repetition', 'exam-preparation'].map(s => `articles/${s}/index.html`)
 ];
 
-test('all 81 tool pages and scripts exist', () => {
-  assert.equal(IDS.length, 81);
-  assert.equal(PAGES.length, 94);
+test('all 85 tool pages and scripts exist', () => {
+  assert.equal(IDS.length, 85);
+  assert.equal(PAGES.length, 98);
   IDS.forEach(id => {
     assert.ok(exists(`tools/${id}/index.html`), `${id} page exists`);
     assert.ok(exists(`tools/${id}/tool.js`), `${id} script exists`);
@@ -62,11 +62,15 @@ test('every page has unique title, description, canonical and one H1', () => {
     assert.ok(html.includes('<meta name="abstract" content="'), `${page}: abstract meta`);
     assert.ok(html.includes('<link rel="sitemap" type="application/xml" href="' + SITE + '/sitemap.xml">'), `${page}: sitemap link`);
     assert.ok(html.includes('<meta name="author" content="StudentHub">'), `${page}: author meta`);
+    const pageDepth = page.split('/').length - 1;
+    assert.ok(html.includes('<link rel="apple-touch-icon" href="' + '../'.repeat(pageDepth) + 'assets/icons/icon-192.png">'), `${page}: Apple touch icon`);
     assert.ok(html.includes('<meta property="og:image" content="' + SITE + '/assets/icons/icon-512.png">'), `${page}: OG image`);
     assert.ok(html.includes('<meta property="og:image:secure_url" content="' + SITE + '/assets/icons/icon-512.png">'), `${page}: OG secure image`);
     assert.ok(html.includes('<meta property="og:image:type" content="image/png">'), `${page}: OG image type`);
     assert.ok(html.includes('<meta name="image" content="' + SITE + '/assets/icons/icon-512.png">'), `${page}: image meta`);
     assert.ok(html.includes('<meta name="twitter:card" content="summary_large_image">'), `${page}: Twitter card`);
+    assert.ok(html.includes('"@type":"WebSite"') && html.includes('"@type":"Organization"'), `${page}: brand entities`);
+    assert.ok(html.includes('"alternateName"') && html.includes('"logo"'), `${page}: brand name and logo`);
     assert.ok(html.includes('<meta name="twitter:title" content="' + title + '">'), `${page}: Twitter title`);
     assert.ok(html.includes('<meta name="twitter:description" content="' + desc + '">'), `${page}: Twitter description`);
     assert.ok(html.includes('<meta name="twitter:image" content="' + SITE + '/assets/icons/icon-512.png">'), `${page}: Twitter image`);
@@ -152,6 +156,11 @@ test('global SEO ships keywords, hreflang, keyword copy and richer home data', (
   const website = data['@graph'].find(x => x['@type'] === 'WebSite');
   assert.equal(website.inLanguage, 'en', 'home language signal');
   assert.ok(website.audience && /worldwide/i.test(website.audience.audienceType), 'home audience signal');
+  assert.ok(website.alternateName && website.alternateName.includes('Student Hub'), 'home alternate site name');
+  assert.equal(website.potentialAction.target, SITE + '/?q={search_term_string}', 'sitelinks search target');
+  const organization = data['@graph'].find(x => x['@type'] === 'Organization');
+  assert.ok(organization && organization.logo, 'organization logo');
+  assert.equal(organization.logo.url, SITE + '/assets/icons/icon-512.png', 'organization logo image');
   assert.ok(data['@graph'].some(x => x['@type'] === 'ItemList' && x.numberOfItems === 8), 'featured tool ItemList');
   const daily = data['@graph'].find(x => x['@type'] === 'ItemList' && x.name === 'Everyday free calculators');
   assert.ok(daily, 'daily calculator ItemList');
@@ -403,10 +412,10 @@ test('sitemap, fallback sitemap, robots, manifest and icons are complete', () =>
     assert.ok(fallback.includes(`<loc>${SITE}/tools/${id}/</loc>`), `${id} in fallback sitemap`);
   });
   assert.ok(sitemap.includes(`<loc>${SITE}/advanced/</loc>`), 'advanced hub in sitemap');
-  assert.equal((sitemap.match(/<loc>/g) || []).length, 91, 'sitemap has 91 crawlable URLs');
+  assert.equal((sitemap.match(/<loc>/g) || []).length, 95, 'sitemap has 95 crawlable URLs');
   assert.ok(sitemap.includes('xmlns:xhtml="http://www.w3.org/1999/xhtml"'), 'sitemap declares XHTML namespace');
-  assert.equal((sitemap.match(/hreflang="en"/g) || []).length, 91, 'sitemap has English alternates');
-  assert.equal((sitemap.match(/hreflang="x-default"/g) || []).length, 91, 'sitemap has default alternates');
+  assert.equal((sitemap.match(/hreflang="en"/g) || []).length, 95, 'sitemap has English alternates');
+  assert.equal((sitemap.match(/hreflang="x-default"/g) || []).length, 95, 'sitemap has default alternates');
   assert.ok(fallback.includes(`<loc>${SITE}/advanced/</loc>`), 'advanced hub in fallback sitemap');
   assert.ok(fallback.includes('xmlns:xhtml="http://www.w3.org/1999/xhtml"'), 'fallback sitemap has hreflang namespace');
   assert.equal((fallback.match(/<loc>/g) || []).length, (sitemap.match(/<loc>/g) || []).length, 'fallback sitemap is identical');

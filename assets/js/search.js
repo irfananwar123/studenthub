@@ -88,6 +88,9 @@
       if (!container.contains(e.target)) { list.classList.add('is-hidden'); }
       else { list.classList.remove('is-hidden'); }
     });
+    var preset = null;
+    try { preset = new URLSearchParams(global.location.search).get('q'); } catch (e) {}
+    if (preset) input.value = preset;
     update();
   }
 

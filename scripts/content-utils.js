@@ -105,5 +105,95 @@ module.exports = {
       ['Does tax apply before or after discounts?', 'This tool adds tax after discounts, which is the usual retail order. Local tax rules can differ, so check your receipt.'],
       ['Is this tool connected to any shop?', 'No. It is a local calculation only. No price, product or browsing data is sent anywhere.']
     ]
+  },
+  'simple-interest-calculator': {
+    h1: 'Simple Interest Calculator',
+    seoTitle: 'Simple Interest Calculator - Interest and Total Amount',
+    desc: 'Calculate simple interest and the total amount from principal, annual rate and time, with a clear breakdown.',
+    intro: 'Use this free simple interest calculator to find how much interest you will earn or owe. Enter the principal, annual rate and time, then see interest, total amount and monthly interest.',
+    icon: 'calculator',
+    form: `
+      <div class="form-grid">
+        <div class="field"><label for="si-principal">Principal amount</label><input id="si-principal" type="number" min="0" step="any" placeholder="e.g. 5000"></div>
+        <div class="field"><label for="si-rate">Annual interest rate (%)</label><input id="si-rate" type="number" min="0" step="any" placeholder="e.g. 5"></div>
+        <div class="field"><label for="si-time">Time (years)</label><input id="si-time" type="number" min="0" step="any" placeholder="e.g. 3"></div>
+      </div>
+      <div class="form-actions"><button class="btn btn-primary" type="submit">Calculate interest</button><button class="btn btn-secondary" type="button" id="si-demo">Try an example</button><button class="btn btn-secondary" type="reset">Clear</button></div>
+      <div class="stat-grid" id="si-stats" aria-live="polite" style="margin-top:1rem"></div>`,
+    formula: `<p>Simple interest: <code>I = P x R x T / 100</code>, where P is principal, R is annual rate (%) and T is time in years.</p><p>Total amount: <code>A = P + I</code>.</p>`,
+    example: `<p><strong>Example:</strong> 5,000 at 5% for 3 years gives interest 5,000 x 5 x 3 / 100 = 750, so the total amount is 5,750.</p>`,
+    steps: ['Enter the principal amount, annual interest rate and time in years.', 'Select Calculate interest.', 'Review the interest, total amount and monthly interest.'],
+    faq: [
+      ['What is simple interest?', 'Simple interest is calculated only on the original principal, not on interest that has already been added.'],
+      ['How is this different from compound interest?', 'Compound interest earns interest on interest. Use the Compound Interest Calculator when interest is reinvested.'],
+      ['Is this saved anywhere?', 'No. The calculation runs locally in your browser.']
+    ]
+  },
+  'tip-calculator': {
+    h1: 'Tip Calculator',
+    seoTitle: 'Tip Calculator - Bill Split and Per Person Total',
+    desc: 'Calculate tip, total bill and per-person cost quickly. Useful for restaurants, group meals and shared expenses.',
+    intro: "Split a bill fairly with this free tip calculator. Enter the bill amount, tip percentage and number of people to see the tip, total and each person's share.",
+    icon: 'calculator',
+    form: `
+      <div class="form-grid">
+        <div class="field"><label for="tip-bill">Bill amount</label><input id="tip-bill" type="number" min="0" step="any" placeholder="e.g. 48.50"></div>
+        <div class="field"><label for="tip-percent">Tip (%)</label><input id="tip-percent" type="number" min="0" step="any" placeholder="e.g. 15" value="15"></div>
+        <div class="field"><label for="tip-people">Number of people</label><input id="tip-people" type="number" min="1" step="1" placeholder="e.g. 2" value="1"></div>
+      </div>
+      <div class="form-actions"><button class="btn btn-primary" type="submit">Calculate tip</button><button class="btn btn-secondary" type="button" id="tip-demo">Try an example</button><button class="btn btn-secondary" type="reset">Clear</button></div>
+      <div class="stat-grid" id="tip-stats" aria-live="polite" style="margin-top:1rem"></div>`,
+    formula: `<p>Tip: <code>tip = bill x tip% / 100</code>. Total: <code>total = bill + tip</code>. Per person: <code>total / people</code>.</p>`,
+    example: `<p><strong>Example:</strong> a 48.50 bill with 15% tip is 7.28 tip and 55.78 total. Split between 2 people, each pays 27.89.</p>`,
+    steps: ['Enter the bill amount and tip percentage.', 'Enter how many people are splitting the bill.', 'Select Calculate tip to see totals per person.'],
+    faq: [
+      ['Can I split the bill between people?', "Yes. Set the number of people and the calculator shows each person's share."],
+      ['Does this include tax?', 'Enter the bill amount you want to tip on. If you want to tip on the after-tax amount, include tax in the bill.'],
+      ['Is my bill data stored?', 'No. Everything is calculated locally.']
+    ]
+  },
+  'prime-number-checker': {
+    h1: 'Prime Number Checker',
+    seoTitle: 'Prime Number Checker - Is This Number Prime?',
+    desc: 'Check whether a number is prime, see its factors and find the next prime number. Fast and local.',
+    intro: 'Check any whole number instantly. This prime number checker tells you whether a number is prime or composite, lists factors for small numbers and shows the next prime.',
+    icon: 'calculator',
+    form: `
+      <div class="form-grid">
+        <div class="field"><label for="pr-number">Number</label><input id="pr-number" type="number" min="0" step="1" placeholder="e.g. 97"></div>
+      </div>
+      <div class="form-actions"><button class="btn btn-primary" type="submit">Check number</button><button class="btn btn-secondary" type="button" id="pr-demo">Try an example</button><button class="btn btn-secondary" type="reset">Clear</button></div>
+      <div class="stat-grid" id="pr-stats" aria-live="polite" style="margin-top:1rem"></div>
+      <div id="pr-extra" aria-live="polite" style="margin-top:.6rem"></div>`,
+    formula: `<p>A prime number is a whole number greater than 1 that has exactly two factors: 1 and itself. A composite number has more factors.</p>`,
+    example: `<p><strong>Example:</strong> 97 is prime because its only factors are 1 and 97. 98 is composite because it is divisible by 2 and 7.</p>`,
+    steps: ['Enter a whole number.', 'Select Check number.', 'See whether it is prime, its factors and the next prime.'],
+    faq: [
+      ['Is 1 a prime number?', 'No. Prime numbers must be greater than 1 and have exactly two factors.'],
+      ['What is the next prime after a number?', 'The tool checks the next whole numbers until it finds one that is prime.'],
+      ['Is there a size limit?', 'Very large numbers are checked for primality, but factor lists are shown only for reasonably small numbers to keep the page fast.']
+    ]
+  },
+  'roman-numeral-converter': {
+    h1: 'Roman Numeral Converter',
+    seoTitle: 'Roman Numeral Converter - Number to Roman and Back',
+    desc: 'Convert numbers to Roman numerals and Roman numerals to numbers. Supports standard values from 1 to 3999.',
+    intro: 'Convert between numbers and Roman numerals instantly. This tool supports standard Roman numerals from I (1) to MMMCMXCIX (3999) and validates input.',
+    icon: 'pencil',
+    form: `
+      <div class="form-grid">
+        <div class="field"><label for="rn-number">Number (1-3999)</label><input id="rn-number" type="number" min="1" max="3999" step="1" placeholder="e.g. 2026"></div>
+        <div class="field"><label for="rn-roman">Roman numeral</label><input id="rn-roman" type="text" placeholder="e.g. MMXXVI" autocomplete="off"></div>
+      </div>
+      <div class="form-actions"><button class="btn btn-primary" type="submit" id="rn-to-roman">Number to Roman</button><button class="btn btn-secondary" type="button" id="rn-to-number">Roman to Number</button><button class="btn btn-secondary" type="button" id="rn-demo">Try an example</button><button class="btn btn-secondary" type="reset">Clear</button></div>
+      <div class="stat-grid" id="rn-stats" aria-live="polite" style="margin-top:1rem"></div>`,
+    formula: `<p>Standard Roman numerals use I, V, X, L, C, D and M. Subtractive pairs like IV (4), IX (9), XL (40), XC (90), CD (400) and CM (900) are used to avoid repeating a symbol four times.</p>`,
+    example: `<p><strong>Example:</strong> 2026 becomes MMXXVI (2000 + 20 + 6). MMXXVI converts back to 2026.</p>`,
+    steps: ['Enter a number from 1 to 3999, or enter a Roman numeral.', 'Choose the conversion direction.', 'See the converted value and a quick breakdown.'],
+    faq: [
+      ['Why does it stop at 3999?', 'Standard Roman numerals without overlines represent values up to 3999 (MMMCMXCIX).'],
+      ['Are lowercase Roman numerals accepted?', 'Yes. The tool converts input to uppercase before validating.'],
+      ['Does this tool save my input?', 'No. It runs locally in your browser.']
+    ]
   }
 };

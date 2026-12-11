@@ -16,6 +16,20 @@ const CSS_VERSION = cssHash.digest('hex').slice(0, 10);
 const cssUrl = n => `/assets/css/${n}.css?v=${CSS_VERSION}`;
 const SITE = 'https://studenthub-2gs.pages.dev';
 const DEFAULT_KEYWORDS = 'free study tools, student calculators, revision planner, exam preparation, flashcards, word counter';
+/* Site-wide brand entities. Every page carries these so the site name and logo
+   are machine-readable beyond the homepage, without duplicating the richer
+   homepage graph. */
+const BRAND_LD = [
+  {
+    '@context': 'https://schema.org', '@type': 'WebSite', '@id': SITE + '/#website',
+    name: 'StudentHub', alternateName: ['Student Hub', 'StudentHub Tools'], url: SITE + '/', inLanguage: 'en'
+  },
+  {
+    '@context': 'https://schema.org', '@type': 'Organization', '@id': SITE + '/#organization',
+    name: 'StudentHub', alternateName: 'Student Hub', url: SITE + '/',
+    logo: { '@type': 'ImageObject', url: SITE + '/assets/icons/icon-512.png', width: 512, height: 512 }
+  }
+];
 /* Advertising tags. They are written into the HTML at build time, not injected
    after load: the 468x60 tag calls document.write, which only works while the
    document is still parsing. Set enabled to false to remove every placement. */
@@ -126,7 +140,9 @@ function jsonLd(obj) {
 }
 function head(opts) {
   const canonical = SITE + opts.path;
-  const ld = opts.ld ? jsonLd(opts.ld) : '';
+  const ldData = opts.ld ? (Array.isArray(opts.ld) ? opts.ld.slice() : [opts.ld]) : [];
+  if (JSON.stringify(ldData).indexOf('"@type":"WebSite"') === -1) ldData.push.apply(ldData, BRAND_LD);
+  const ld = ldData.length === 1 ? jsonLd(ldData[0]) : (ldData.length ? jsonLd(ldData) : '');
   const robots = opts.robots || 'index,follow,max-snippet:-1,max-image-preview:large,max-video-preview:-1';
   const subject = opts.subject || 'Student tools';
   const category = opts.category || subject;
@@ -143,6 +159,7 @@ function head(opts) {
 <meta name="image" content="${SITE}/assets/icons/icon-512.png">
 <meta name="author" content="StudentHub">
 <meta name="application-name" content="StudentHub">
+<link rel="apple-touch-icon" href="/assets/icons/icon-192.png">
 <meta name="publisher" content="StudentHub">
 <meta name="creator" content="StudentHub">
 <meta name="subject" content="${subject}">
@@ -431,15 +448,15 @@ function homepage() {
     '@context': 'https://schema.org',
     '@graph': [
       {
-        '@type': 'WebSite', '@id': SITE + '/#website', name: 'StudentHub', url: SITE + '/',
+        '@type': 'WebSite', '@id': SITE + '/#website', name: 'StudentHub', alternateName: ['Student Hub', 'StudentHub Tools'], url: SITE + '/',
         description: 'Free browser-based study tools, calculators and planners for students.',
         inLanguage: 'en',
-        keywords: 'free online study tools, scientific calculator, fraction calculator, ratio calculator, standard deviation, mean median mode, GPA percentage converter, grade calculator, flashcards, slope calculator, quadratic solver, Pythagorean theorem, area calculator, volume calculator, time calculator',
+        keywords: 'StudentHub, free online study tools, scientific calculator, fraction calculator, ratio calculator, standard deviation, mean median mode, GPA percentage converter, grade calculator, flashcards, slope calculator, quadratic solver, Pythagorean theorem, area calculator, volume calculator, time calculator',
         audience: { '@type': 'Audience', audienceType: 'Students worldwide' },
         publisher: { '@id': SITE + '/#organization' },
-        potentialAction: { '@type': 'SearchAction', target: SITE + '/#{search_term_string}', 'query-input': 'required name=search_term_string' }
+        potentialAction: { '@type': 'SearchAction', target: SITE + '/?q={search_term_string}', 'query-input': 'required name=search_term_string' }
       },
-      { '@type': 'Organization', '@id': SITE + '/#organization', name: 'StudentHub', url: SITE + '/' },
+      { '@type': 'Organization', '@id': SITE + '/#organization', name: 'StudentHub', alternateName: 'Student Hub', url: SITE + '/', logo: { '@type': 'ImageObject', url: SITE + '/assets/icons/icon-512.png', width: 512, height: 512 } },
       {
         '@type': 'ItemList', name: 'Featured free study tools', numberOfItems: featured.length,
         itemListElement: featured.map((id, i) => ({ '@type': 'ListItem', position: i + 1, url: SITE + '/tools/' + id + '/' }))

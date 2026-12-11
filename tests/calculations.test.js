@@ -686,6 +686,67 @@ test('discount calculator: stacked percentages, tax and final price', () => {
   assert.equal(C.discountBreakdown(NaN, 10), null);
 });
 
+test('simple interest calculator: interest, total and monthly interest', () => {
+  const plan = C.simpleInterest(5000, 5, 3);
+  assert.ok(plan);
+  assert.equal(plan.interest, 750);
+  assert.equal(plan.total, 5750);
+  assert.equal(plan.monthlyInterest, 20.83);
+  assert.equal(C.simpleInterest(100, 0, 1).interest, 0);
+  assert.equal(C.simpleInterest(100, 5, 0).monthlyInterest, 0);
+  assert.equal(C.simpleInterest(-1, 5, 1), null);
+  assert.equal(C.simpleInterest(100, -1, 1), null);
+  assert.equal(C.simpleInterest(100, 5, -1), null);
+  assert.equal(C.simpleInterest(NaN, 5, 1), null);
+});
+
+test('tip calculator: tip, total and even split', () => {
+  const plan = C.tipSplit(48.5, 15, 2);
+  assert.ok(plan);
+  assert.equal(plan.tip, 7.28);
+  assert.equal(plan.total, 55.78);
+  assert.equal(plan.perPerson, 27.89);
+  assert.equal(plan.tipPerPerson, 3.64);
+  assert.equal(C.tipSplit(10, 15, 1).perPerson, 11.5);
+  assert.equal(C.tipSplit(10, 0, 2).tip, 0);
+  assert.equal(C.tipSplit(-1, 15, 2), null);
+  assert.equal(C.tipSplit(10, -1, 2), null);
+  assert.equal(C.tipSplit(10, 15, 0), null);
+  assert.equal(C.tipSplit(NaN, 15, 2), null);
+});
+
+test('prime number checker: primality, factors and next prime', () => {
+  assert.equal(C.isPrimeNumber(2), true);
+  assert.equal(C.isPrimeNumber(97), true);
+  assert.equal(C.isPrimeNumber(1), false);
+  assert.equal(C.isPrimeNumber(98), false);
+  assert.equal(C.isPrimeNumber(-2), null);
+  assert.equal(C.isPrimeNumber(2.5), null);
+  assert.equal(C.isPrimeNumber(NaN), null);
+  assert.deepEqual(C.primeFactors(12), [1, 2, 3, 4, 6, 12]);
+  assert.deepEqual(C.primeFactors(1), []);
+  assert.equal(C.nextPrime(97), 101);
+  assert.equal(C.nextPrime(100), 101);
+  assert.equal(C.nextPrime(0), 2);
+  assert.equal(C.nextPrime(-1), null);
+  assert.equal(C.nextPrime(1.5), null);
+});
+
+test('roman numeral converter: both directions and validation', () => {
+  assert.equal(C.toRoman(1), 'I');
+  assert.equal(C.toRoman(4), 'IV');
+  assert.equal(C.toRoman(2026), 'MMXXVI');
+  assert.equal(C.toRoman(3999), 'MMMCMXCIX');
+  assert.equal(C.toRoman(0), null);
+  assert.equal(C.toRoman(4000), null);
+  assert.equal(C.toRoman(1.5), null);
+  assert.equal(C.fromRoman('MMXXVI'), 2026);
+  assert.equal(C.fromRoman('mmxxvi'), 2026);
+  assert.equal(C.fromRoman('IIII'), null);
+  assert.equal(C.fromRoman('ABC'), null);
+  assert.equal(C.fromRoman(''), null);
+});
+
 test('student loan calculator: amortisation, total interest and extra payments', () => {
   const standard = C.studentLoanPlan(10000, 6, 10, 0);
   assert.ok(standard);

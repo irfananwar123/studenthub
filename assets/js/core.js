@@ -85,7 +85,11 @@
     { id: 'matrix-calculator', name: 'Matrix Calculator', category: 'Academic Calculators', desc: 'Add, subtract, multiply, transpose and invert 2x2 or 3x3 matrices, with the determinant and a clear step-by-step result.', tags: 'matrix calculator determinant inverse transpose multiply add subtract 2x2 3x3 linear algebra' },
     { id: 'probability-calculator', name: 'Probability Calculator', category: 'Academic Calculators', desc: 'Find union, intersection, complement, conditional probability and exactly-one chance for two events, plus combinations and permutations.', tags: 'probability calculator union intersection conditional complement independent mutually exclusive combinations permutations ncr npr' },
     { id: 'ohms-law-calculator', name: "Ohm's Law Calculator", category: 'Academic Calculators', desc: 'Enter any two of voltage, current, resistance or power and solve the other two, with formulas and consistency checks.', tags: "ohms law calculator voltage current resistance power electrical physics watts volts amps" },
-    { id: 'discount-calculator', name: 'Discount Calculator', category: 'Student Utilities', desc: 'Calculate sale price, stacked discounts, tax and savings with a clear local cost breakdown.', tags: 'discount calculator sale price percent off savings tax final price original price shopping deal compare' }
+    { id: 'discount-calculator', name: 'Discount Calculator', category: 'Student Utilities', desc: 'Calculate sale price, stacked discounts, tax and savings with a clear local cost breakdown.', tags: 'discount calculator sale price percent off savings tax final price original price shopping deal compare' },
+    { id: 'simple-interest-calculator', name: 'Simple Interest Calculator', category: 'Academic Calculators', desc: 'Calculate simple interest, total amount and monthly interest from principal, rate and time.', tags: 'simple interest calculator principal rate time amount finance maths loan savings si' },
+    { id: 'tip-calculator', name: 'Tip Calculator', category: 'Student Utilities', desc: 'Split a bill and calculate tip amount, total and per-person cost in seconds.', tags: 'tip calculator bill split gratuity per person restaurant total percentage service' },
+    { id: 'prime-number-checker', name: 'Prime Number Checker', category: 'Academic Calculators', desc: 'Check if a number is prime, find factors and see the next prime number instantly.', tags: 'prime number checker factors composite next prime math is prime test' },
+    { id: 'roman-numeral-converter', name: 'Roman Numeral Converter', category: 'Student Utilities', desc: 'Convert numbers to Roman numerals and Roman numerals back to numbers with validation.', tags: 'roman numeral converter number roman convert numerals I V X L C D M history' }
   ];
 
   var ICONS = {
@@ -161,20 +165,26 @@
   function homeUrl(hash) { return rootUrl('index.html') + (hash || ''); }
   function toolUrl(id) { return rootUrl('tools/' + id + '/index.html'); }
   function findTool(id) { return TOOLS.find(function (t) { return t.id === id; }) || null; }
+  var searchIndex = TOOLS.map(function (t, index) {
+    return {
+      tool: t, index: index,
+      name: String(t.name || '').toLowerCase(),
+      idText: String(t.id || '').replace(/-/g, ' ').toLowerCase(),
+      category: String(t.category || '').toLowerCase(),
+      desc: String(t.desc || '').toLowerCase(),
+      tags: String(t.tags || '').toLowerCase(),
+      hay: [t.name, t.category, t.desc, t.tags, t.id.replace(/-/g, ' ')].join(' ').toLowerCase()
+    };
+  });
   function searchTools(query) {
     var q = String(query || '').trim().toLowerCase().replace(/\s+/g, ' ');
     if (!q) return TOOLS.slice();
     var words = q.split(' ').filter(Boolean);
     var scored = [];
-    TOOLS.forEach(function (t, index) {
-      var name = String(t.name || '').toLowerCase();
-      var idText = String(t.id || '').replace(/-/g, ' ').toLowerCase();
-      var category = String(t.category || '').toLowerCase();
-      var desc = String(t.desc || '').toLowerCase();
-      var tags = String(t.tags || '').toLowerCase();
-      var hay = name + ' ' + category + ' ' + desc + ' ' + tags + ' ' + idText;
-      var matched = words.every(function (w) { return hay.indexOf(w) !== -1; });
+    searchIndex.forEach(function (entry) {
+      var matched = words.every(function (w) { return entry.hay.indexOf(w) !== -1; });
       if (!matched) return;
+      var name = entry.name, idText = entry.idText, tags = entry.tags;
       var score = 0;
       if (name === q) score += 140;
       else if (name.indexOf(q) === 0) score += 95;
@@ -183,15 +193,15 @@
       else if (idText.indexOf(q) === 0) score += 42;
       else if (idText.indexOf(q) !== -1) score += 26;
       if (tags.indexOf(q) !== -1) score += 24;
-      if (category.indexOf(q) !== -1) score += 16;
-      if (desc.indexOf(q) !== -1) score += 9;
+      if (entry.category.indexOf(q) !== -1) score += 16;
+      if (entry.desc.indexOf(q) !== -1) score += 9;
       words.forEach(function (w) {
         if (name.indexOf(w) === 0) score += 12;
         else if (name.indexOf(w) !== -1) score += 8;
         if (tags.indexOf(w) !== -1) score += 4;
         if (idText.indexOf(w) !== -1) score += 3;
       });
-      scored.push({ tool: t, score: score, index: index });
+      scored.push({ tool: entry.tool, score: score, index: entry.index });
     });
     scored.sort(function (a, b) { return b.score - a.score || a.index - b.index; });
     return scored.map(function (item) { return item.tool; });

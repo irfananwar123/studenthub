@@ -1484,6 +1484,78 @@
     };
   }
 
+  function simpleInterest(principal, annualRatePercent, years) {
+    if (!isNum(principal) || principal < 0 || !isNum(annualRatePercent) || annualRatePercent < 0 || !isNum(years) || years < 0) return null;
+    var interest = principal * annualRatePercent * years / 100;
+    var total = principal + interest;
+    return {
+      principal: round(principal, 2), rate: round(annualRatePercent, 4), years: round(years, 4),
+      interest: round(interest, 2), total: round(total, 2),
+      monthlyInterest: years > 0 ? round(interest / (years * 12), 2) : 0
+    };
+  }
+
+  function tipSplit(bill, tipPercent, people) {
+    if (!isNum(bill) || bill < 0 || !isNum(tipPercent) || tipPercent < 0 || !isNum(people) || people < 1) return null;
+    var count = Math.max(1, Math.round(people));
+    var tip = bill * tipPercent / 100;
+    var total = bill + tip;
+    return {
+      bill: round(bill, 2), tipPercent: round(tipPercent, 4), people: count,
+      tip: round(tip, 2), total: round(total, 2),
+      perPerson: round(total / count, 2), tipPerPerson: round(tip / count, 2)
+    };
+  }
+
+  function isPrimeNumber(n) {
+    if (!isNum(n) || !Number.isInteger(n) || n < 0) return null;
+    if (n < 2) return false;
+    if (n === 2) return true;
+    if (n % 2 === 0) return false;
+    for (var i = 3; i <= Math.sqrt(n); i += 2) if (n % i === 0) return false;
+    return true;
+  }
+  function primeFactors(n) {
+    if (!isNum(n) || !Number.isInteger(n) || n < 2) return [];
+    var factors = [];
+    var limit = Math.min(n, 1000000);
+    for (var i = 1; i <= Math.sqrt(limit); i++) {
+      if (n % i === 0) { factors.push(i); if (i !== n / i) factors.push(n / i); }
+    }
+    factors.sort(function (a, b) { return a - b; });
+    return factors;
+  }
+  function nextPrime(n) {
+    if (!isNum(n) || !Number.isInteger(n) || n < 0) return null;
+    var candidate = Math.max(2, n + 1);
+    while (!isPrimeNumber(candidate)) {
+      candidate++;
+      if (candidate > n + 1000000) return null;
+    }
+    return candidate;
+  }
+
+  function toRoman(num) {
+    if (!isNum(num) || !Number.isInteger(num) || num < 1 || num > 3999) return null;
+    var map = [[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']];
+    var out = '';
+    map.forEach(function (pair) { while (num >= pair[0]) { out += pair[1]; num -= pair[0]; } });
+    return out;
+  }
+  function fromRoman(input) {
+    var s = String(input || '').trim().toUpperCase();
+    if (!s || !/^[IVXLCDM]+$/.test(s)) return null;
+    var values = { I:1, V:5, X:10, L:50, C:100, D:500, M:1000 };
+    var total = 0;
+    for (var i = 0; i < s.length; i++) {
+      var cur = values[s[i]], next = values[s[i + 1]];
+      if (!cur) return null;
+      if (next && cur < next) total -= cur; else total += cur;
+    }
+    if (total < 1 || total > 3999) return null;
+    return toRoman(total) === s ? total : null;
+  }
+
   /* Amortising student-loan plan with an optional extra monthly payment. */
   function studentLoanPlan(principal, annualRatePercent, years, extraMonthly) {
     if (!isNum(principal) || principal <= 0 || !isNum(annualRatePercent) || annualRatePercent < 0 || annualRatePercent > 40) return null;
@@ -1628,6 +1700,13 @@
     finalGradePlan: finalGradePlan, weightedGradePlan: weightedGradePlan,
     studentBudgetPlan: studentBudgetPlan, studentLoanPlan: studentLoanPlan,
     discountBreakdown: discountBreakdown,
+    simpleInterest: simpleInterest,
+    tipSplit: tipSplit,
+    isPrimeNumber: isPrimeNumber,
+    primeFactors: primeFactors,
+    nextPrime: nextPrime,
+    toRoman: toRoman,
+    fromRoman: fromRoman,
     randomGroups: randomGroups, essayOutlinePlan: essayOutlinePlan
   };
   return api;
