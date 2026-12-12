@@ -1,6 +1,6 @@
 # StudentHub — Test Report
 
-Date: 11 December 2026
+Date: 12 December 2026
 Environment: Windows, Node.js v26.13.0, Python 3.14, headless Google Chrome via Chrome DevTools Protocol, local threaded Python HTTP server.
 
 ## Automated suites
@@ -8,7 +8,7 @@ Environment: Windows, Node.js v26.13.0, Python 3.14, headless Google Chrome via 
 | Command | Result |
 | --- | --- |
 | `node --test tests` | **66/66 passed** |
-| `node tests/browser-smoke.js` | **148/148 passed** |
+| `node tests/browser-smoke.js` | **150/150 passed** |
 | Cache-busted live production verification | **26/26 passed** |
 
 ### Unit tests (50 suites)
@@ -83,7 +83,7 @@ Independent calculation checks compare output against separately calculated expe
 - Shipped JavaScript contains no `eval`, no `innerHTML` assignments, no network calls and no configured secrets; every file passes `node --check`.
 - All five approved ad tags are emitted as static parse-time HTML (pop-under and social bar in `<head>`, exact native snippet before its container, inline `atOptions` plus banner script, sponsored footer link). Every generated page has active head tags, a slot and a footer link; there is no ad-free page or URL off switch. `ads.js` holds the same URLs but never injects duplicate scripts. The privacy policy discloses every network, and no unrelated ad-network tags are present.
 
-### Real-browser smoke tests (148 checks)
+### Real-browser smoke tests (150 checks)
 
 Each test navigates to the actual page in headless Chrome, fills real controls, submits and reads the result:
 
@@ -172,6 +172,8 @@ No JavaScript console exceptions were observed in any passing check.
 - **Advanced UI v4**: advanced pages and all tool pages gained a shared instrument-panel treatment inside the existing four stylesheets. The `tool-glance` jump rail is now a segmented command bar with a live "Dashboard"/"Tool" label, advanced panels get compact monospace micro-labels and a flat top rule, stat tiles get short accent caps, results use a 4px rail, and advanced cards move to a metric-first tile with a monospace category dot, bordered index and a circular arrow action that fills on hover. The hub hero mock is a clean local-analytics card with a labelled status, a 78% meter and monochrome bars; the stat strip, Local pulse and toolbar stay flat and text-led. Gradient display text on the advanced hero is replaced with solid brand colour. The only markup additions are a glance label, a card-arrow wrapper, a window tag/meter and generated pages; behaviour, saved preferences, theme tokens, ad placements and the four-stylesheet limit are unchanged. Two new real-browser checks cover the hub rail, meter, card arrow and command-bar label. Verification passed with `node scripts/generate.js`, `node --test tests` (62/62) and `node tests/browser-smoke.js` (143/143), with no horizontal overflow on 94 pages.
 
 - **More tools, faster search and brand metadata**: four new local tools joined the library: **Simple Interest Calculator** (82nd, Academic Calculators), **Tip Calculator** (83rd, Student Utilities), **Prime Number Checker** (84th, Academic Calculators) and **Roman Numeral Converter** (85th, Student Utilities). Each has a validated form, live stat cards, a worked example, formula, steps, FAQs, structured data, related links, a sitemap entry and a real-browser check. `simpleInterest()`, `tipSplit()`, `isPrimeNumber()`, `primeFactors()`, `nextPrime()`, `toRoman()` and `fromRoman()` are pure functions with unit tests. Search now builds its lowercase index once in `core.js` instead of rebuilding strings on each query, and homepage/404 search accept `?q=` to match the `SearchAction` target. Homepage structured data adds `alternateName` values for the `WebSite` and `Organization`, the `Organization` gains a 512px `logo`, and every page gains an Apple touch icon. These are machine-readability improvements, not a guarantee of ranking or rich-result placement. Counts moved to 85 tools, 98 pages, 21 Advanced dashboards, six New badges, 42 hub links and 95 sitemap URLs. Verification passed with `node scripts/generate.js`, `node --test tests` (66/66) and `node tests/browser-smoke.js` (148/148), with no horizontal overflow on 98 pages.
+
+- **Advanced Studio v5 look**: the Advanced hub and advanced dashboard pages were restyled as an editorial studio system inside the existing four stylesheets. A ruled masthead with serif display type and monospace dateline now leads the hub; the readiness mock is a flat report sheet, stats read as a ledger, Local pulse is a ruled panel and tool cards are index cards with a category rule, bordered index and square action arrow. Advanced tool pages gain a square top-rule masthead, serif prose headings, ruled tool panels and ledger stat tiles. The previous glow, blur, gradient washes and lift animations are removed on those surfaces. Light and White remain white and high-contrast, Dark and Auto keep their palettes, saved themes/density and all hub filters, sorting, links and Local pulse values are unchanged. Markup additions are limited to the dateline, report folio and section index. Verification passed with `node scripts/generate.js`, `node --test tests` (66/66) and `node tests/browser-smoke.js` (150/150), with no horizontal overflow on 98 pages.
 
 ## Not measured in this environment
 

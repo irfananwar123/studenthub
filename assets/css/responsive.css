@@ -122,6 +122,35 @@
   body[data-ui-advanced="true"] .advanced-window-score strong { font-size: 2.9rem; }
   body[data-ui-advanced="true"] .advanced-card-link { font-size: .62rem; }
 }
+/* Advanced Studio v5: stack the editorial masthead cleanly on small screens. */
+@media (max-width: 820px) {
+  body[data-ui-advanced="true"] .advanced-hero-visual {
+    border-left: 0;
+    padding-left: 0;
+    padding-top: 1.2rem;
+    border-top: 1px solid var(--studio-rule);
+  }
+  body[data-ui-advanced="true"] .advanced-stat + .advanced-stat {
+    border-left: 0;
+    border-top: 1px solid var(--studio-rule);
+    padding-top: .85rem;
+  }
+  body[data-ui-advanced="true"] .advanced-index-head {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+@media (max-width: 620px) {
+  body[data-ui-advanced="true"] .advanced-hub-hero { padding: 1.35rem; }
+  body[data-ui-advanced="true"] .advanced-hero-dateline { gap: .35rem .7rem; }
+  body[data-ui-advanced="true"] .advanced-window-score strong { font-size: 3.2rem; }
+  body[data-ui-advanced="true"] .advanced-card h3 { font-size: 1.12rem; }
+  body[data-ui-advanced="true"] .advanced-card-link { font-size: .58rem; }
+  body[data-ui-advanced="true"] .advanced-filter { font-size: .58rem; padding: .44rem .62rem; }
+  body[data-ui-advanced="true"] .advanced-float { right: 0; bottom: -0.4rem; }
+  body[data-ui-advanced="true"] .page-hero { padding: 1.3rem; }
+}
+
 @media print {
   .site-header, .usage-bar, .site-footer, .btn, .ad-slot, .no-print, .search-wrap, .header-chip,
   .scroll-progress, .back-to-top, .quick-bar, .command-palette, .header-context,

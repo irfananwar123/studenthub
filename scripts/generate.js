@@ -332,7 +332,7 @@ function advancedCard(id, index) {
   const c = content[id];
   return `<article class="advanced-card" data-advanced-category="${t.category}" data-tool-id="${id}" data-advanced-name="${t.name.toLowerCase()}" data-advanced-keywords="${t.tags || ''}" data-advanced-order="${index}" data-reveal>
     <div class="advanced-card-top"><span class="advanced-card-icon">${icon(c && c.icon ? c.icon : 'spark', 22)}</span><span class="advanced-index">${String(index + 1).padStart(2, '0')}</span></div>
-    <span class="advanced-kicker">${t.category}</span>${index >= ADVANCED_IDS.length - 6 ? '<span class="advanced-new">New</span>' : ''}
+    <span class="advanced-kicker">${t.category}${index >= ADVANCED_IDS.length - 6 ? '<span class="advanced-new">New</span>' : ''}</span>
     <h3><a href="/tools/${id}/">${t.name}</a></h3>
     <p>${t.desc}</p>
     <a class="advanced-card-link" href="/tools/${id}/"><span>Open dashboard</span><span class="advanced-card-arrow" aria-hidden="true">→</span></a>
@@ -717,16 +717,20 @@ function advancedPage() {
       <span class="eyebrow">${icon('spark', 15)} Advanced workspace</span>
       <h1>Study intelligence, <span class="gradient">beautifully simple.</span></h1>
       <p>Twenty-one focused dashboards that turn the study data already on your device into honest scores, clear forecasts and a practical next step. Grade trend charts, semester risk and a weekly load balancer join weekly planning, retention forecasts, focus quality and exam briefs — no account, no setup, no waiting.</p>
+      <p class="advanced-hero-dateline"><span>Studio edition</span><span>${ADVANCED_IDS.length} dashboards</span><span>Local-first</span></p>
       <div class="btn-row"><a class="btn btn-primary" href="/tools/exam-readiness-score/">Check my readiness ${icon('arrow', 16)}</a><a class="btn btn-secondary" href="#advanced-grid">Browse dashboards</a></div>
     </div>
     <div class="advanced-hero-visual" aria-hidden="true">
       <div class="advanced-glow"></div>
+      <div class="advanced-report">
+      <div class="advanced-folio"><span>Local report / 01</span><span>Readiness</span></div>
       <div class="advanced-window">
         <div class="advanced-window-head"><span>READINESS OVERVIEW</span><span class="advanced-window-tag"><span class="live-dot"></span> Local</span></div>
         <div class="advanced-window-score"><strong>78<small>%</small></strong><span>On track</span></div>
         <div class="advanced-window-meter" aria-hidden="true"><i style="width:78%"></i></div>
         <div class="advanced-window-bars"><i style="height:48%"></i><i style="height:72%"></i><i style="height:58%"></i><i style="height:90%"></i><i style="height:66%"></i><i style="height:82%"></i><i style="height:94%"></i></div>
         <div class="advanced-window-foot"><span>Marks 90%</span><span>Coverage 60%</span><span>Revision 80%</span></div>
+      </div>
       </div>
       <div class="advanced-float">${icon('checkcircle', 18)} Calculated locally</div>
     </div>
@@ -745,6 +749,7 @@ function advancedPage() {
     </aside>
   </section>
   <section class="section" style="padding-top:.8rem"><div class="container">
+    <div class="advanced-index-head"><span>Index</span><span>${String(ADVANCED_IDS.length).padStart(2, '0')} dashboards / local</span></div>
     <div class="advanced-toolbar" role="region" aria-label="Advanced tool filters">
       <div class="advanced-filters" role="group" aria-label="Filter by category">
         <button class="advanced-filter is-active" type="button" data-advanced-filter="all" aria-pressed="true">All dashboards</button>
