@@ -162,3 +162,16 @@
   .page-hero { box-shadow: none; }
   a { color: #000; text-decoration: none; }
 }
+
+/* Study Workflow Planner responsive layout. */
+@media (max-width: 600px) {
+  .swp-setting input { width: 100%; }
+  .swp-setting { flex: 1 1 140px; }
+  .swp-row { flex-direction: column; align-items: stretch; gap: .65rem; }
+  .swp-row-actions { justify-content: flex-start; }
+  .swp-days { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .swp-today-head { align-items: flex-start; }
+}
+@media (max-width: 380px) {
+  .swp-days { grid-template-columns: minmax(0, 1fr); }
+}

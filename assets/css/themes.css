@@ -367,7 +367,7 @@ html[data-theme="white"] {
   --hero-panel-muted: #334155;
   --hero-inset-bg: #ffffff;
   --hero-inset-border: #cbd5e1;
-  --chart-bar-start: #64748b;
+  --chart-bar-start: #64748b; 
   --chart-bar-end: var(--brand);
   --footer-text: #1f2937;
   --footer-strong: #0b1220;

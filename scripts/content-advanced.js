@@ -915,5 +915,103 @@ English | 2 | low |</textarea><small class="field-hint">One per line: Subject | 
       ['Can I search and filter saved deadlines?', 'Yes. The saved list has its own search, risk filter and sort controls, and those choices only affect the list, not the calculations.'],
       ['Where is my data stored?', 'In this browser only. Saved deadlines are included in workspace export, import and clear-all, and nothing is uploaded.']
     ]
+  },
+
+  'study-workflow-planner': {
+    h1: 'Study Workflow Planner',
+    seoTitle: 'Study Workflow Planner - Seven-Day Plan from Exams and Confidence',
+    desc: 'Plan a checkable seven-day study workflow from exam dates, topic confidence and the time you really have, with local progress and replanning.',
+    intro: 'A study plan only works if you can follow it. Add each subject once with its exam date, the topic you are least sure about, your confidence and a realistic target. The planner ranks the work, builds an interleaved seven-day checklist, keeps a local progress ring and lets you replan only the unfinished minutes when the week goes sideways. Nothing is uploaded and no account is needed.',
+    icon: 'checkcircle',
+    form: `
+      <div class="swp-workspace">
+        <div class="swp-toolbar">
+          <div class="swp-setting">
+            <label for="swp-daily">Minutes available each day</label>
+            <input id="swp-daily" type="number" value="120" min="15" max="600" step="5">
+          </div>
+          <div class="swp-setting">
+            <label for="swp-session">Minutes per focus block</label>
+            <input id="swp-session" type="number" value="40" min="15" max="180" step="5">
+          </div>
+          <div class="swp-setting">
+            <label for="swp-start">Plan starts</label>
+            <input id="swp-start" type="date">
+          </div>
+          <div class="swp-setting">
+            <label for="swp-mode">Planning focus</label>
+            <select id="swp-mode">
+              <option value="balanced" selected>Balanced</option>
+              <option value="exam-first">Exam-first</option>
+              <option value="weak-first">Weak areas first</option>
+            </select>
+          </div>
+        </div>
+        <div class="swp-editor">
+          <div class="swp-section-head"><h3>Add a subject</h3><span>Exam date, confidence and a weekly target</span></div>
+          <div class="swp-form-grid">
+            ${f('swp-name', 'Subject', 'text', 'maxlength="60" placeholder="e.g. Biology" autocomplete="off"')}
+            ${f('swp-topic', 'Topic to strengthen', 'text', 'maxlength="60" placeholder="e.g. Cell division" autocomplete="off"')}
+            <div class="field"><label for="swp-exam">Exam date (optional)</label><input id="swp-exam" name="swp-exam" type="date"></div>
+            <div class="field"><label for="swp-confidence">Confidence</label><input id="swp-confidence" name="swp-confidence" type="range" min="0" max="100" step="5" value="50"><output class="swp-confidence-out" id="swp-confidence-out" for="swp-confidence">50%</output></div>
+            ${f('swp-minutes', 'Minutes this cycle', 'number', 'value="180" min="15" max="1200" step="15"')}
+          </div>
+          <div class="btn-row swp-editor-actions">
+            <button type="button" class="btn btn-secondary" id="swp-add">${icon('plus', 16)} Add subject</button>
+            <button type="button" class="btn btn-secondary" id="swp-cancel" hidden>Cancel edit</button>
+            <button type="submit" class="btn btn-primary" id="swp-build">${icon('checkcircle', 16)} Build workflow</button>
+            <button type="button" class="btn btn-secondary" id="swp-demo">Load example</button>
+            <button type="button" class="btn btn-secondary" id="swp-clear">Clear plan</button>
+          </div>
+        </div>
+        <div class="swp-rows-head"><h3>Your subjects</h3><span id="swp-count">0 subjects</span></div>
+        <div id="swp-rows" class="swp-rows"></div>
+        <div class="stat-grid" id="swp-stats"></div>
+        <div id="swp-report" class="swp-report" hidden>
+          <section class="swp-today">
+            <div class="swp-today-head">
+              <div>
+                <span class="swp-kicker">Today's focus</span>
+                <h3 id="swp-today-title">No plan yet</h3>
+                <p id="swp-next" class="swp-next">Add a subject, then build the workflow.</p>
+              </div>
+              <div class="progress-ring" id="swp-ring" aria-label="Cycle progress"><span id="swp-ring-label">0%</span></div>
+            </div>
+            <div id="swp-today-tasks" class="swp-today-tasks"></div>
+          </section>
+          <section class="swp-plan-section">
+            <div class="swp-section-head"><h3>Seven-day workflow</h3><span id="swp-plan-meta"></span></div>
+            <div id="swp-days" class="swp-days"></div>
+          </section>
+          <section class="swp-subjects-section">
+            <div class="swp-section-head"><h3>Subject progress</h3><span>Completed against each target</span></div>
+            <div id="swp-progress" class="swp-progress"></div>
+          </section>
+          <div id="swp-warnings" class="swp-warnings"></div>
+        </div>
+        <div class="btn-row no-print swp-export-row">
+          <button type="button" class="btn btn-secondary btn-small" id="swp-replan">${icon('reset', 15)} Replan remaining</button>
+          <button type="button" class="btn btn-secondary btn-small" id="swp-reset">Reset progress</button>
+          <button type="button" class="btn btn-secondary btn-small" id="swp-csv">Export CSV</button>
+          <button type="button" class="btn btn-secondary btn-small" id="swp-print">Print plan</button>
+        </div>
+        <div class="notice">${icon('info', 18)} Everything here runs in this browser. Subjects, check-offs and progress are saved only on this device and are included in your own workspace export.</div>
+      </div>`,
+    formula: `<p>Each subject receives a priority score: <code>urgency &times; 0.62 + (100 &minus; confidence) &times; 0.38</code>. Urgency rises from 24 for a subject with no exam to 58 within ten days, 76 within five days and 100 on exam day or after. A low-confidence subject therefore still earns attention even when no exam is close.</p><p>The target minutes are split into blocks around your session length, with a short remainder kept together so a final fragment does not become its own session. Blocks are ordered one subject at a time in a round-robin so the week interleaves topics instead of stacking one subject. Each block goes to the day with the most free capacity that does not repeat the same subject back-to-back, and pre-exam work is kept before the exam where the window allows it. The planner never exceeds <code>daily minutes &times; 7</code>; work that does not fit is reported as unplaced, and work that has to fall after an exam is called out instead of being hidden. Checking a block adds its minutes to local progress, and <strong>Replan remaining</strong> moves only the unfinished minutes into a fresh seven-day cycle.</p>`,
+    example: `<p><strong>Example:</strong> Biology has an exam in four days, 45% confidence and a 180-minute target. Maths has no exam, 65% confidence and a 120-minute target. With 120 minutes a day and 40-minute blocks, Biology is ranked first and cycles through exam-drill, recall and practice blocks, while Maths receives strengthen and practice blocks. The plan spreads both subjects across the seven days, shows each day's total against 120 minutes and keeps every block checkable. If the first day is missed, replanning keeps the completed minutes and schedules only what is left.</p>`,
+    steps: [
+      'Set the minutes you can genuinely study each day, your preferred block length and the day the cycle starts.',
+      'Add each subject with its exam date, the topic you want to strengthen, a confidence score and a realistic target for the week.',
+      'Choose Build workflow to rank the work and create an interleaved seven-day checklist.',
+      'Tick blocks off as you finish them; the progress ring and subject bars update on this device.',
+      'Use Replan remaining when the week slips, then export a CSV or print the plan if you want a paper copy.'
+    ],
+    faq: [
+      ['What makes this different from a weekly timetable?', 'This is a workflow: every block is a concrete task you can check off, progress is stored locally, and unfinished minutes can be replanned without losing the work you already completed.'],
+      ['How is confidence used?', 'Confidence feeds the priority score and chooses the focus type. Low confidence produces rebuild, diagnose and recall blocks; higher confidence moves toward practice and exam-style drills.'],
+      ['Does the planner sync with my calendar?', 'No. It is fully local and makes no network requests. Copy or print the plan if you want reminders in another app.'],
+      ['Where is my progress saved?', 'In LocalStorage in this browser. It is included in your own workspace export and removed by clear-all. Nothing is uploaded or attached to an account.'],
+      ['What happens if I miss a day?', 'Press Replan remaining. Completed minutes stay counted, and only the unfinished work is placed into a new seven-day plan using your current capacity.']
+    ]
   }
 };

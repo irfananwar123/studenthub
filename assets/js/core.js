@@ -89,7 +89,8 @@
     { id: 'simple-interest-calculator', name: 'Simple Interest Calculator', category: 'Academic Calculators', desc: 'Calculate simple interest, total amount and monthly interest from principal, rate and time.', tags: 'simple interest calculator principal rate time amount finance maths loan savings si' },
     { id: 'tip-calculator', name: 'Tip Calculator', category: 'Student Utilities', desc: 'Split a bill and calculate tip amount, total and per-person cost in seconds.', tags: 'tip calculator bill split gratuity per person restaurant total percentage service' },
     { id: 'prime-number-checker', name: 'Prime Number Checker', category: 'Academic Calculators', desc: 'Check if a number is prime, find factors and see the next prime number instantly.', tags: 'prime number checker factors composite next prime math is prime test' },
-    { id: 'roman-numeral-converter', name: 'Roman Numeral Converter', category: 'Student Utilities', desc: 'Convert numbers to Roman numerals and Roman numerals back to numbers with validation.', tags: 'roman numeral converter number roman convert numerals I V X L C D M history' }
+    { id: 'roman-numeral-converter', name: 'Roman Numeral Converter', category: 'Student Utilities', desc: 'Convert numbers to Roman numerals and Roman numerals back to numbers with validation.', tags: 'roman numeral converter number roman convert numerals I V X L C D M history' },
+    { id: 'study-workflow-planner', name: 'Study Workflow Planner', category: 'Study Planning', desc: 'Turn exam dates, topic confidence and available time into a checkable seven-day study workflow with local progress and replanning.', tags: 'study workflow planner exam date confidence topic seven day plan checklist progress replan local' }
   ];
 
   var ICONS = {

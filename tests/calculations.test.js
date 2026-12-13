@@ -800,3 +800,48 @@ test('essay outline builder: word budgets that add up without writing prose', ()
   assert.equal(C.essayOutlinePlan('unknown', 1000, 'One'), null);
   assert.equal(C.essayOutlinePlan('argumentative', 50, 'One'), null);
 });
+
+test('study workflow planner: interleaved seven-day plan from exams and confidence', () => {
+  const plan = C.studyWorkflowPlan([
+    { name: 'Biology', topic: 'Cell division', exam: '2026-12-18', confidence: 40, minutes: 180 },
+    { name: 'Maths', topic: 'Algebra', confidence: 65, minutes: 120 },
+    { name: 'English', topic: '', exam: '2026-12-21', confidence: 80, minutes: 90 }
+  ], { dailyMinutes: 120, sessionMinutes: 40, startDate: '2026-12-14' }, '2026-12-14');
+  assert.ok(plan);
+  assert.equal(plan.daysCount, 7);
+  assert.equal(plan.targetMinutes, 390);
+  assert.equal(plan.plannedMinutes, 390);
+  assert.equal(plan.unplacedMinutes, 0);
+  assert.equal(plan.afterExamMinutes, 0);
+  assert.equal(plan.taskCount, 10);
+  assert.equal(plan.subjects[0].name, 'Biology');
+  assert.equal(plan.subjects[0].priority.toFixed(1), '69.9');
+  assert.equal(plan.days[0].date, '2026-12-14');
+  assert.equal(plan.days[6].date, '2026-12-20');
+  assert.equal(plan.days[0].isToday, true);
+  assert.ok(plan.tasks.every(task => task.id.indexOf('2026-12-14|') === 0));
+  assert.ok(plan.nextTask && plan.nextTask.day === 1 && plan.nextTask.label.includes('Cell division'));
+  assert.equal(plan.nextExam.name, 'Biology');
+  assert.equal(plan.warnings.length, 0);
+
+  const carried = C.studyWorkflowPlan([
+    { name: 'Biology', topic: 'Cell division', exam: '2026-12-18', confidence: 40, minutes: 180 }
+  ], {
+    dailyMinutes: 120, sessionMinutes: 40, startDate: '2026-12-14',
+    progress: { Biology: 30 }, checked: { '2026-12-14|biology|0': true }
+  }, '2026-12-14');
+  assert.equal(carried.remainingMinutes, 110);
+  assert.equal(carried.doneMinutes, 70);
+  assert.equal(carried.checkedMinutes, 40);
+  assert.equal(carried.completedTaskCount, 1);
+  assert.equal(carried.subjects[0].progressPercent, 38.9);
+  assert.equal(carried.taskCount, 4);
+  assert.equal(carried.plannedMinutes, 150);
+
+  const tight = C.studyWorkflowPlan([
+    { name: 'History', exam: '2026-12-15', confidence: 50, minutes: 300 }
+  ], { dailyMinutes: 40, sessionMinutes: 40, startDate: '2026-12-14' }, '2026-12-14');
+  assert.ok(tight.unplacedMinutes > 0 || tight.afterExamMinutes > 0);
+  assert.ok(tight.warnings.some(text => /after an exam date|more than this plan can hold/.test(text)));
+  assert.equal(C.studyWorkflowPlan([], { dailyMinutes: 120 }, '2026-12-14'), null);
+});

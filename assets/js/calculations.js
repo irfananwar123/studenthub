@@ -1233,6 +1233,251 @@
     };
   }
 
+  /* Study Workflow Planner: turns exam dates, topic confidence and real
+     available minutes into a checkable seven-day workflow. Completed minutes
+     are passed back in through options.progress, so replanning only schedules
+     what is still left. The function is pure and never touches storage or the
+     network. */
+  function studyWorkflowPlan(subjects, options, todayKey) {
+    var opts = options || {};
+    var today = todayKey && parseDate(String(todayKey).slice(0, 10)) ? String(todayKey).slice(0, 10) : isoDay(new Date());
+    var start = opts.startDate && parseDate(String(opts.startDate).slice(0, 10)) ? String(opts.startDate).slice(0, 10) : today;
+    var dayCount = isNum(Number(opts.days)) ? Math.max(1, Math.min(14, Math.floor(Number(opts.days)))) : 7;
+    var daily = isNum(Number(opts.dailyMinutes)) ? Math.max(15, Math.min(600, Math.floor(Number(opts.dailyMinutes)))) : 120;
+    var session = isNum(Number(opts.sessionMinutes)) ? Math.max(15, Math.min(180, Math.floor(Number(opts.sessionMinutes)))) : 40;
+    var progress = opts.progress && typeof opts.progress === 'object' ? opts.progress : {};
+    var checked = opts.checked && typeof opts.checked === 'object' ? opts.checked : {};
+    var mode = opts.mode === 'exam-first' || opts.mode === 'weak-first' ? opts.mode : 'balanced';
+
+    var seen = {};
+    var list = [];
+    (Array.isArray(subjects) ? subjects : []).forEach(function (row) {
+      if (!row || !String(row.name || '').trim()) return;
+      var name = String(row.name).trim().slice(0, 60);
+      var key = name.toLowerCase();
+      if (seen[key]) return;
+      seen[key] = true;
+      var rawMinutes = Number(row.minutes);
+      if (!isNum(rawMinutes)) {
+        var rawHours = Number(row.hours);
+        rawMinutes = isNum(rawHours) ? rawHours * 60 : 180;
+      }
+      var target = Math.max(0, Math.min(3000, Math.round(rawMinutes)));
+      var confidence = Number(row.confidence);
+      if (!isNum(confidence)) confidence = 50;
+      confidence = Math.max(0, Math.min(100, Math.round(confidence)));
+      var exam = String(row.exam || '').slice(0, 10);
+      exam = parseDate(exam) ? exam : null;
+      var examDays = exam ? daysBetween(today, exam) : null;
+      var done = Number(progress[name] != null ? progress[name] : progress[key]);
+      if (!isNum(done)) done = 0;
+      done = Math.max(0, Math.min(target, Math.round(done)));
+      var urgency = examDays === null ? 28 : examDays < 0 ? 100 : examDays === 0 ? 100 :
+        examDays <= 2 ? 92 : examDays <= 5 ? 76 : examDays <= 10 ? 58 : examDays <= 21 ? 40 : 24;
+      if (mode === 'exam-first' && examDays !== null && examDays >= 0) urgency = Math.min(100, urgency + 12);
+      if (mode === 'weak-first') urgency = Math.max(urgency, 100 - confidence);
+      var priority = round(urgency * 0.62 + (100 - confidence) * 0.38, 1);
+      list.push({
+        name: name, key: key, topic: String(row.topic || '').trim().slice(0, 60),
+        targetMinutes: target, carriedMinutes: done, remainingMinutes: Math.max(0, target - done),
+        confidence: confidence, exam: exam, examDays: examDays, priority: priority, urgency: urgency
+      });
+    });
+    if (!list.length) return null;
+
+    var ranked = list.slice().sort(function (a, b) {
+      return b.priority - a.priority || a.remainingMinutes - b.remainingMinutes || a.name.localeCompare(b.name);
+    });
+
+    function splitMinutes(total) {
+      var out = [], left = Math.max(0, Math.round(total));
+      while (left > 0) {
+        var size = left <= Math.round(session * 1.35) ? left : session;
+        out.push(size);
+        left -= size;
+      }
+      return out;
+    }
+    function focusKind(subject, index) {
+      var examSoon = subject.examDays !== null && subject.examDays >= 0 && subject.examDays <= 3;
+      var cycle = subject.confidence < 40 ? ['Rebuild', 'Diagnose', 'Recall', 'Practice'] :
+        subject.confidence < 70 ? ['Strengthen', 'Practice', 'Recall', 'Exam drill'] :
+          ['Practice', 'Recall', 'Exam drill', 'Recall'];
+      if (examSoon) cycle = ['Exam drill', 'Recall', 'Practice', 'Exam drill'];
+      return cycle[index % cycle.length];
+    }
+    function focusLabel(subject, kind) {
+      var topic = subject.topic || 'weak areas';
+      if (kind === 'Rebuild') return 'Rebuild ' + topic;
+      if (kind === 'Diagnose') return 'Diagnose gaps: ' + topic;
+      if (kind === 'Strengthen') return 'Strengthen ' + topic;
+      if (kind === 'Recall') return subject.topic ? 'Active recall: ' + subject.topic : 'Active recall';
+      if (kind === 'Exam drill') return subject.topic ? 'Exam-style drill: ' + subject.topic : 'Exam-style drill';
+      return subject.topic ? 'Practice: ' + subject.topic : 'Practice problems';
+    }
+
+    var pools = ranked.map(function (subject) {
+      var slug = subject.key.replace(/[^a-z0-9]+/g, '-');
+      var examIndex = subject.exam ? daysBetween(start, subject.exam) : null;
+      return splitMinutes(subject.remainingMinutes).map(function (mins, index) {
+        var kind = focusKind(subject, index);
+        var id = [start, slug, index].join('|');
+        return {
+          id: id, subject: subject.name, subjectKey: subject.key, minutes: mins, kind: kind,
+          label: focusLabel(subject, kind), confidence: subject.confidence,
+          examDays: subject.examDays, examIndex: examIndex, done: !!checked[id], date: null, day: null
+        };
+      });
+    });
+
+    /* One task from each subject per round keeps the plan interleaved instead
+       of filling the first days with a single subject. */
+    var ordered = [];
+    var positions = pools.map(function () { return 0; });
+    var guard = 0;
+    while (guard < 2000) {
+      var added = false;
+      for (var p = 0; p < pools.length; p++) {
+        if (positions[p] < pools[p].length) {
+          ordered.push(pools[p][positions[p]]);
+          positions[p]++;
+          added = true;
+        }
+      }
+      if (!added) break;
+      guard++;
+    }
+
+    var anchor = parseDate(start);
+    var days = [];
+    for (var d = 0; d < dayCount; d++) {
+      var date = isoDay(new Date(anchor.getTime() + d * 86400000));
+      days.push({
+        day: d + 1, date: date,
+        label: new Date(date + 'T12:00:00Z').toLocaleDateString(undefined, { weekday: 'short', timeZone: 'UTC' }),
+        isToday: date === today, capacityMinutes: daily, plannedMinutes: 0, completedMinutes: 0, tasks: []
+      });
+    }
+
+    var unplaced = 0, afterExam = 0;
+    ordered.forEach(function (task) {
+      var fits = function (day) { return day.plannedMinutes + task.minutes <= day.capacityMinutes; };
+      /* Keep pre-exam work before the exam where the window allows it. */
+      var candidates = days.filter(function (day) {
+        return fits(day) && !(task.examIndex !== null && task.examIndex >= 0 && day.day - 1 > task.examIndex);
+      });
+      var fallback = false;
+      if (!candidates.length) {
+        candidates = days.filter(fits);
+        fallback = true;
+      }
+      if (!candidates.length) { unplaced += task.minutes; return; }
+      /* Where possible, avoid placing the same subject twice in a row on one
+         day; then prefer the day with the most free room to keep loads even. */
+      var noRepeat = candidates.filter(function (day) {
+        return !day.tasks.length || day.tasks[day.tasks.length - 1].subjectKey !== task.subjectKey;
+      });
+      var pool = noRepeat.length ? noRepeat : candidates;
+      pool.sort(function (a, b) {
+        var room = (b.capacityMinutes - b.plannedMinutes) - (a.capacityMinutes - a.plannedMinutes);
+        return room || a.day - b.day;
+      });
+      var day = pool[0];
+      if (fallback && task.examIndex !== null && task.examIndex >= 0 && day.day - 1 > task.examIndex) {
+        afterExam += task.minutes;
+      }
+      task.day = day.day;
+      task.date = day.date;
+      day.tasks.push(task);
+      day.plannedMinutes += task.minutes;
+      if (task.done) day.completedMinutes += task.minutes;
+    });
+
+    var checkedBySubject = {};
+    var checkedMinutes = 0;
+    ordered.forEach(function (task) {
+      if (!task.done) return;
+      checkedBySubject[task.subjectKey] = (checkedBySubject[task.subjectKey] || 0) + task.minutes;
+      checkedMinutes += task.minutes;
+    });
+
+    var summaries = list.map(function (subject) {
+      var extra = Math.min(subject.remainingMinutes, checkedBySubject[subject.key] || 0);
+      var done = Math.min(subject.targetMinutes, subject.carriedMinutes + extra);
+      var planned = 0, placed = 0;
+      ordered.forEach(function (task) {
+        if (task.subjectKey !== subject.key) return;
+        planned += task.minutes;
+        if (task.day) placed += task.minutes;
+      });
+      return {
+        name: subject.name, topic: subject.topic, exam: subject.exam, examDays: subject.examDays,
+        confidence: subject.confidence, priority: subject.priority, urgency: subject.urgency,
+        targetMinutes: subject.targetMinutes, carriedMinutes: subject.carriedMinutes,
+        checkedMinutes: extra, doneMinutes: done, remainingMinutes: subject.targetMinutes - done,
+        plannedMinutes: planned, placedMinutes: placed,
+        progressPercent: subject.targetMinutes ? round(done / subject.targetMinutes * 100, 1) : 100,
+        status: subject.examDays === null ? (subject.confidence < 50 ? 'Rebuild' : subject.confidence < 75 ? 'Practice' : 'Maintain') :
+          subject.examDays < 0 ? 'Exam passed' : subject.examDays <= 2 ? 'Exam imminent' :
+            subject.examDays <= 7 ? 'Exam week' : 'Building'
+      };
+    }).sort(function (a, b) {
+      return b.priority - a.priority || b.remainingMinutes - a.remainingMinutes || a.name.localeCompare(b.name);
+    });
+
+    var placedMinutes = ordered.reduce(function (a, task) { return a + (task.day ? task.minutes : 0); }, 0);
+    var targetMinutes = sum(list.map(function (s) { return s.targetMinutes; }));
+    var carriedMinutesTotal = sum(list.map(function (s) { return s.carriedMinutes; }));
+    var remainingMinutes = sum(summaries.map(function (s) { return s.remainingMinutes; }));
+    var capacityMinutes = daily * dayCount;
+    var doneMinutes = sum(summaries.map(function (s) { return s.doneMinutes; }));
+    var progressPercent = targetMinutes ? round(doneMinutes / targetMinutes * 100, 1) : 100;
+
+    var nextTask = null;
+    days.some(function (day) {
+      return day.tasks.some(function (task) {
+        if (task.done) return false;
+        nextTask = task;
+        return true;
+      });
+    });
+
+    var nextExam = null;
+    summaries.forEach(function (s) {
+      if (!s.exam) return;
+      if (!nextExam || (s.examDays >= 0 && (nextExam.examDays < 0 || s.examDays < nextExam.examDays))) nextExam = s;
+    });
+
+    var warnings = [];
+    if (unplaced > 0) {
+      warnings.push('The remaining work needs ' + round(unplaced / 60, 1) +
+        ' hours more than this plan can hold. Increase daily minutes, shorten sessions or reduce a target.');
+    }
+    if (afterExam > 0) {
+      warnings.push(round(afterExam / 60, 1) + ' hours are scheduled after an exam date because the work does not fit before it. Reduce the target or add minutes before the exam.');
+    }
+    summaries.forEach(function (s) {
+      if (s.examDays !== null && s.examDays < 0) warnings.push(s.name + ': the exam date has passed. Update it or remove the subject.');
+      else if (s.examDays !== null && s.examDays <= 3 && s.confidence < 60) {
+        warnings.push(s.name + ': exam in ' + (s.examDays === 0 ? 'today' : s.examDays + ' day' + (s.examDays === 1 ? '' : 's')) +
+          ' with low confidence. Protect the first session for an exam drill.');
+      }
+    });
+    if (!unplaced && remainingMinutes === 0 && targetMinutes > 0) warnings.push('Every target in this cycle is complete. Start a new cycle or raise a target to keep going.');
+    if (!warnings.length && !nextTask && targetMinutes === 0) warnings.push('Set a target of at least 15 minutes for a subject to build a plan.');
+
+    return {
+      startDate: start, endDate: isoDay(new Date(anchor.getTime() + (dayCount - 1) * 86400000)),
+      today: today, daysCount: dayCount, dailyMinutes: daily, sessionMinutes: session, mode: mode,
+      subjects: summaries, days: days, tasks: ordered, taskCount: ordered.length,
+      completedTaskCount: ordered.filter(function (t) { return t.done; }).length,
+      targetMinutes: targetMinutes, carriedMinutes: carriedMinutesTotal, checkedMinutes: checkedMinutes,
+      doneMinutes: doneMinutes, remainingMinutes: remainingMinutes,
+      plannedMinutes: placedMinutes, unplacedMinutes: unplaced, afterExamMinutes: afterExam, capacityMinutes: capacityMinutes,
+      progressPercent: progressPercent, nextTask: nextTask, nextExam: nextExam, warnings: warnings
+    };
+  }
+
   /* A transparent forgetting model: recall decays exponentially and each past
      review lengthens the estimated stability. It is a planning signal, not a
      memory test result or a promise about exam performance. */
@@ -1682,7 +1927,7 @@
     parseDate: parseDate, daysBetween: daysBetween, age: age, isLeap: isLeap,
     convertUnit: convertUnit, UNIT_GROUPS: UNIT_GROUPS, formatCitation: formatCitation,
     isoDay: isoDay, hoursSummary: hoursSummary, activeTimeSummary: activeTimeSummary,
-    weeklyStudySchedule: weeklyStudySchedule, retentionForecast: retentionForecast,
+    weeklyStudySchedule: weeklyStudySchedule, studyWorkflowPlan: studyWorkflowPlan, retentionForecast: retentionForecast,
     focusQualityScore: focusQualityScore, examDayBrief: examDayBrief,
     revisionPlan: revisionPlan,
     gradeGoalPlan: gradeGoalPlan, streakStats: streakStats,
