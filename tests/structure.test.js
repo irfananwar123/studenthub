@@ -469,7 +469,20 @@ test('ad tags are static, parse-time and present on every generated page', () =>
     'https://arwf.org/4/f9c719598061c9d7137f077570fe38b1',
     'https://bicea.org/21/9b5ea66616f3e02be4f9a4fe968d7547',
     'https://bicea.org/14/3d7fa5667db565ec11331c4b0846ee9b',
-    'https://bicea.org/22/96d3c3868be22016392b6676ae58d572'
+    'https://bicea.org/22/96d3c3868be22016392b6676ae58d572',
+    'https://bicea.org/22/653d696ee696480838d88981cdc22017',
+    'https://bicea.org/22/2a7ae2122f6ec4bd20ef21dc2fc36549',
+    'https://bicea.org/22/d3c92408460d8bbd1ef88d5b494f6591',
+    'https://bicea.org/22/6366160c27925729316ab34274191670',
+    'https://bicea.org/22/d355cd0cea5acd36cbf0d91d9163f459'
+  ];
+  const bannerKeys = [
+    '96d3c3868be22016392b6676ae58d572',
+    '653d696ee696480838d88981cdc22017',
+    '2a7ae2122f6ec4bd20ef21dc2fc36549',
+    'd3c92408460d8bbd1ef88d5b494f6591',
+    '6366160c27925729316ab34274191670',
+    'd355cd0cea5acd36cbf0d91d9163f459'
   ];
   const ads = read('assets/js/ads.js');
   const generator = read('scripts/generate.js');
@@ -479,12 +492,13 @@ test('ad tags are static, parse-time and present on every generated page', () =>
   assert.ok(!ads.includes(offSwitch), 'no URL off switch in ads.js');
   assert.ok(!generator.includes(offSwitch), 'no URL off switch in the generator');
   assert.ok(!generator.includes('ads: ' + 'false'), 'no ad-free page option');
+  const home = read('index.html');
   urls.forEach(url => assert.ok(ads.includes(url), `config: ${url}`));
+  bannerKeys.forEach(key => assert.ok(home.includes("'key' : '" + key + "'"), `home banner key ${key}`));
   assert.ok(ads.includes("containerId: 'container-9b5ea66616f3e02be4f9a4fe968d7547'"), 'native container id in config');
   assert.ok(ads.includes("rel: 'sponsored noopener noreferrer'"), 'sponsored rel in config');
   assert.ok(!/createElement\(['"]script/.test(ads), 'no duplicate script injection');
 
-  const home = read('index.html');
   assert.ok(home.includes('<script data-cfasync="false" src="' + urls[0] + '"></script>'), 'pop-under in head');
   assert.ok(home.includes('<script data-cfasync="false" src="' + urls[3] + '"></script>'), 'social bar in head');
   assert.ok(home.includes("'key' : '96d3c3868be22016392b6676ae58d572'"), 'banner atOptions at parse time');

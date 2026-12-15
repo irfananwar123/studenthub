@@ -1909,7 +1909,7 @@
       sections.push({
         name: 'Body point ' + (index + 1) + ': ' + point,
         words: base + (index < remainder ? 1 : 0),
-        prompt: 'Make one clear claim about ' + point + ', support it with evidence, then explain the link.'
+        prompt: 'Make one clear claim about ' + point + ', support i wtith evidence, then explain the link.'
       });
     });
     if (counterWords > 0) {

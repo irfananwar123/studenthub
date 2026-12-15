@@ -36,13 +36,14 @@
         enabled: true,
         src: 'https://bicea.org/14/3d7fa5667db565ec11331c4b0846ee9b'
       },
-      banner468: {
-        enabled: true,
-        key: '96d3c3868be22016392b6676ae58d572',
-        width: 468,
-        height: 60,
-        src: 'https://bicea.org/22/96d3c3868be22016392b6676ae58d572'
-      }
+      banners: [
+        { enabled: true, key: '96d3c3868be22016392b6676ae58d572', width: 468, height: 60,  src: 'https://bicea.org/22/96d3c3868be22016392b6676ae58d572' },
+        { enabled: true, key: '653d696ee696480838d88981cdc22017', width: 160, height: 300, src: 'https://bicea.org/22/653d696ee696480838d88981cdc22017' },
+        { enabled: true, key: '2a7ae2122f6ec4bd20ef21dc2fc36549', width: 728, height: 90,  src: 'https://bicea.org/22/2a7ae2122f6ec4bd20ef21dc2fc36549' },
+        { enabled: true, key: 'd3c92408460d8bbd1ef88d5b494f6591', width: 160, height: 600, src: 'https://bicea.org/22/d3c92408460d8bbd1ef88d5b494f6591' },
+        { enabled: true, key: '6366160c27925729316ab34274191670', width: 320, height: 50,  src: 'https://bicea.org/22/6366160c27925729316ab34274191670' },
+        { enabled: true, key: 'd355cd0cea5acd36cbf0d91d9163f459', width: 300, height: 250, src: 'https://bicea.org/22/d355cd0cea5acd36cbf0d91d9163f459' }
+      ]
     },
     firstParty: {
       creatives: [

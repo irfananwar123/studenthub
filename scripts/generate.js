@@ -40,32 +40,51 @@ const ADS = {
   native: 'https://bicea.org/21/9b5ea66616f3e02be4f9a4fe968d7547',
   nativeContainer: 'container-9b5ea66616f3e02be4f9a4fe968d7547',
   social: 'https://bicea.org/14/3d7fa5667db565ec11331c4b0846ee9b',
-  bannerKey: '96d3c3868be22016392b6676ae58d572',
-  banner: 'https://bicea.org/22/96d3c3868be22016392b6676ae58d572'
+  banners: [
+    { key: '96d3c3868be22016392b6676ae58d572', width: 468, height: 60,  src: 'https://bicea.org/22/96d3c3868be22016392b6676ae58d572' },
+    { key: '653d696ee696480838d88981cdc22017', width: 160, height: 300, src: 'https://bicea.org/22/653d696ee696480838d88981cdc22017' },
+    { key: '2a7ae2122f6ec4bd20ef21dc2fc36549', width: 728, height: 90,  src: 'https://bicea.org/22/2a7ae2122f6ec4bd20ef21dc2fc36549' },
+    { key: 'd3c92408460d8bbd1ef88d5b494f6591', width: 160, height: 600, src: 'https://bicea.org/22/d3c92408460d8bbd1ef88d5b494f6591' },
+    { key: '6366160c27925729316ab34274191670', width: 320, height: 50,  src: 'https://bicea.org/22/6366160c27925729316ab34274191670' },
+    { key: 'd355cd0cea5acd36cbf0d91d9163f459', width: 300, height: 250, src: 'https://bicea.org/22/d355cd0cea5acd36cbf0d91d9163f459' }
+  ]
 };
 function headAds() {
   return `<script data-cfasync="false" src="${ADS.popunder}"></script>
 <script data-cfasync="false" src="${ADS.social}"></script>`;
 }
 function nativeAd() {
-  return `<script async fetchpriority="high" data-cfasync="false" src="${ADS.native}"></script>
-<div id="${ADS.nativeContainer}"></div>`;
+  return `<div class="ad-unit-native"><script async fetchpriority="high" data-cfasync="false" src="${ADS.native}"></script>
+<div id="${ADS.nativeContainer}"></div></div>`;
 }
-function bannerAd() {
-  return `<div class="ad-unit-banner"><script>
+function bannerUnit(b) {
+  return `<div class="ad-unit-banner" data-banner-size="${b.width}x${b.height}"><script>
   atOptions = {
-    'key' : '${ADS.bannerKey}',
+    'key' : '${b.key}',
     'format' : 'iframe',
-    'height' : 60,
-    'width' : 468,
+    'height' : ${b.height},
+    'width' : ${b.width},
     'params' : {}
   };
 </script>
-<script data-cfasync="false" src="${ADS.banner}"></script></div>`;
+<script data-cfasync="false" src="${b.src}"></script></div>`;
+}
+function bannerSet(keys) {
+  var list = ADS.banners.filter(function (b) { return !keys || keys.indexOf(b.key) !== -1; });
+  return `<div class="ad-banner-set">${list.map(bannerUnit).join('\n')}</div>`;
 }
 function adSlot(kind, on) {
   if (!on) return `<div class="ad-slot" data-ad-slot="${kind}" hidden aria-label="Reserved advertisement placement">Advertisement</div>`;
-  return `<div class="ad-slot ad-slot-active" data-ad-slot="${kind}" aria-label="Advertisement">${kind === 'home' ? bannerAd() : nativeAd()}</div>`;
+  /* Every ad code supplied by the site owner is rendered as static parse-time
+     HTML so Adsterra can record impressions. Home keeps native in its own slot
+     and shows all banner formats here; other page types show native + all banners. */
+  if (kind === 'home') {
+    return `<div class="ad-slot ad-slot-active" data-ad-slot="${kind}" aria-label="Advertisement">${bannerSet()}</div>`;
+  }
+  if (kind === 'home-native') {
+    return `<div class="ad-slot ad-slot-active" data-ad-slot="${kind}" aria-label="Advertisement">${nativeAd()}</div>`;
+  }
+  return `<div class="ad-slot ad-slot-active" data-ad-slot="${kind}" aria-label="Advertisement">${nativeAd()}\n${bannerSet()}</div>`;
 }
 /* Extra homepage placements use the same first-party, labelled creative and
    sponsor link. They remain static HTML: no duplicate network tags or IDs. */
