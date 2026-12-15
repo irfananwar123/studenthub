@@ -946,6 +946,9 @@ English | 2 | low |</textarea><small class="field-hint">One per line: Subject | 
               <option value="weak-first">Weak areas first</option>
             </select>
           </div>
+          <div class="swp-setting swp-setting-check">
+            <label class="swp-toggle" for="swp-skip-weekends"><input id="swp-skip-weekends" type="checkbox"> Skip weekends</label>
+          </div>
         </div>
         <div class="swp-editor">
           <div class="swp-section-head"><h3>Add a subject</h3><span>Exam date, confidence and a weekly target</span></div>
@@ -980,7 +983,13 @@ English | 2 | low |</textarea><small class="field-hint">One per line: Subject | 
             <div id="swp-today-tasks" class="swp-today-tasks"></div>
           </section>
           <section class="swp-plan-section">
-            <div class="swp-section-head"><h3>Seven-day workflow</h3><span id="swp-plan-meta"></span></div>
+            <div class="swp-section-head">
+              <div>
+                <h3>Seven-day workflow</h3>
+                <span id="swp-plan-meta"></span>
+              </div>
+              <label class="swp-toggle"><input id="swp-open-only" type="checkbox"> Show open tasks only</label>
+            </div>
             <div id="swp-days" class="swp-days"></div>
           </section>
           <section class="swp-subjects-section">
@@ -990,8 +999,12 @@ English | 2 | low |</textarea><small class="field-hint">One per line: Subject | 
           <div id="swp-warnings" class="swp-warnings"></div>
         </div>
         <div class="btn-row no-print swp-export-row">
+          <button type="button" class="btn btn-secondary btn-small" id="swp-mark-today">Mark today done</button>
           <button type="button" class="btn btn-secondary btn-small" id="swp-replan">${icon('reset', 15)} Replan remaining</button>
           <button type="button" class="btn btn-secondary btn-small" id="swp-reset">Reset progress</button>
+          <button type="button" class="btn btn-secondary btn-small" id="swp-uncheck">Clear checkmarks</button>
+          <button type="button" class="btn btn-secondary btn-small" id="swp-copy">Copy plan</button>
+          <button type="button" class="btn btn-secondary btn-small" id="swp-ics">Export calendar</button>
           <button type="button" class="btn btn-secondary btn-small" id="swp-csv">Export CSV</button>
           <button type="button" class="btn btn-secondary btn-small" id="swp-print">Print plan</button>
         </div>
@@ -1000,16 +1013,17 @@ English | 2 | low |</textarea><small class="field-hint">One per line: Subject | 
     formula: `<p>Each subject receives a priority score: <code>urgency &times; 0.62 + (100 &minus; confidence) &times; 0.38</code>. Urgency rises from 24 for a subject with no exam to 58 within ten days, 76 within five days and 100 on exam day or after. A low-confidence subject therefore still earns attention even when no exam is close.</p><p>The target minutes are split into blocks around your session length, with a short remainder kept together so a final fragment does not become its own session. Blocks are ordered one subject at a time in a round-robin so the week interleaves topics instead of stacking one subject. Each block goes to the day with the most free capacity that does not repeat the same subject back-to-back, and pre-exam work is kept before the exam where the window allows it. The planner never exceeds <code>daily minutes &times; 7</code>; work that does not fit is reported as unplaced, and work that has to fall after an exam is called out instead of being hidden. Checking a block adds its minutes to local progress, and <strong>Replan remaining</strong> moves only the unfinished minutes into a fresh seven-day cycle.</p>`,
     example: `<p><strong>Example:</strong> Biology has an exam in four days, 45% confidence and a 180-minute target. Maths has no exam, 65% confidence and a 120-minute target. With 120 minutes a day and 40-minute blocks, Biology is ranked first and cycles through exam-drill, recall and practice blocks, while Maths receives strengthen and practice blocks. The plan spreads both subjects across the seven days, shows each day's total against 120 minutes and keeps every block checkable. If the first day is missed, replanning keeps the completed minutes and schedules only what is left.</p>`,
     steps: [
-      'Set the minutes you can genuinely study each day, your preferred block length and the day the cycle starts.',
+      'Set the minutes you can genuinely study each day, your preferred block length, the day the cycle starts, and whether weekends should be skipped.',
       'Add each subject with its exam date, the topic you want to strengthen, a confidence score and a realistic target for the week.',
       'Choose Build workflow to rank the work and create an interleaved seven-day checklist.',
-      'Tick blocks off as you finish them; the progress ring and subject bars update on this device.',
-      'Use Replan remaining when the week slips, then export a CSV or print the plan if you want a paper copy.'
+      'Tick blocks off as you finish them, use Show open tasks only to focus, and watch the progress ring and subject bars update on this device.',
+      'Use Mark today done when you finish a day, or Replan remaining when the week slips.',
+      'Copy the plan, export a calendar (.ics) or CSV, or print it if you want a paper copy.'
     ],
     faq: [
       ['What makes this different from a weekly timetable?', 'This is a workflow: every block is a concrete task you can check off, progress is stored locally, and unfinished minutes can be replanned without losing the work you already completed.'],
       ['How is confidence used?', 'Confidence feeds the priority score and chooses the focus type. Low confidence produces rebuild, diagnose and recall blocks; higher confidence moves toward practice and exam-style drills.'],
-      ['Does the planner sync with my calendar?', 'No. It is fully local and makes no network requests. Copy or print the plan if you want reminders in another app.'],
+      ['Does the planner sync with my calendar?', 'It does not connect to an online calendar, but you can export a local .ics calendar file, copy the plan, export CSV or print it. Everything stays on your device.'],
       ['Where is my progress saved?', 'In LocalStorage in this browser. It is included in your own workspace export and removed by clear-all. Nothing is uploaded or attached to an account.'],
       ['What happens if I miss a day?', 'Press Replan remaining. Completed minutes stay counted, and only the unfinished work is placed into a new seven-day plan using your current capacity.']
     ]

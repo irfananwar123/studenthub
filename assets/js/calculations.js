@@ -1248,6 +1248,7 @@
     var progress = opts.progress && typeof opts.progress === 'object' ? opts.progress : {};
     var checked = opts.checked && typeof opts.checked === 'object' ? opts.checked : {};
     var mode = opts.mode === 'exam-first' || opts.mode === 'weak-first' ? opts.mode : 'balanced';
+    var skipWeekends = !!opts.skipWeekends;
 
     var seen = {};
     var list = [];
@@ -1350,13 +1351,22 @@
 
     var anchor = parseDate(start);
     var days = [];
-    for (var d = 0; d < dayCount; d++) {
-      var date = isoDay(new Date(anchor.getTime() + d * 86400000));
-      days.push({
-        day: d + 1, date: date,
-        label: new Date(date + 'T12:00:00Z').toLocaleDateString(undefined, { weekday: 'short', timeZone: 'UTC' }),
-        isToday: date === today, capacityMinutes: daily, plannedMinutes: 0, completedMinutes: 0, tasks: []
-      });
+    var offset = 0;
+    var guardDays = 0;
+    while (days.length < dayCount && guardDays < 120) {
+      var date = isoDay(new Date(anchor.getTime() + offset * 86400000));
+      var dayDate = new Date(date + 'T12:00:00Z');
+      var dow = dayDate.getUTCDay();
+      var isWeekend = dow === 0 || dow === 6;
+      if (!(skipWeekends && isWeekend)) {
+        days.push({
+          day: days.length + 1, date: date,
+          label: dayDate.toLocaleDateString(undefined, { weekday: 'short', timeZone: 'UTC' }),
+          isToday: date === today, capacityMinutes: daily, plannedMinutes: 0, completedMinutes: 0, tasks: []
+        });
+      }
+      offset++;
+      guardDays++;
     }
 
     var unplaced = 0, afterExam = 0;
@@ -1467,8 +1477,9 @@
     if (!warnings.length && !nextTask && targetMinutes === 0) warnings.push('Set a target of at least 15 minutes for a subject to build a plan.');
 
     return {
-      startDate: start, endDate: isoDay(new Date(anchor.getTime() + (dayCount - 1) * 86400000)),
-      today: today, daysCount: dayCount, dailyMinutes: daily, sessionMinutes: session, mode: mode,
+      startDate: days.length ? days[0].date : start,
+      endDate: days.length ? days[days.length - 1].date : start,
+      today: today, daysCount: days.length, dailyMinutes: daily, sessionMinutes: session, mode: mode, skipWeekends: skipWeekends,
       subjects: summaries, days: days, tasks: ordered, taskCount: ordered.length,
       completedTaskCount: ordered.filter(function (t) { return t.done; }).length,
       targetMinutes: targetMinutes, carriedMinutes: carriedMinutesTotal, checkedMinutes: checkedMinutes,

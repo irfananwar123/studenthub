@@ -845,3 +845,17 @@ test('study workflow planner: interleaved seven-day plan from exams and confiden
   assert.ok(tight.warnings.some(text => /after an exam date|more than this plan can hold/.test(text)));
   assert.equal(C.studyWorkflowPlan([], { dailyMinutes: 120 }, '2026-12-14'), null);
 });
+
+test('study workflow planner: can skip weekends when building a cycle', () => {
+  const plan = C.studyWorkflowPlan([
+    { name: 'Bio', exam: '2026-12-21', confidence: 40, minutes: 240 }
+  ], { dailyMinutes: 120, sessionMinutes: 40, startDate: '2026-12-19', skipWeekends: true }, '2026-12-19');
+  assert.ok(plan);
+  assert.equal(plan.skipWeekends, true);
+  assert.deepEqual(plan.days.map(day => day.date), [
+    '2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24', '2026-12-25', '2026-12-28', '2026-12-29'
+  ]);
+  assert.equal(plan.startDate, '2026-12-21');
+  assert.equal(plan.endDate, '2026-12-29');
+  assert.equal(plan.unplacedMinutes, 0);
+});

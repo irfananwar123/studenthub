@@ -33,7 +33,7 @@
   function defaultState() {
     return {
       subjects: [],
-      settings: { dailyMinutes: 120, sessionMinutes: 40, startDate: todayKey(), mode: 'balanced' },
+      settings: { dailyMinutes: 120, sessionMinutes: 40, startDate: todayKey(), mode: 'balanced', skipWeekends: false },
       progress: {},
       checked: {}
     };
@@ -59,6 +59,7 @@
     next.settings.sessionMinutes = clampNumber(settings.sessionMinutes, 15, 180, 40);
     next.settings.startDate = isDateKey(settings.startDate) ? settings.startDate : todayKey();
     next.settings.mode = ['balanced', 'exam-first', 'weak-first'].indexOf(settings.mode) !== -1 ? settings.mode : 'balanced';
+    next.settings.skipWeekends = !!settings.skipWeekends;
     var seen = {};
     (Array.isArray(raw.subjects) ? raw.subjects : []).forEach(function (row) {
       if (next.subjects.length >= MAX) return;
@@ -104,12 +105,14 @@
     state.settings.startDate = isDateKey(start) ? start : todayKey();
     var mode = T.value('swp-mode');
     state.settings.mode = ['balanced', 'exam-first', 'weak-first'].indexOf(mode) !== -1 ? mode : 'balanced';
+    state.settings.skipWeekends = !!document.getElementById('swp-skip-weekends').checked;
   }
   function syncFormFromState() {
     document.getElementById('swp-daily').value = String(state.settings.dailyMinutes);
     document.getElementById('swp-session').value = String(state.settings.sessionMinutes);
     document.getElementById('swp-start').value = state.settings.startDate;
     document.getElementById('swp-mode').value = state.settings.mode;
+    document.getElementById('swp-skip-weekends').checked = !!state.settings.skipWeekends;
     updateConfidenceOutput();
   }
   function updateConfidenceOutput() {
@@ -267,12 +270,15 @@
   function renderStats(plan) {
     var box = document.getElementById('swp-stats');
     box.textContent = '';
+    var today = null;
+    plan.days.forEach(function (day) { if (day.isToday) today = day; });
+    var todayLeft = today ? Math.max(0, today.plannedMinutes - today.completedMinutes) : 0;
     [
       ['Cycle target', minutesText(plan.targetMinutes)],
       ['Completed', plan.progressPercent + '%'],
       ['Remaining', minutesText(plan.remainingMinutes)],
-      ['Scheduled', minutesText(plan.plannedMinutes)],
-      ['Capacity', minutesText(plan.capacityMinutes)],
+      ['Today left', today ? minutesText(todayLeft) : 'No plan today'],
+      ['Open blocks', String(plan.taskCount - plan.completedTaskCount)],
       ['Unplaced', plan.unplacedMinutes ? minutesText(plan.unplacedMinutes) : 'None']
     ].forEach(function (pair) { box.appendChild(stat(pair[0], pair[1])); });
   }
@@ -324,10 +330,13 @@
 
     var box = document.getElementById('swp-today-tasks');
     box.textContent = '';
-    var tasks = today && today.tasks.length ? today.tasks : [];
-    if (!tasks.length && next) tasks = [next];
+    var openOnly = !!(document.getElementById('swp-open-only') && document.getElementById('swp-open-only').checked);
+    var tasks = today && today.tasks.length ? today.tasks.slice() : [];
+    if (openOnly) tasks = tasks.filter(function (task) { return !task.done; });
+    if (!tasks.length && next && (!openOnly || !next.done)) tasks = [next];
     if (!tasks.length) {
-      box.appendChild(SH.el('p', { class: 'swp-empty', text: 'No open blocks in this cycle.' }));
+      var message = openOnly && today && today.tasks.length ? 'All blocks for today are done.' : 'No open blocks in this cycle.';
+      box.appendChild(SH.el('p', { class: 'swp-empty', text: message }));
       return;
     }
     tasks.forEach(function (task) { box.appendChild(taskRow(task)); });
@@ -336,22 +345,27 @@
   function renderDays(plan) {
     var box = document.getElementById('swp-days');
     box.textContent = '';
+    var openOnly = !!(document.getElementById('swp-open-only') && document.getElementById('swp-open-only').checked);
     plan.days.forEach(function (day) {
       var pct = day.capacityMinutes ? Math.min(100, Math.round(day.plannedMinutes / day.capacityMinutes * 100)) : 0;
+      var visible = day.tasks.filter(function (task) { return !openOnly || !task.done; });
       var column = SH.el('div', {
         class: 'swp-day' + (day.isToday ? ' is-today' : '') + (day.plannedMinutes === 0 ? ' is-free' : '')
       });
       column.appendChild(SH.el('div', { class: 'swp-day-head' }, [
         SH.el('strong', { text: day.label + ' ' + Number(day.date.slice(8)) }),
-        SH.el('span', { text: day.plannedMinutes ? minutesText(day.plannedMinutes) : 'Free' })
+        SH.el('span', { text: day.plannedMinutes ? minutesText(day.completedMinutes) + ' / ' + minutesText(day.plannedMinutes) : 'Free' })
       ]));
       column.appendChild(SH.el('span', { class: 'swp-day-date', text: day.date }));
       var bar = SH.el('div', { class: 'swp-day-bar' }, [SH.el('span')]);
       bar.firstChild.style.width = pct + '%';
       column.appendChild(bar);
       var tasks = SH.el('div', { class: 'swp-day-tasks' });
-      if (!day.tasks.length) tasks.appendChild(SH.el('p', { class: 'swp-day-empty', text: 'No blocks' }));
-      else day.tasks.forEach(function (task) { tasks.appendChild(taskRow(task)); });
+      if (!visible.length) {
+        tasks.appendChild(SH.el('p', { class: 'swp-day-empty', text: day.tasks.length && openOnly ? 'All done' : 'No blocks' }));
+      } else {
+        visible.forEach(function (task) { tasks.appendChild(taskRow(task)); });
+      }
       column.appendChild(tasks);
       box.appendChild(column);
     });
@@ -395,7 +409,7 @@
     var report = document.getElementById('swp-report');
     report.hidden = false;
     document.getElementById('swp-plan-meta').textContent = plan.startDate + ' to ' + plan.endDate +
-      ' / ' + plan.daysCount + ' days / ' + plan.sessionMinutes + 'm blocks';
+      ' / ' + plan.daysCount + ' days / ' + plan.sessionMinutes + 'm blocks' + (plan.skipWeekends ? ' / weekends skipped' : '');
     renderStats(plan);
     renderToday(plan);
     renderDays(plan);
@@ -416,6 +430,7 @@
       sessionMinutes: state.settings.sessionMinutes,
       startDate: state.settings.startDate,
       mode: state.settings.mode,
+      skipWeekends: state.settings.skipWeekends,
       progress: state.progress,
       checked: state.checked
     }, todayKey());
@@ -460,7 +475,7 @@
   function loadExample() {
     var now = new Date();
     state = defaultState();
-    state.settings = { dailyMinutes: 120, sessionMinutes: 40, startDate: todayKey(), mode: 'balanced' };
+    state.settings = { dailyMinutes: 120, sessionMinutes: 40, startDate: todayKey(), mode: 'balanced', skipWeekends: false };
     state.subjects = [
       { name: 'Biology', topic: 'Cell division', exam: C.isoDay(new Date(now.getTime() + 4 * 86400000)), confidence: 40, minutes: 180 },
       { name: 'Maths', topic: 'Algebra', exam: '', confidence: 65, minutes: 120 },
@@ -535,9 +550,132 @@
     ], 'Completion marks were cleared on this device; your subjects and targets were kept.', 'success');
   }
 
+  function clearCheckmarks() {
+    if (!lastPlan) return T.error('result', 'Build a workflow before clearing checkmarks.');
+    var count = Object.keys(state.checked).length;
+    state.checked = {};
+    saveState();
+    var plan = build(false);
+    T.result('result', 'Checkmarks cleared', [
+      { label: 'Blocks reopened', value: String(count) },
+      { label: 'Cycle progress', value: plan ? plan.progressPercent + '%' : '0%' }
+    ], 'Completed checkmarks were cleared. Carried progress from earlier replans was kept.', 'success');
+  }
+
   function csvCell(value) {
     var text = String(value == null ? '' : value);
     return /[",\n]/.test(text) ? '"' + text.replace(/"/g, '""') + '"' : text;
+  }
+
+  function markTodayDone() {
+    if (!lastPlan) return T.error('result', 'Build a workflow before marking today done.');
+    var today = null;
+    lastPlan.days.forEach(function (day) { if (day.isToday) today = day; });
+    if (!today || !today.tasks.length) return T.error('result', 'There are no planned blocks for today.');
+    var changed = 0;
+    today.tasks.forEach(function (task) {
+      if (task.done) return;
+      state.checked[task.id] = true;
+      changed++;
+    });
+    if (!changed) {
+      T.result('result', 'Today already done', [{ label: 'Completed blocks', value: String(today.tasks.length) }], 'All blocks scheduled for today are already checked off.', 'success');
+      return;
+    }
+    saveState();
+    var plan = build(false);
+    T.result('result', 'Today marked done', [
+      { label: 'Blocks completed', value: String(changed) },
+      { label: 'Cycle progress', value: plan ? plan.progressPercent + '%' : '0%' }
+    ], 'Progress is saved on this device only.', 'success');
+  }
+
+  function copyPlan() {
+    if (!lastPlan) return T.error('result', 'Build a workflow before copying it.');
+    var lines = [
+      'Study Workflow Planner',
+      'Cycle: ' + lastPlan.startDate + ' to ' + lastPlan.endDate,
+      'Progress: ' + lastPlan.progressPercent + '% (' + minutesText(lastPlan.doneMinutes) + ' of ' + minutesText(lastPlan.targetMinutes) + ')',
+      ''
+    ];
+    if (lastPlan.nextTask) {
+      lines.push('Next focus: ' + lastPlan.nextTask.label + ' (' + lastPlan.nextTask.subject + ', ' + minutesText(lastPlan.nextTask.minutes) + ', ' + friendlyDate(lastPlan.nextTask.date) + ')');
+      lines.push('');
+    }
+    lastPlan.days.forEach(function (day) {
+      lines.push(day.label + ' ' + day.date + (day.isToday ? ' (today)' : '') + ' - ' + (day.plannedMinutes ? minutesText(day.plannedMinutes) : 'Free'));
+      if (!day.tasks.length) {
+        lines.push('  - No blocks');
+      } else {
+        day.tasks.forEach(function (task) {
+          lines.push('  - [' + (task.done ? 'x' : ' ') + '] ' + task.label + ' (' + task.subject + ', ' + minutesText(task.minutes) + ')');
+        });
+      }
+    });
+    if (lastPlan.warnings.length) {
+      lines.push('');
+      lines.push('Notes:');
+      lastPlan.warnings.forEach(function (warning) { lines.push('- ' + warning); });
+    }
+    T.copyText(lines.join('\n'), document.getElementById('swp-copy'));
+    T.result('result', 'Plan copied', [
+      { label: 'Days', value: String(lastPlan.daysCount) },
+      { label: 'Blocks', value: String(lastPlan.taskCount) }
+    ], 'The plan summary was copied to your clipboard.', 'success');
+  }
+
+  function icsStamp(date) {
+    function p(n) { return String(n).padStart(2, '0'); }
+    return date.getUTCFullYear() + p(date.getUTCMonth() + 1) + p(date.getUTCDate()) +
+      'T' + p(date.getUTCHours()) + p(date.getUTCMinutes()) + p(date.getUTCSeconds()) + 'Z';
+  }
+  function icsText(value) {
+    return String(value || '').replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/,/g, '\\,').replace(/;/g, '\\;');
+  }
+  function exportIcs() {
+    if (!lastPlan) return T.error('result', 'Build a workflow before exporting a calendar file.');
+    var stamp = icsStamp(new Date());
+    var lines = [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//StudentHub//Study Workflow Planner//EN',
+      'CALSCALE:GREGORIAN',
+      'METHOD:PUBLISH'
+    ];
+    var count = 0;
+    lastPlan.days.forEach(function (day) {
+      var cursor = 9 * 60;
+      day.tasks.forEach(function (task) {
+        var startH = Math.floor(cursor / 60), startM = cursor % 60;
+        var endMin = cursor + task.minutes;
+        var endH = Math.floor(endMin / 60), endM = endMin % 60;
+        function dt(h, m) {
+          return day.date.replace(/-/g, '') + 'T' + String(h).padStart(2, '0') + String(m).padStart(2, '0') + '00';
+        }
+        lines.push('BEGIN:VEVENT');
+        lines.push('UID:' + icsText(task.id) + '@studenthub');
+        lines.push('DTSTAMP:' + stamp);
+        lines.push('DTSTART:' + dt(startH, startM));
+        lines.push('DTEND:' + dt(endH, endM));
+        lines.push('SUMMARY:' + icsText(task.subject + ': ' + task.label));
+        lines.push('DESCRIPTION:' + icsText(task.kind + ' | ' + minutesText(task.minutes) + ' | Confidence ' + task.confidence + '%'));
+        lines.push('STATUS:' + (task.done ? 'COMPLETED' : 'CONFIRMED'));
+        lines.push('END:VEVENT');
+        cursor = endMin;
+        count++;
+      });
+    });
+    lines.push('END:VCALENDAR');
+    var url = URL.createObjectURL(new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' }));
+    var link = SH.el('a', { href: url, download: 'studenthub-study-workflow.ics' });
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    T.result('result', 'Calendar exported', [
+      { label: 'Blocks', value: String(count) },
+      { label: 'Starts at', value: '09:00 each day' }
+    ], 'The .ics file was downloaded to your device. Blocks start at 09:00 local time and follow your planned lengths.', 'success');
   }
 
   function exportCsv() {
@@ -579,10 +717,23 @@
     });
     document.getElementById('swp-demo').addEventListener('click', loadExample);
     document.getElementById('swp-clear').addEventListener('click', clearAll);
+    document.getElementById('swp-mark-today').addEventListener('click', markTodayDone);
     document.getElementById('swp-replan').addEventListener('click', replan);
     document.getElementById('swp-reset').addEventListener('click', resetProgress);
+    document.getElementById('swp-uncheck').addEventListener('click', clearCheckmarks);
+    document.getElementById('swp-copy').addEventListener('click', copyPlan);
+    document.getElementById('swp-ics').addEventListener('click', exportIcs);
     document.getElementById('swp-csv').addEventListener('click', exportCsv);
     document.getElementById('swp-print').addEventListener('click', function () { window.print(); });
+    document.getElementById('swp-open-only').addEventListener('change', function () {
+      if (lastPlan) renderPlan(lastPlan);
+    });
+    ['swp-daily', 'swp-session', 'swp-start', 'swp-mode', 'swp-skip-weekends'].forEach(function (id) {
+      document.getElementById(id).addEventListener('change', function () {
+        readSettings();
+        saveState();
+      });
+    });
     document.getElementById('study-workflow-planner-form').addEventListener('submit', function (event) {
       event.preventDefault();
       build(true);
